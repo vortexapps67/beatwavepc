@@ -1,0 +1,69 @@
+name: Rust Windows EXE & MSI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'beatwave-rs/**'
+      - '.github/workflows/rust-windows-release.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-windows-rust:
+    name: Build Windows EXE & MSI (Rust)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo registry and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            beatwave-rs/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('beatwave-rs/Cargo.toml', 'beatwave-rs/Cargo.lock') }}
+
+      - name: Run tests
+        working-directory: beatwave-rs
+        run: cargo test --locked
+
+      - name: Build release EXE
+        working-directory: beatwave-rs
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Stage EXE artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "beatwave-rs\target\x86_64-pc-windows-msvc\release\beatwave-rs.exe" "dist\BeatWave-PC-rust-windows-x64.exe"
+
+      - name: Install cargo-wix
+        run: cargo install cargo-wix --locked
+
+      - name: Build Windows MSI
+        working-directory: beatwave-rs
+        run: cargo wix --nocapture --target x86_64-pc-windows-msvc --output ..\dist\BeatWave-PC-rust-windows-x64.msi
+
+      - name: Upload EXE & MSI artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: beatwave-rs-windows-x64
+          path: dist\*
+
+      - name: Attach to GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist\*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

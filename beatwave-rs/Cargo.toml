@@ -1,0 +1,22 @@
+[package]
+name = "beatwave-rs"
+version = "0.1.0"
+edition = "2021"
+description = "BeatWave PC — Ultra-fast, low-RAM native Rust music player"
+
+[dependencies]
+iced = { version = "0.13", features = ["tokio", "image", "advanced"] }
+rodio = { version = "0.20", default-features = false, features = ["symphonia-all"] }
+lofty = "0.22"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "fs", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+walkdir = "2"
+dirs = "6"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
