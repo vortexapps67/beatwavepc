@@ -47,6 +47,14 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item "beatwave-rs\target\x86_64-pc-windows-msvc\release\beatwave-rs.exe" "dist\BeatWave-PC-rust-windows-x64.exe"
 
+      - name: Set up WiX Toolset 3
+        shell: pwsh
+        run: |
+          $url = "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip"
+          Invoke-WebRequest -Uri $url -OutFile wix.zip
+          Expand-Archive wix.zip -DestinationPath "$env:RUNNER_TEMP\wix"
+          "$env:RUNNER_TEMP\wix" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Install cargo-wix
         run: cargo install cargo-wix --locked
 
