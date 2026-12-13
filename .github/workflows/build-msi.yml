@@ -1,0 +1,341 @@
+name: Build MSI Installer
+
+on:
+  push:
+    branches:
+      - rust-port
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g., 0.1.0)'
+        required: true
+        type: string
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  build-msi:
+    name: Build Windows MSI
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-src
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Generate Cargo.lock
+        working-directory: ./beatwave-rs
+        run: cargo generate-lockfile
+
+      - name: Install WiX Toolset
+        run: |
+          choco install wixtoolset -y --version 3.11.2
+          echo "C:\Program Files (x86)\WiX Toolset v3.11\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install cargo-wix
+        run: cargo install cargo-wix --version 0.6.0
+
+      - name: Install LLVM tools (for lld linker)
+        run: |
+          rustup component add llvm-tools-preview
+
+      - name: Configure build environment
+        run: |
+          echo "RUSTFLAGS=-C link-arg=-fuse-ld=lld" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          echo "CARGO_PROFILE_RELEASE_LTO=thin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          echo "CARGO_PROFILE_RELEASE_STRIP=true" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build release binary
+        working-directory: ./beatwave-rs
+        run: |
+          cargo build --release --package beatwave-app --target x86_64-pc-windows-msvc
+
+      - name: Run tests
+        working-directory: ./beatwave-rs
+        run: cargo test --workspace --target x86_64-pc-windows-msvc
+
+      - name: Prepare MSI resources
+        working-directory: ./beatwave-rs
+        run: |
+          # Create MSI staging directory
+          $msiDir = "target/msi-staging"
+          New-Item -ItemType Directory -Force -Path $msiDir
+          
+          # Copy binary
+          Copy-Item "target/x86_64-pc-windows-msvc/release/beatwave-app.exe" "$msiDir/BeatWave PC.exe"
+          
+          # Copy assets
+          if (Test-Path "assets") {
+            Copy-Item "assets" -Destination "$msiDir/assets" -Recurse
+          }
+          
+          # Create icons directory
+          New-Item -ItemType Directory -Force -Path "$msiDir/icons"
+          if (Test-Path "assets/icon.ico") {
+            Copy-Item "assets/icon.ico" "$msiDir/icons/"
+          }
+
+      - name: Generate WiX source
+        working-directory: ./beatwave-rs
+        run: |
+          $version = "${{ github.ref_name }}"
+          if ($version -notmatch '^v\d+\.\d+\.\d+$') {
+            $version = "v0.1.0"
+          }
+          $version = $version.TrimStart('v')
+          
+          $wixSource = @"
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" 
+           Name="BeatWave PC" 
+           Language="1033" 
+           Version="$version" 
+           Manufacturer="Vortex Apps" 
+           UpgradeCode="8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913">
+    
+    <Package InstallerVersion="500" 
+             Compressed="yes" 
+             InstallScope="perMachine" 
+             Platform="x64" 
+             Description="BeatWave PC - Ultra-fast, low-RAM native Rust music player" 
+             Manufacturer="Vortex Apps" 
+             Keywords="music,player,audio,youtube" 
+             Comments="BeatWave PC Installer" />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Feature Id="MainFeature" Title="BeatWave PC" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="BeatWave PC" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="StartMenuFolder" Name="BeatWave PC" />
+      </Directory>
+      <Directory Id="DesktopFolder" Name="Desktop" />
+    </Directory>
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}">
+        <File Id="BeatWaveExe" Source="target/msi-staging/BeatWave PC.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="Assets" Guid="{B2C3D4E5-F6A7-8901-BCDE-F12345678901}">
+        <CreateFolder />
+      </Component>
+      <Component Id="Icons" Guid="{C3D4E5F6-A7B8-9012-CDEF-123456789012}">
+        <CreateFolder Directory="INSTALLFOLDER\icons" />
+        <File Id="IconFile" Source="target/msi-staging/icons/icon.ico" />
+      </Component>
+    </ComponentGroup>
+
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="{D4E5F6A7-B8C9-0123-DEFA-234567890123}">
+      <Shortcut Id="DesktopShortcut" 
+                Name="BeatWave PC" 
+                Target="[INSTALLFOLDER]BeatWave PC.exe" 
+                WorkingDirectory="INSTALLFOLDER" 
+                Icon="IconFile" 
+                IconIndex="0" 
+                Description="BeatWave PC - Native Rust Music Player" />
+      <RemoveFolder Id="DesktopFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Vortex Apps\BeatWave PC" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="StartMenuShortcut" Directory="StartMenuFolder" Guid="{E5F6A7B8-C9D0-1234-EFAB-345678901234}">
+      <Shortcut Id="StartMenuShortcut" 
+                Name="BeatWave PC" 
+                Target="[INSTALLFOLDER]BeatWave PC.exe" 
+                WorkingDirectory="INSTALLFOLDER" 
+                Icon="IconFile" 
+                IconIndex="0" 
+                Description="BeatWave PC - Native Rust Music Player" />
+      <RemoveFolder Id="StartMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Vortex Apps\BeatWave PC" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Icon Id="IconFile" SourceFile="target/msi-staging/icons/icon.ico" />
+
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UIRef Id="WixUI_Minimal" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch BeatWave PC" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+
+    <InstallExecuteSequence>
+      <Custom Action="LaunchApplication" After="InstallFinalize">NOT Installed AND WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1</Custom>
+    </InstallExecuteSequence>
+
+    <CustomAction Id="LaunchApplication" 
+                  FileKey="BeatWaveExe" 
+                  ExeCommand="" 
+                  Return="asyncNoWait" 
+                  Impersonate="yes" />
+
+    <InstallUISequence>
+      <Show Dialog="WelcomeDlg" Before="ProgressDlg">NOT Installed</Show>
+      <Show Dialog="LicenseAgreementDlg" After="WelcomeDlg">NOT Installed</Show>
+      <Show Dialog="InstallDirDlg" After="LicenseAgreementDlg">NOT Installed</Show>
+      <Show Dialog="VerifyReadyDlg" After="InstallDirDlg">NOT Installed</Show>
+      <Show Dialog="ProgressDlg" After="VerifyReadyDlg">NOT Installed</Show>
+      <Show Dialog="ExitDialog" After="ProgressDlg">NOT Installed</Show>
+    </InstallUISequence>
+
+  </Product>
+</Wix>
+"@
+          $wixSource | Out-File -FilePath "target/msi-staging/installer.wxs" -Encoding UTF8
+
+      - name: Build MSI with WiX
+        working-directory: ./beatwave-rs
+        run: |
+          cd target/msi-staging
+          candle.exe -ext WixUIExtension -ext WixUtilExtension installer.wxs
+          light.exe -ext WixUIExtension -ext WixUtilExtension -cultures:en-us installer.wixobj -out "BeatWave-PC-${{ github.ref_name }}.msi"
+
+      - name: Verify MSI
+        working-directory: ./beatwave-rs
+        run: |
+          $msiPath = "target/msi-staging/BeatWave-PC-${{ github.ref_name }}.msi"
+          if (Test-Path $msiPath) {
+            $size = (Get-Item $msiPath).Length
+            Write-Host "MSI created successfully: $msiPath ($size bytes)"
+            
+            # Test install (dry run)
+            msiexec /i $msiPath /qn /l*v install.log /norestart ALLUSERS=1
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "MSI install test passed"
+              msiexec /x $msiPath /qn /l*v uninstall.log
+              Write-Host "MSI uninstall test passed"
+            } else {
+              Write-Error "MSI install test failed"
+              Get-Content install.log | Select-Object -Last 50
+              exit 1
+            }
+          } else {
+            Write-Error "MSI file not found at $msiPath"
+            exit 1
+          }
+
+      - name: Upload MSI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beatwave-pc-msi
+          path: beatwave-rs/target/msi-staging/BeatWave-PC-${{ github.ref_name }}.msi
+          retention-days: 30
+
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: beatwave-rs/target/msi-staging/BeatWave-PC-${{ github.ref_name }}.msi
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish to Scoop (optional)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          # This would update a Scoop bucket if you maintain one
+          # scoop bucket add beatwave https://github.com/yourusername/scoop-beatwave
+          # scoop install beatwave
+        env:
+          SCOOP_BUCKET_REPO: ${{ secrets.SCOOP_BUCKET_REPO }}
+
+  build-portable:
+    name: Build Portable ZIP
+    runs-on: windows-latest
+    needs: build-msi
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Build release binary
+        working-directory: ./beatwave-rs
+        run: cargo build --release --package beatwave-app --target x86_64-pc-windows-msvc
+
+      - name: Create portable package
+        working-directory: ./beatwave-rs
+        run: |
+          $version = "${{ github.ref_name }}"
+          if ($version -notmatch '^v\d+\.\d+\.\d+$') {
+            $version = "v0.1.0"
+          }
+          $version = $version.TrimStart('v')
+          
+          $portableDir = "target/portable/BeatWave-PC-$version-portable"
+          New-Item -ItemType Directory -Force -Path $portableDir
+          
+          Copy-Item "target/x86_64-pc-windows-msvc/release/beatwave-app.exe" "$portableDir/BeatWave PC.exe"
+          
+          if (Test-Path "assets") {
+            Copy-Item "assets" -Destination "$portableDir/assets" -Recurse
+          }
+          
+          # Create run.bat for easy launching
+          @"
+          @echo off
+          start "" "%~dp0BeatWave PC.exe"
+          "@ | Out-File -FilePath "$portableDir/run.bat" -Encoding ASCII
+          
+          Compress-Archive -Path "$portableDir/*" -DestinationPath "target/BeatWave-PC-$version-portable.zip" -Force
+
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: beatwave-pc-portable
+          path: beatwave-rs/target/BeatWave-PC-${{ github.ref_name }}*.zip
+          retention-days: 30
+
+      - name: Upload portable to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: beatwave-rs/target/BeatWave-PC-${{ github.ref_name }}-portable.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
