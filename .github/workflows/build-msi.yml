@@ -101,6 +101,7 @@ jobs:
 
       - name: Generate WiX source
         working-directory: ./beatwave-rs
+        shell: pwsh
         run: |
           $version = "${{ github.ref_name }}"
           if ($version -notmatch '^v\d+\.\d+\.\d+$') {
@@ -108,13 +109,13 @@ jobs:
           }
           $version = $version.TrimStart('v')
           
-          $wixSource = @"
+          $wixSource = @'
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" 
            Name="BeatWave PC" 
            Language="1033" 
-           Version="$version" 
+           Version="__VERSION__" 
            Manufacturer="Vortex Apps" 
            UpgradeCode="8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913">
     
@@ -210,7 +211,8 @@ jobs:
 
   </Product>
 </Wix>
-"@
+'@
+          $wixSource = $wixSource.Replace("__VERSION__", $version)
           $wixSource | Out-File -FilePath "target/msi-staging/installer.wxs" -Encoding UTF8
 
       - name: Build MSI with WiX
