@@ -1,0 +1,15 @@
+[package]
+name = "beatwave-windows"
+description = "Windows-specific integrations (SMTC, custom chrome, tray)"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+windows = { workspace = true }
+windows-result = { workspace = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = true }

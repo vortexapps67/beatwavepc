@@ -1,0 +1,18 @@
+[package]
+name = "beatwave-library"
+description = "Local music library management"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+lofty = { workspace = true }
+walkdir = { workspace = true }
+dirs = { workspace = true }
+tokio = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+async-trait = { workspace = true }
+notify = { workspace = true }

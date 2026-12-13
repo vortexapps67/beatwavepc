@@ -1,0 +1,15 @@
+[package]
+name = "beatwave-download"
+description = "Download manager for offline playback"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+beatwave-stream = { path = "../beatwave-stream" }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+async-channel = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = true }

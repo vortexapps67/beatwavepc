@@ -1,0 +1,22 @@
+[package]
+name = "beatwave-app"
+description = "BeatWave PC main application"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+beatwave-audio = { path = "../beatwave-audio" }
+beatwave-stream = { path = "../beatwave-stream" }
+beatwave-library = { path = "../beatwave-library" }
+beatwave-lyrics = { path = "../beatwave-lyrics" }
+beatwave-discord = { path = "../beatwave-discord" }
+beatwave-windows = { path = "../beatwave-windows" }
+beatwave-ui = { path = "../beatwave-ui" }
+
+iced = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+dirs = { workspace = true }
+figment = { workspace = true }

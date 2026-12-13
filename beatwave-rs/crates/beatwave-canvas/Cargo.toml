@@ -1,0 +1,13 @@
+[package]
+name = "beatwave-canvas"
+description = "Video backgrounds and Canvas integration"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+reqwest = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = true }

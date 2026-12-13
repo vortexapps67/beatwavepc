@@ -1,0 +1,14 @@
+[package]
+name = "beatwave-ui"
+description = "UI components and theme for BeatWave PC"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+iced = { workspace = true }
+image = { workspace = true }
+cosmic-text = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }

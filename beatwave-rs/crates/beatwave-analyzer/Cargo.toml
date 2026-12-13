@@ -1,0 +1,17 @@
+[package]
+name = "beatwave-analyzer"
+description = "Audio analysis and ONNX model inference for Automix"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+ort = { workspace = true }
+ndarray = "0.15"
+hound = { workspace = true }
+rubato = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+tokio = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = true }

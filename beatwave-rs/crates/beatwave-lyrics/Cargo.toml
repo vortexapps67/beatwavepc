@@ -1,0 +1,19 @@
+[package]
+name = "beatwave-lyrics"
+description = "Lyrics providers and parsing"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+reqwest = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = true }
+tokio = { workspace = true }
+async-trait = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+scraper = { workspace = true }
+selectors = { workspace = true }
+lofty = { workspace = true }
+id3 = { workspace = true }

@@ -1,0 +1,13 @@
+[package]
+name = "beatwave-discord"
+description = "Discord Rich Presence integration"
+edition = "2021"
+
+[dependencies]
+beatwave-core = { path = "../beatwave-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
