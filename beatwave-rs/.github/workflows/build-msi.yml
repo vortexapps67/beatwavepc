@@ -43,6 +43,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      - name: Generate Cargo.lock
+        working-directory: ./beatwave-rs
+        run: cargo generate-lockfile
+
       - name: Install WiX Toolset
         run: |
           choco install wixtoolset -y --version 3.11.2
@@ -66,6 +70,10 @@ jobs:
         working-directory: ./beatwave-rs
         run: |
           cargo build --release --package beatwave-app --target x86_64-pc-windows-msvc
+
+      - name: Run tests
+        working-directory: ./beatwave-rs
+        run: cargo test --workspace --target x86_64-pc-windows-msvc
 
       - name: Prepare MSI resources
         working-directory: ./beatwave-rs
