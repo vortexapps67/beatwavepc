@@ -110,108 +110,108 @@ jobs:
           $version = $version.TrimStart('v')
           
           $wixSource = @'
-<?xml version="1.0" encoding="UTF-8"?>
-<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" 
-           Name="BeatWave PC" 
-           Language="1033" 
-           Version="__VERSION__" 
-           Manufacturer="Vortex Apps" 
-           UpgradeCode="8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913">
-    
-    <Package InstallerVersion="500" 
-             Compressed="yes" 
-             InstallScope="perMachine" 
-             Platform="x64" 
-             Description="BeatWave PC - Ultra-fast, low-RAM native Rust music player" 
-             Manufacturer="Vortex Apps" 
-             Keywords="music,player,audio,youtube" 
-             Comments="BeatWave PC Installer" />
+          <?xml version="1.0" encoding="UTF-8"?>
+          <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+            <Product Id="*" 
+                     Name="BeatWave PC" 
+                     Language="1033" 
+                     Version="__VERSION__" 
+                     Manufacturer="Vortex Apps" 
+                     UpgradeCode="8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913">
+              
+              <Package InstallerVersion="500" 
+                       Compressed="yes" 
+                       InstallScope="perMachine" 
+                       Platform="x64" 
+                       Description="BeatWave PC - Ultra-fast, low-RAM native Rust music player" 
+                       Manufacturer="Vortex Apps" 
+                       Keywords="music,player,audio,youtube" 
+                       Comments="BeatWave PC Installer" />
 
-    <MediaTemplate EmbedCab="yes" />
+              <MediaTemplate EmbedCab="yes" />
 
-    <Feature Id="MainFeature" Title="BeatWave PC" Level="1">
-      <ComponentGroupRef Id="ProductComponents" />
-      <ComponentRef Id="DesktopShortcut" />
-      <ComponentRef Id="StartMenuShortcut" />
-    </Feature>
+              <Feature Id="MainFeature" Title="BeatWave PC" Level="1">
+                <ComponentGroupRef Id="ProductComponents" />
+                <ComponentRef Id="DesktopShortcut" />
+                <ComponentRef Id="StartMenuShortcut" />
+              </Feature>
 
-    <Directory Id="TARGETDIR" Name="SourceDir">
-      <Directory Id="ProgramFiles64Folder">
-        <Directory Id="INSTALLFOLDER" Name="BeatWave PC" />
-      </Directory>
-      <Directory Id="ProgramMenuFolder">
-        <Directory Id="StartMenuFolder" Name="BeatWave PC" />
-      </Directory>
-      <Directory Id="DesktopFolder" Name="Desktop" />
-    </Directory>
+              <Directory Id="TARGETDIR" Name="SourceDir">
+                <Directory Id="ProgramFiles64Folder">
+                  <Directory Id="INSTALLFOLDER" Name="BeatWave PC" />
+                </Directory>
+                <Directory Id="ProgramMenuFolder">
+                  <Directory Id="StartMenuFolder" Name="BeatWave PC" />
+                </Directory>
+                <Directory Id="DesktopFolder" Name="Desktop" />
+              </Directory>
 
-    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
-      <Component Id="MainExecutable" Guid="{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}">
-        <File Id="BeatWaveExe" Source="target/msi-staging/BeatWave PC.exe" KeyPath="yes" />
-      </Component>
-      <Component Id="Assets" Guid="{B2C3D4E5-F6A7-8901-BCDE-F12345678901}">
-        <CreateFolder />
-      </Component>
-      <Component Id="Icons" Guid="{C3D4E5F6-A7B8-9012-CDEF-123456789012}">
-        <CreateFolder Directory="INSTALLFOLDER\icons" />
-        <File Id="IconFile" Source="target/msi-staging/icons/icon.ico" />
-      </Component>
-    </ComponentGroup>
+              <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+                <Component Id="MainExecutable" Guid="{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}">
+                  <File Id="BeatWaveExe" Source="target/msi-staging/BeatWave PC.exe" KeyPath="yes" />
+                </Component>
+                <Component Id="Assets" Guid="{B2C3D4E5-F6A7-8901-BCDE-F12345678901}">
+                  <CreateFolder />
+                </Component>
+                <Component Id="Icons" Guid="{C3D4E5F6-A7B8-9012-CDEF-123456789012}">
+                  <CreateFolder Directory="INSTALLFOLDER\icons" />
+                  <File Id="IconFile" Source="target/msi-staging/icons/icon.ico" />
+                </Component>
+              </ComponentGroup>
 
-    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="{D4E5F6A7-B8C9-0123-DEFA-234567890123}">
-      <Shortcut Id="DesktopShortcut" 
-                Name="BeatWave PC" 
-                Target="[INSTALLFOLDER]BeatWave PC.exe" 
-                WorkingDirectory="INSTALLFOLDER" 
-                Icon="IconFile" 
-                IconIndex="0" 
-                Description="BeatWave PC - Native Rust Music Player" />
-      <RemoveFolder Id="DesktopFolder" On="uninstall" />
-      <RegistryValue Root="HKCU" Key="Software\Vortex Apps\BeatWave PC" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
-    </Component>
+              <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="{D4E5F6A7-B8C9-0123-DEFA-234567890123}">
+                <Shortcut Id="DesktopShortcut" 
+                          Name="BeatWave PC" 
+                          Target="[INSTALLFOLDER]BeatWave PC.exe" 
+                          WorkingDirectory="INSTALLFOLDER" 
+                          Icon="IconFile" 
+                          IconIndex="0" 
+                          Description="BeatWave PC - Native Rust Music Player" />
+                <RemoveFolder Id="DesktopFolder" On="uninstall" />
+                <RegistryValue Root="HKCU" Key="Software\Vortex Apps\BeatWave PC" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+              </Component>
 
-    <Component Id="StartMenuShortcut" Directory="StartMenuFolder" Guid="{E5F6A7B8-C9D0-1234-EFAB-345678901234}">
-      <Shortcut Id="StartMenuShortcut" 
-                Name="BeatWave PC" 
-                Target="[INSTALLFOLDER]BeatWave PC.exe" 
-                WorkingDirectory="INSTALLFOLDER" 
-                Icon="IconFile" 
-                IconIndex="0" 
-                Description="BeatWave PC - Native Rust Music Player" />
-      <RemoveFolder Id="StartMenuFolder" On="uninstall" />
-      <RegistryValue Root="HKCU" Key="Software\Vortex Apps\BeatWave PC" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
-    </Component>
+              <Component Id="StartMenuShortcut" Directory="StartMenuFolder" Guid="{E5F6A7B8-C9D0-1234-EFAB-345678901234}">
+                <Shortcut Id="StartMenuShortcut" 
+                          Name="BeatWave PC" 
+                          Target="[INSTALLFOLDER]BeatWave PC.exe" 
+                          WorkingDirectory="INSTALLFOLDER" 
+                          Icon="IconFile" 
+                          IconIndex="0" 
+                          Description="BeatWave PC - Native Rust Music Player" />
+                <RemoveFolder Id="StartMenuFolder" On="uninstall" />
+                <RegistryValue Root="HKCU" Key="Software\Vortex Apps\BeatWave PC" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+              </Component>
 
-    <Icon Id="IconFile" SourceFile="target/msi-staging/icons/icon.ico" />
+              <Icon Id="IconFile" SourceFile="target/msi-staging/icons/icon.ico" />
 
-    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
-    <UIRef Id="WixUI_Minimal" />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch BeatWave PC" />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+              <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+              <UIRef Id="WixUI_Minimal" />
+              <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch BeatWave PC" />
+              <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
 
-    <InstallExecuteSequence>
-      <Custom Action="LaunchApplication" After="InstallFinalize">NOT Installed AND WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1</Custom>
-    </InstallExecuteSequence>
+              <InstallExecuteSequence>
+                <Custom Action="LaunchApplication" After="InstallFinalize">NOT Installed AND WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1</Custom>
+              </InstallExecuteSequence>
 
-    <CustomAction Id="LaunchApplication" 
-                  FileKey="BeatWaveExe" 
-                  ExeCommand="" 
-                  Return="asyncNoWait" 
-                  Impersonate="yes" />
+              <CustomAction Id="LaunchApplication" 
+                            FileKey="BeatWaveExe" 
+                            ExeCommand="" 
+                            Return="asyncNoWait" 
+                            Impersonate="yes" />
 
-    <InstallUISequence>
-      <Show Dialog="WelcomeDlg" Before="ProgressDlg">NOT Installed</Show>
-      <Show Dialog="LicenseAgreementDlg" After="WelcomeDlg">NOT Installed</Show>
-      <Show Dialog="InstallDirDlg" After="LicenseAgreementDlg">NOT Installed</Show>
-      <Show Dialog="VerifyReadyDlg" After="InstallDirDlg">NOT Installed</Show>
-      <Show Dialog="ProgressDlg" After="VerifyReadyDlg">NOT Installed</Show>
-      <Show Dialog="ExitDialog" After="ProgressDlg">NOT Installed</Show>
-    </InstallUISequence>
+              <InstallUISequence>
+                <Show Dialog="WelcomeDlg" Before="ProgressDlg">NOT Installed</Show>
+                <Show Dialog="LicenseAgreementDlg" After="WelcomeDlg">NOT Installed</Show>
+                <Show Dialog="InstallDirDlg" After="LicenseAgreementDlg">NOT Installed</Show>
+                <Show Dialog="VerifyReadyDlg" After="InstallDirDlg">NOT Installed</Show>
+                <Show Dialog="ProgressDlg" After="VerifyReadyDlg">NOT Installed</Show>
+                <Show Dialog="ExitDialog" After="ProgressDlg">NOT Installed</Show>
+              </InstallUISequence>
 
-  </Product>
-</Wix>
-'@
+            </Product>
+          </Wix>
+          '@
           $wixSource = $wixSource.Replace("__VERSION__", $version)
           $wixSource | Out-File -FilePath "target/msi-staging/installer.wxs" -Encoding UTF8
 
