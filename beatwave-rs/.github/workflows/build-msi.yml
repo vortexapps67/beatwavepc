@@ -2,6 +2,8 @@ name: Build MSI Installer
 
 on:
   push:
+    branches:
+      - rust-port
     tags:
       - 'v*'
   workflow_dispatch:
