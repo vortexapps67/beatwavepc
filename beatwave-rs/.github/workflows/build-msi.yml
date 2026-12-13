@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - rust-port
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
