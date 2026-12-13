@@ -1,3 +1,4 @@
+use crate::online::OnlineTrack;
 use lofty::file::{AudioFile, TaggedFileExt};
 use lofty::probe::Probe;
 use lofty::tag::Accessor;
@@ -8,25 +9,76 @@ use walkdir::WalkDir;
 const AUDIO_EXTENSIONS: &[&str] = &["mp3", "flac", "wav", "ogg", "m4a", "aac", "opus"];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum TrackSource {
+    Local(PathBuf),
+    Online {
+        id: String,
+        stream_url: String,
+        image_url: String,
+    },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Track {
-    pub path: PathBuf,
     pub title: String,
     pub artist: String,
     pub album: String,
     pub duration_secs: u64,
+    pub source: TrackSource,
+}
+
+impl Track {
+    pub fn key(&self) -> String {
+        match &self.source {
+            TrackSource::Local(p) => p.to_string_lossy().to_string(),
+            TrackSource::Online { id, .. } => format!("online:{id}"),
+        }
+    }
+
+    pub fn from_online(o: OnlineTrack) -> Self {
+        Self {
+            title: o.title,
+            artist: o.artist,
+            album: o.album,
+            duration_secs: o.duration_secs,
+            source: TrackSource::Online {
+                id: o.id,
+                stream_url: o.stream_url,
+                image_url: o.image_url,
+            },
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Playlist {
     pub name: String,
-    pub track_paths: Vec<PathBuf>,
+    pub tracks: Vec<Track>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LibraryData {
     pub folders: Vec<PathBuf>,
-    pub tracks: Vec<Track>,
+    pub local_tracks: Vec<Track>,
+    pub liked_tracks: Vec<Track>,
+    pub history: Vec<Track>,
     pub playlists: Vec<Playlist>,
+    pub eq_gains: [f32; 10],
+    pub discord_enabled: bool,
+}
+
+impl Default for LibraryData {
+    fn default() -> Self {
+        Self {
+            folders: Vec::new(),
+            local_tracks: Vec::new(),
+            liked_tracks: Vec::new(),
+            history: Vec::new(),
+            playlists: Vec::new(),
+            eq_gains: [0.0; 10],
+            discord_enabled: true,
+        }
+    }
 }
 
 pub fn data_file_path() -> PathBuf {
@@ -100,19 +152,19 @@ pub fn read_track_metadata(path: &Path) -> Track {
             .unwrap_or_else(|| "Unknown Album".to_string());
 
         Track {
-            path: path.to_path_buf(),
             title,
             artist,
             album,
             duration_secs,
+            source: TrackSource::Local(path.to_path_buf()),
         }
     } else {
         Track {
-            path: path.to_path_buf(),
             title: fallback_title,
             artist: "Unknown Artist".to_string(),
             album: "Unknown Album".to_string(),
             duration_secs: 0,
+            source: TrackSource::Local(path.to_path_buf()),
         }
     }
 }

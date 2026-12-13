@@ -1,8 +1,60 @@
 use lofty::file::TaggedFileExt;
 use lofty::probe::Probe;
 use lofty::tag::ItemKey;
+use serde::Deserialize;
 use std::path::Path;
 use std::time::Duration;
+
+#[derive(Debug, Deserialize)]
+struct LrcLibResponse {
+    #[serde(rename = "syncedLyrics")]
+    synced_lyrics: Option<String>,
+    #[serde(rename = "plainLyrics")]
+    plain_lyrics: Option<String>,
+}
+
+pub async fn fetch_online_lyrics(
+    title: &str,
+    artist: &str,
+    album: &str,
+    duration_secs: u64,
+) -> TrackLyrics {
+    let Ok(client) = reqwest::Client::builder()
+        .timeout(Duration::from_secs(8))
+        .build()
+    else {
+        return TrackLyrics::default();
+    };
+
+    let resp = client
+        .get("https://lrclib.net/api/get")
+        .query(&[
+            ("track_name", title),
+            ("artist_name", artist),
+            ("album_name", album),
+            ("duration", &duration_secs.to_string()),
+        ])
+        .send()
+        .await;
+
+    let Ok(r) = resp else {
+        return TrackLyrics::default();
+    };
+    if !r.status().is_success() {
+        return TrackLyrics::default();
+    }
+    let Ok(data) = r.json::<LrcLibResponse>().await else {
+        return TrackLyrics::default();
+    };
+
+    if let Some(synced) = data.synced_lyrics.filter(|s| !s.trim().is_empty()) {
+        return parse_lyrics(&synced);
+    }
+    if let Some(plain) = data.plain_lyrics.filter(|s| !s.trim().is_empty()) {
+        return parse_lyrics(&plain);
+    }
+    TrackLyrics::default()
+}
 
 #[derive(Debug, Clone)]
 pub struct LyricLine {
