@@ -2,18 +2,24 @@ name: Rust Windows EXE & MSI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, rust-port ]
     paths:
       - 'beatwave-rs/**'
       - '.github/workflows/rust-windows-release.yml'
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g., 0.1.0)'
+        required: true
+        type: string
 
 jobs:
   build-windows-rust:
     name: Build Windows EXE & MSI (Rust)
     runs-on: windows-latest
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -32,10 +38,16 @@ jobs:
             ~/.cargo/git
             beatwave-rs/target
           key: ${{ runner.os }}-cargo-${{ hashFiles('beatwave-rs/Cargo.toml', 'beatwave-rs/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Generate Cargo.lock
+        working-directory: beatwave-rs
+        run: cargo generate-lockfile
 
       - name: Run tests
         working-directory: beatwave-rs
-        run: cargo test --locked
+        run: cargo test --workspace --target x86_64-pc-windows-msvc
 
       - name: Build release EXE
         working-directory: beatwave-rs
