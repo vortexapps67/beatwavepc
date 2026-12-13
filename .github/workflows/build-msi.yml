@@ -69,16 +69,8 @@ jobs:
             exit 1
           }
 
-      - name: Install cargo-wix
-        run: cargo install cargo-wix --version 0.6.0
-
-      - name: Install LLVM tools (for lld linker)
-        run: |
-          rustup component add llvm-tools-preview
-
       - name: Configure build environment
         run: |
-          echo "RUSTFLAGS=-C link-arg=-fuse-ld=lld" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           echo "CARGO_PROFILE_RELEASE_LTO=thin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           echo "CARGO_PROFILE_RELEASE_STRIP=true" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
