@@ -1,17 +1,17 @@
 //! Custom window chrome and DWM integration
 
 use anyhow::Result;
-use windows::Win32::Foundation::{HWND, RECT, POINT};
+use windows::Win32::Foundation::{BOOL, HWND, POINT, RECT};
 use windows::Win32::Graphics::Dwm::{
-    DwmExtendFrameIntoClientArea, DWM_BLURBEHIND, DWM_BB_ENABLE, DWM_BB_BLURREGION,
-    DwmEnableBlurBehindWindow, MARGINS,
+    DwmEnableBlurBehindWindow, DwmExtendFrameIntoClientArea, DWM_BB_BLURREGION, DWM_BB_ENABLE,
+    DWM_BLURBEHIND,
 };
+use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowRect, SetWindowPos, SWP_FRAMECHANGED, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
     WM_NCCALCSIZE, WM_NCHITTEST, HTCLIENT, HTCAPTION, HTLEFT, HTRIGHT, HTTOP, HTBOTTOM,
     HTTOPLEFT, HTTOPRIGHT, HTBOTTOMLEFT, HTBOTTOMRIGHT,
 };
-use windows::core::BOOL;
 
 /// Custom window frame manager
 pub struct CustomWindowFrame {

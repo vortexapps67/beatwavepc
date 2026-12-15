@@ -526,6 +526,7 @@ dependencies = [
  "beatwave-core",
  "byteorder",
  "cpal",
+ "crossbeam-channel",
  "futures",
  "hound",
  "parking_lot 0.12.5",
@@ -546,6 +547,8 @@ dependencies = [
  "anyhow",
  "beatwave-core",
  "reqwest",
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "tracing",
 ]
@@ -602,6 +605,8 @@ dependencies = [
  "async-channel",
  "beatwave-core",
  "beatwave-stream",
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -642,6 +647,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+ "urlencoding",
 ]
 
 [[package]]
@@ -663,6 +669,8 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "beatwave-core",
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "tracing",
 ]
@@ -720,6 +728,8 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "beatwave-core",
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "tokio",
  "tracing",

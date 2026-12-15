@@ -4,8 +4,8 @@ description = "Core types, errors, and traits for BeatWave PC"
 edition = "2021"
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", default-features = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 thiserror = { workspace = true }
 anyhow = { workspace = true }
 once_cell = { workspace = true }

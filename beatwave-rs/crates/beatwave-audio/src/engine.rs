@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use beatwave_core::model::{PlaybackState, Track};
+use crossbeam_channel as crossbeam;
 use beatwave_core::traits::AudioSource;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{SampleFormat, StreamConfig};

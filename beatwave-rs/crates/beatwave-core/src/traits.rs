@@ -1,6 +1,7 @@
 //! Core traits for BeatWave PC
 
 use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;

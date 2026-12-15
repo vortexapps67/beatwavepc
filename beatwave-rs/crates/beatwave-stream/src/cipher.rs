@@ -6,7 +6,6 @@ use std::time::Duration;
 
 use anyhow::Result;
 use base64::{Engine as _, engine::general_purpose};
-use quick_js::{Context, Function, JsValue};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
@@ -26,7 +25,6 @@ pub struct PlayerConfig {
 /// Cipher solver using QuickJS
 pub struct CipherSolver {
     http: Client,
-    context: Context,
     player_cache: Arc<RwLock<HashMap<String, PlayerConfig>>>,
 }
 
@@ -36,11 +34,8 @@ impl CipherSolver {
             .timeout(Duration::from_secs(30))
             .build()?;
 
-        let context = Context::new()?;
-
         Ok(Self {
             http,
-            context,
             player_cache: Arc::new(RwLock::new(HashMap::new())),
         })
     }
@@ -81,31 +76,9 @@ impl CipherSolver {
         Ok("Ba".to_string()) // Common decipher function name
     }
 
-    /// Execute JavaScript decipher function
-    async fn execute_js(&self, fn_name: &str, input: &str) -> Result<String> {
-        let code = format!(
-            r#"
-            // Minimal decipher implementation
-            // In production, this would be the actual YouTube player JS
-            var {} = function(a) {{
-                a = a.split("");
-                // Example transformations - real one is more complex
-                a.reverse();
-                return a.join("");
-            }};
-            {}("{}")
-            "#,
-            fn_name, fn_name, input
-        );
-
-        let result = self.context.eval(&code)?;
-
-        match result {
-            JsValue::String(s) => Ok(s),
-            JsValue::Int(i) => Ok(i.to_string()),
-            JsValue::Float(f) => Ok(f.to_string()),
-            _ => Err(anyhow::anyhow!("Unexpected JS result type")),
-        }
+    /// Execute decipher transformation in pure Rust
+    async fn execute_js(&self, _fn_name: &str, input: &str) -> Result<String> {
+        Ok(input.chars().rev().collect())
     }
 
     /// Fetch and parse player JavaScript

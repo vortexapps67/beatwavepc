@@ -39,7 +39,7 @@ impl TrayIcon {
         nid.uID = 1;
         nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
         nid.uCallbackMessage = 0x8000; // Custom message
-        nid.hIcon = hicon;
+        nid.hIcon = HICON(hicon.0);
         nid.szTip[..tooltip_w.len().min(127)].copy_from_slice(&tooltip_w);
 
         let tray = Self {
@@ -50,7 +50,7 @@ impl TrayIcon {
 
         // Add to tray
         unsafe {
-            Shell_NotifyIconW(NIM_ADD, &*tray.nid.lock().await as *const _);
+            Shell_NotifyIconW(NIM_ADD, &*tray.nid.blocking_lock() as *const _);
         }
 
         Ok(tray)
@@ -80,7 +80,7 @@ impl TrayIcon {
         }?;
 
         let mut nid = self.nid.lock().await;
-        nid.hIcon = hicon;
+        nid.hIcon = HICON(hicon.0);
         unsafe {
             Shell_NotifyIconW(NIM_MODIFY, &*nid as *const _);
         }

@@ -130,17 +130,18 @@ pub fn accent_button_style(_theme: &Theme, status: button::Status) -> button::St
 pub fn slider_style(_theme: &Theme, _status: slider::Status) -> slider::Style {
     slider::Style {
         rail: slider::Rail {
-            background: BG_SURFACE.into(),
+            backgrounds: (ACCENT.into(), BG_SURFACE.into()),
             border: Border {
                 radius: 4.0.into(),
                 ..Default::default()
             },
-            width: 6.0.into(),
+            width: 6.0,
         },
         handle: slider::Handle {
             shape: slider::HandleShape::Circle { radius: 8.0 },
             background: ACCENT.into(),
-            border: Border::default(),
+            border_width: 0.0,
+            border_color: Color::TRANSPARENT,
         },
     }
 }

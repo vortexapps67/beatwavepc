@@ -6,10 +6,10 @@ use crate::theme::*;
 
 /// Track row component
 pub fn track_row<'a, Message: 'a + Clone>(
-    title: &str,
+    title: &'a str,
     artist: &str,
     album: &str,
-    duration: &str,
+    duration: &'a str,
     active: bool,
     liked: bool,
     on_press: Message,
@@ -61,7 +61,7 @@ pub fn nav_button<'a, Message: 'a + Clone>(
 
 /// Accent button
 pub fn accent_button<'a, Message: 'a + Clone>(
-    label: &str,
+    label: &'a str,
     on_press: Message,
 ) -> Element<'a, Message> {
     button(text(label).size(14))
@@ -129,14 +129,14 @@ pub fn scrollable_container<'a, Message: 'a + Clone>(
 
 /// Section header
 pub fn section_header<'a, Message: 'a + Clone>(
-    label: &str,
+    label: &'a str,
 ) -> Element<'a, Message> {
     text(label).size(16).color(ACCENT).into()
 }
 
 /// Empty state
 pub fn empty_state<'a, Message: 'a + Clone>(
-    message: &str,
+    message: &'a str,
 ) -> Element<'a, Message> {
     container(text(message).size(14).color(TEXT_MUTED))
         .padding(18)
@@ -146,7 +146,7 @@ pub fn empty_state<'a, Message: 'a + Clone>(
 
 /// Loading state
 pub fn loading_state<'a, Message: 'a + Clone>(
-    message: &str,
+    message: &'a str,
 ) -> Element<'a, Message> {
     container(text(message).size(14).color(TEXT_MUTED))
         .padding(18)

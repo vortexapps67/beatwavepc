@@ -13,7 +13,7 @@ pub struct PartyClient {
 
 impl PartyClient {
     pub fn new() -> Self {
-        Self
+        Self {}
     }
 
     pub async fn connect(&mut self, _server: &str, _invite_code: &str) -> Result<()> {

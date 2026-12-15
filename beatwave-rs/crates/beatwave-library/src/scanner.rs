@@ -10,7 +10,7 @@ use lofty::{probe::Probe, tag::Accessor, file::TaggedFileExt};
 use walkdir::WalkDir;
 use tracing::{debug, warn};
 
-const AUDIO_EXTENSIONS: &[&str] = &[
+pub const AUDIO_EXTENSIONS: &[&str] = &[
     "mp3", "flac", "wav", "ogg", "m4a", "aac", "opus", "wma", "alac", "aiff", "aif", "ape", "wv", "tta", "tak"
 ];
 

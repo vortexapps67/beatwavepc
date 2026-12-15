@@ -6,8 +6,8 @@ edition = "2021"
 [dependencies]
 beatwave-core = { path = "../beatwave-core" }
 reqwest = { workspace = true }
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", default-features = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 tokio = { workspace = true }
 async-trait = { workspace = true }
 anyhow = { workspace = true }
@@ -17,3 +17,4 @@ scraper = { workspace = true }
 selectors = { workspace = true }
 lofty = { workspace = true }
 id3 = { workspace = true }
+urlencoding = { workspace = true }

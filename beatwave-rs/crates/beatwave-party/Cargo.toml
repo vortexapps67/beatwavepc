@@ -9,5 +9,5 @@ tokio = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", default-features = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

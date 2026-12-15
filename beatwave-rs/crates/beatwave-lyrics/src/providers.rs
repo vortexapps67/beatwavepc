@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::Result;
+use beatwave_core::error::Result;
 use async_trait::async_trait;
 use beatwave_core::model::{LyricLine, TrackLyrics};
 use beatwave_core::traits::LyricsProvider;

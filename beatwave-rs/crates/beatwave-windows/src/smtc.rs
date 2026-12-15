@@ -109,7 +109,7 @@ fn create_stream_reference(data: &[u8]) -> Result<RandomAccessStreamReference> {
     let stream = windows::Storage::Streams::InMemoryRandomAccessStream::new()?;
     let writer = DataWriter::CreateDataWriter(&stream)?;
     writer.WriteBytes(data)?;
-    writer.StoreAsync()?.await?;
-    writer.FlushAsync()?.await?;
-    RandomAccessStreamReference::CreateFromStream(&stream)
+    writer.StoreAsync()?.get()?;
+    writer.FlushAsync()?.get()?;
+    Ok(RandomAccessStreamReference::CreateFromStream(&stream)?)
 }

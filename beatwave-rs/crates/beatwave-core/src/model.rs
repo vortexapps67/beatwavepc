@@ -374,3 +374,79 @@ pub enum QueueSource {
     Radio,
     History,
 }
+
+/// Mix cue point for Automix transitions
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MixCuePoint {
+    pub time: f64,
+    pub score: f64,
+    pub cue_type: String,
+}
+
+/// Offline audio analysis result for a track
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct TrackAnalysis {
+    pub track_id: String,
+    pub duration: Option<f64>,
+    pub bpm: Option<f64>,
+    pub beat_interval: Option<f64>,
+    pub beat_confidence: f64,
+    pub downbeats: Vec<f64>,
+    pub phrase_boundaries: Vec<f64>,
+    pub first_beat: Option<f64>,
+    pub key: Option<String>,
+    pub key_confidence: f64,
+    pub audible_start_time: Option<f64>,
+    pub content_end_time: Option<f64>,
+    pub outro_start_time: Option<f64>,
+    pub mix_in_time: Option<f64>,
+    pub mix_out_time: Option<f64>,
+    pub mix_in_candidates: Vec<MixCuePoint>,
+    pub mix_out_candidates: Vec<MixCuePoint>,
+    pub energy_curve: Vec<f64>,
+    pub low_energy_curve: Vec<f64>,
+    pub vocal_activity_mask: Vec<f64>,
+    pub vocal_probability: f64,
+}
+
+/// Transition rendering style
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum TransitionStyle {
+    Gapless,
+    DjBlend,
+    DjFilter,
+    #[default]
+    EqualPower,
+}
+
+/// Planned transition between outgoing and incoming tracks
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct TransitionPlan {
+    pub should_start: bool,
+    pub marker_visible: bool,
+    pub blocked: bool,
+    pub reason: String,
+    pub transition_start: f64,
+    pub transition_end: f64,
+    pub fade_seconds: f64,
+    pub transition_style: TransitionStyle,
+    pub incoming_cue_time: f64,
+    pub incoming_handoff_time: f64,
+    pub incoming_playback_rate: f64,
+    pub outgoing_playback_rate: f64,
+    pub handoff_start_seconds: f64,
+    pub handoff_duration: f64,
+    pub pickup_seconds: f64,
+    pub transition_beats: u32,
+    pub bass_swap: bool,
+    pub handoff_fraction: f64,
+    pub bed_position: f64,
+    pub bass_swap_fraction: f64,
+    pub filter_sweep: f64,
+    pub vocal_overlap: f64,
+    pub outgoing_bpm: f64,
+    pub incoming_bpm: f64,
+    pub beat_seconds: f64,
+    pub phase_lock: bool,
+    pub echo_seconds: f64,
+}

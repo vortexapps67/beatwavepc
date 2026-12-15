@@ -1,11 +1,12 @@
 //! ONNX model inference for vocal separation and beat tracking
 
+use std::f32::consts::PI;
 use std::path::Path;
 
 use anyhow::Result;
 use beatwave_core::model::TrackAnalysis;
 use ndarray::{Array1, Array2, Array3, Axis, s};
-use ort::{inputs, GraphOptimizationLevel, Session, SessionBuilder};
+use ort::session::{builder::{GraphOptimizationLevel, SessionBuilder}, Session};
 use tracing::{info, warn};
 
 /// ONNX model manager
