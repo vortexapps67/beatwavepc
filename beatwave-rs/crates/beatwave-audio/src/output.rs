@@ -47,8 +47,7 @@ pub fn list_output_devices() -> Vec<OutputDeviceInfo> {
                     channels: c.channels(),
                     sample_format: c.sample_format(),
                     buffer_size: match c.buffer_size() {
-                        cpal::SupportedBufferSize::Range { min, max } => BufferSize::Range { min, max },
-                        cpal::SupportedBufferSize::Fixed(size) => BufferSize::Fixed(size),
+                        cpal::SupportedBufferSize::Range { min, max } => BufferSize::Range { min: *min, max: *max },
                         cpal::SupportedBufferSize::Unknown => BufferSize::Unknown,
                     },
                 })
@@ -70,22 +69,22 @@ pub fn default_output_device() -> Option<Device> {
 
 /// Build optimal stream config for a device
 pub fn build_output_config(device: &Device) -> Option<StreamConfig> {
-    let configs = device.supported_output_configs().ok()?;
+    let configs: Vec<_> = device.supported_output_configs().ok()?.collect();
 
     // Prefer 48kHz, stereo, F32
-    let mut best: Option<SupportedStreamConfig> = None;
+    let mut best: Option<cpal::SupportedStreamConfigRange> = None;
 
-    for config in configs {
+    for config in &configs {
         if config.channels() >= 2 && config.sample_format() == SampleFormat::F32 {
             let rate = config.max_sample_rate().0;
             if rate >= 44100 && rate <= 96000 {
-                best = Some(config);
+                best = Some(config.clone());
                 break;
             }
         }
     }
 
     // Fallback to any config
-    best.or_else(|| configs.max_by_key(|c| c.max_sample_rate().0))
+    best.or_else(|| configs.into_iter().max_by_key(|c| c.max_sample_rate().0))
         .map(|c| c.with_max_sample_rate().config())
 }

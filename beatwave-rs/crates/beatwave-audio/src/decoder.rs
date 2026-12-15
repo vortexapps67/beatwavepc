@@ -6,8 +6,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Result;
+use async_trait::async_trait;
+use beatwave_core::error::{AudioError, BeatWaveError};
 use beatwave_core::traits::AudioDecoder;
-use beatwave_core::error::BeatWaveError;
 use symphonia::core::audio::{AudioBufferRef, Signal};
 use symphonia::core::codecs::{DecoderOptions, CODEC_TYPE_NULL};
 use symphonia::core::formats::FormatOptions;
@@ -42,11 +43,11 @@ impl Default for SymphoniaDecoder {
     }
 }
 
+#[async_trait]
 impl AudioDecoder for SymphoniaDecoder {
-    async fn decode(&self, path: &PathBuf) -> Result<Box<dyn beatwave_core::traits::AudioSource>> {
+    async fn decode(&self, path: &PathBuf) -> beatwave_core::error::Result<Box<dyn beatwave_core::traits::AudioSource>> {
         let file = std::fs::File::open(path)?;
-        let buf_reader = BufReader::new(file);
-        let mss = MediaSourceStream::new(Box::new(buf_reader), Default::default());
+        let mss = MediaSourceStream::new(Box::new(file), Default::default());
 
         let hint = Hint::new();
         let probed = get_probe().format(
@@ -54,29 +55,32 @@ impl AudioDecoder for SymphoniaDecoder {
             mss,
             &FormatOptions::default(),
             &MetadataOptions::default(),
-        )?;
+        ).map_err(|e| BeatWaveError::Audio(AudioError::Decoder(e.to_string())))?;
 
         let mut format = probed.format;
         let track = format
             .tracks()
             .iter()
             .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
-            .ok_or_else(|| BeatWaveError::Audio(crate::commands::AudioError::Decoder("No audio track found".into())))?;
+            .ok_or_else(|| BeatWaveError::Audio(AudioError::Decoder("No audio track found".into())))?;
 
-        let decoder = get_codecs().make(&track.codec_params, &DecoderOptions::default())?;
+        let decoder = get_codecs()
+            .make(&track.codec_params, &DecoderOptions::default())
+            .map_err(|e| BeatWaveError::Audio(AudioError::Decoder(e.to_string())))?;
 
         let sample_rate = track.codec_params.sample_rate.unwrap_or(44100);
-        let channels = track.codec_params.channels.unwrap_or_else(|| symphonia::core::audio::Channels::new(2)).count();
+        let channels = track.codec_params.channels.map(|c| c.count()).unwrap_or(2);
         let duration = track.codec_params.n_frames.map(|f| Duration::from_secs_f64(f as f64 / sample_rate as f64));
 
         // Check if format supports seeking
+        let track_id = track.id;
         let seekable = format.tracks().iter().any(|t| t.codec_params.codec != CODEC_TYPE_NULL);
 
         let source: Box<dyn beatwave_core::traits::AudioSource> = if seekable {
             Box::new(SymphoniaSeekableSource::new(
                 format,
                 decoder,
-                track.id,
+                track_id,
                 sample_rate,
                 channels,
                 duration,
@@ -85,7 +89,7 @@ impl AudioDecoder for SymphoniaDecoder {
             Box::new(SymphoniaSource::new(
                 format,
                 decoder,
-                track.id,
+                track_id,
                 sample_rate,
                 channels,
                 duration,
@@ -129,18 +133,21 @@ pub async fn decode_from_memory(data: Vec<u8>) -> Result<Box<dyn beatwave_core::
         .tracks()
         .iter()
         .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
-        .ok_or_else(|| BeatWaveError::Audio(crate::commands::AudioError::Decoder("No audio track found".into())))?;
+        .ok_or_else(|| BeatWaveError::Audio(AudioError::Decoder("No audio track found".into())))?;
 
-    let decoder = get_codecs().make(&track.codec_params, &DecoderOptions::default())?;
+    let track_id = track.id;
+    let decoder = get_codecs()
+        .make(&track.codec_params, &DecoderOptions::default())
+        .map_err(|e| BeatWaveError::Audio(AudioError::Decoder(e.to_string())))?;
 
     let sample_rate = track.codec_params.sample_rate.unwrap_or(44100);
-    let channels = track.codec_params.channels.unwrap_or_else(|| symphonia::core::audio::Channels::new(2)).count();
+    let channels = track.codec_params.channels.map(|c| c.count()).unwrap_or(2);
     let duration = track.codec_params.n_frames.map(|f| Duration::from_secs_f64(f as f64 / sample_rate as f64));
 
     Ok(Box::new(SymphoniaSource::new(
         format,
         decoder,
-        track.id,
+        track_id,
         sample_rate,
         channels,
         duration,
@@ -150,8 +157,7 @@ pub async fn decode_from_memory(data: Vec<u8>) -> Result<Box<dyn beatwave_core::
 /// Probe audio file for metadata without full decode
 pub async fn probe_file(path: &PathBuf) -> Result<AudioProbeInfo> {
     let file = std::fs::File::open(path)?;
-    let buf_reader = BufReader::new(file);
-    let mss = MediaSourceStream::new(Box::new(buf_reader), Default::default());
+    let mss = MediaSourceStream::new(Box::new(file), Default::default());
 
     let hint = Hint::new();
     let probed = get_probe().format(
@@ -159,19 +165,23 @@ pub async fn probe_file(path: &PathBuf) -> Result<AudioProbeInfo> {
         mss,
         &FormatOptions::default(),
         &MetadataOptions::default(),
-    )?;
+    ).map_err(|e| BeatWaveError::Audio(AudioError::Decoder(e.to_string())))?;
 
-    let format = probed.format;
-    let track = format
-        .tracks()
-        .iter()
-        .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
-        .ok_or_else(|| BeatWaveError::Audio(crate::commands::AudioError::Decoder("No audio track found".into())))?;
+    let mut format = probed.format;
+    let (sample_rate, channels, duration, bitrate, codec) = {
+        let track = format
+            .tracks()
+            .iter()
+            .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
+            .ok_or_else(|| BeatWaveError::Audio(AudioError::Decoder("No audio track found".into())))?;
 
-    let sample_rate = track.codec_params.sample_rate.unwrap_or(44100);
-    let channels = track.codec_params.channels.unwrap_or_else(|| symphonia::core::audio::Channels::new(2)).count();
-    let duration = track.codec_params.n_frames.map(|f| Duration::from_secs_f64(f as f64 / sample_rate as f64));
-    let bitrate = track.codec_params.bit_rate;
+        let sample_rate = track.codec_params.sample_rate.unwrap_or(44100);
+        let channels = track.codec_params.channels.map(|c| c.count()).unwrap_or(2);
+        let duration = track.codec_params.n_frames.map(|f| Duration::from_secs_f64(f as f64 / sample_rate as f64));
+        let bitrate = track.codec_params.bits_per_sample.map(|b| b as u64);
+        let codec = track.codec_params.codec.to_string();
+        (sample_rate, channels, duration, bitrate, codec)
+    };
 
     // Read metadata
     let mut title = String::new();
@@ -179,17 +189,16 @@ pub async fn probe_file(path: &PathBuf) -> Result<AudioProbeInfo> {
     let mut album = String::new();
     let mut cover_art = None;
 
-    if let Some(metadata) = format.metadata() {
-        if let Some(t) = metadata.get(&symphonia::core::meta::StandardTagKey::TrackTitle) {
-            title = t.to_string();
+    if let Some(rev) = format.metadata().current() {
+        for tag in rev.tags() {
+            match tag.std_key {
+                Some(symphonia::core::meta::StandardTagKey::TrackTitle) => title = tag.value.to_string(),
+                Some(symphonia::core::meta::StandardTagKey::Artist) => artist = tag.value.to_string(),
+                Some(symphonia::core::meta::StandardTagKey::Album) => album = tag.value.to_string(),
+                _ => {}
+            }
         }
-        if let Some(a) = metadata.get(&symphonia::core::meta::StandardTagKey::Artist) {
-            artist = a.to_string();
-        }
-        if let Some(a) = metadata.get(&symphonia::core::meta::StandardTagKey::Album) {
-            album = a.to_string();
-        }
-        for v in metadata.visuals() {
+        for v in rev.visuals() {
             if cover_art.is_none() {
                 cover_art = Some(v.data.to_vec());
             }
@@ -201,7 +210,7 @@ pub async fn probe_file(path: &PathBuf) -> Result<AudioProbeInfo> {
         channels,
         duration,
         bitrate,
-        codec: track.codec_params.codec.to_string(),
+        codec,
         title,
         artist,
         album,

@@ -1,16 +1,13 @@
 //! BeatWave PC — Main Application Entry Point
 
-use beatwave_core::config::AppConfig;
-use beatwave_core::error::Result;
-use iced::{Application, Settings, Size};
+use iced::Size;
 use tracing_subscriber::{fmt, EnvFilter};
 
 mod app;
 
 use app::BeatWaveApp;
 
-fn main() -> Result<()> {
-    // Initialize logging
+fn main() -> iced::Result {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::from_default_env())
         .with_target(false)
@@ -18,20 +15,9 @@ fn main() -> Result<()> {
         .with_thread_names(true)
         .init();
 
-    // Load configuration
-    let config = AppConfig::load().unwrap_or_default();
-
-    // Run the application
-    let settings = Settings {
-        window: iced::window::Settings {
-            size: Size::new(1240.0, 800.0),
-            min_size: Some(Size::new(900.0, 600.0)),
-            ..Default::default()
-        },
-        ..Default::default()
-    };
-
-    BeatWaveApp::run(settings)?;
-
-    Ok(())
+    iced::application(BeatWaveApp::title, BeatWaveApp::update, BeatWaveApp::view)
+        .theme(BeatWaveApp::theme)
+        .subscription(BeatWaveApp::subscription)
+        .window_size(Size::new(1240.0, 800.0))
+        .run_with(BeatWaveApp::new)
 }

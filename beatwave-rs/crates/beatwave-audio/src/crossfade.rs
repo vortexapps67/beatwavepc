@@ -153,7 +153,7 @@ impl CrossfadeController {
         let (mut out_gain, mut in_gain) = self.equal_power_gains(progress);
 
         // Apply bass swap at the specified fraction
-        if plan.bass_swap && progress >= plan.bass_swap_fraction {
+        if plan.bass_swap && (progress as f64) >= plan.bass_swap_fraction {
             // Low end handoff - reduce low frequencies on outgoing, boost on incoming
             // This is handled by the EQ in the audio engine
         }
@@ -317,7 +317,12 @@ impl CrossfadeProcessor {
     pub fn process(&mut self, out_buffer: &mut [f32], in_buffer: &mut [f32]) -> bool {
         let complete = match self.style {
             TransitionStyle::EqualPower | TransitionStyle::Gapless => {
-                self.equal_power.process(out_buffer, in_buffer)
+                let (out_gain, in_gain) = self.equal_power.gains();
+                for (o, i) in out_buffer.iter_mut().zip(in_buffer.iter()) {
+                    *o = *o * out_gain + *i * in_gain;
+                }
+                self.equal_power
+                    .advance(out_buffer.len() as f32 / self.sample_rate / self.channels as f32)
             }
             TransitionStyle::DjBlend => {
                 if let Some(bs) = &mut self.bass_swap {

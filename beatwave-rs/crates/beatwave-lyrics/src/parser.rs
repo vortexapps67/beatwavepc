@@ -109,28 +109,28 @@ pub fn extract_embedded_lyrics(path: &std::path::Path) -> TrackLyrics {
 
 fn extract_id3_sylt(path: &std::path::Path) -> Result<TrackLyrics, Box<dyn std::error::Error>> {
     let tag = id3::Tag::read_from_path(path)?;
-    for frame in tag.frames() {
-        if let id3::Frame::SynchronisedLyrics(sylt) = frame {
-            let content = sylt.text;
-            return Ok(parse_lrc(&content));
-        }
+    if let Some(sylt) = tag.synchronised_lyrics().next() {
+        let content: String = sylt
+            .content
+            .iter()
+            .map(|(ts, line)| format!("[{:02}:{:02}.{:02}] {}", ts / 60000, (ts / 1000) % 60, (ts % 1000) / 10, line))
+            .collect::<Vec<_>>()
+            .join("\n");
+        return Ok(parse_lrc(&content));
     }
     Err("No SYLT frame".into())
 }
 
 fn extract_id3_uslt(path: &std::path::Path) -> Result<TrackLyrics, Box<dyn std::error::Error>> {
     let tag = id3::Tag::read_from_path(path)?;
-    for frame in tag.frames() {
-        if let id3::Frame::UnsynchronisedLyrics(uslt) = frame {
-            let content = uslt.text;
-            return Ok(parse_plain(&content));
-        }
+    if let Some(uslt) = tag.lyrics().next() {
+        return Ok(parse_plain(&uslt.text));
     }
     Err("No USLT frame".into())
 }
 
 fn extract_vorbis_lyrics(path: &std::path::Path) -> Result<TrackLyrics, Box<dyn std::error::Error>> {
-    use lofty::{probe::Probe, tag::Accessor};
+    use lofty::{file::TaggedFileExt, probe::Probe};
     let tagged = Probe::open(path)?.read()?;
     let tag = tagged.primary_tag().or_else(|| tagged.first_tag());
 

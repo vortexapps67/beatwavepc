@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use beatwave_core::model::{PlaybackState, Track};
-use crossbeam_channel as crossbeam;
+use crossbeam_channel::{unbounded, Receiver, Sender};
 use beatwave_core::traits::AudioSource;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{SampleFormat, StreamConfig};
@@ -23,8 +23,8 @@ use crate::source::{EqSource, SpeedSource, SymphoniaSource};
 
 /// Main audio engine
 pub struct AudioEngine {
-    command_tx: crossbeam::channel::Sender<AudioCommand>,
-    response_rx: crossbeam::channel::Receiver<AudioResponse>,
+    command_tx: Sender<AudioCommand>,
+    response_rx: Receiver<AudioResponse>,
     snapshot: Arc<Mutex<PlaybackSnapshot>>,
     eq: Arc<Mutex<Equalizer>>,
     crossfade_controller: Arc<Mutex<CrossfadeController>>,
@@ -35,8 +35,8 @@ pub struct AudioEngine {
 impl AudioEngine {
     /// Create a new audio engine
     pub fn new() -> Result<Self> {
-        let (cmd_tx, cmd_rx) = crossbeam::channel::unbounded();
-        let (resp_tx, resp_rx) = crossbeam::channel::unbounded();
+        let (cmd_tx, cmd_rx) = unbounded();
+        let (resp_tx, resp_rx) = unbounded();
 
         let snapshot = Arc::new(Mutex::new(PlaybackSnapshot::default()));
         let eq = Arc::new(Mutex::new(Equalizer::new(48000.0, 2)));
@@ -163,7 +163,7 @@ struct AudioThreadState {
     snapshot: Arc<Mutex<PlaybackSnapshot>>,
 
     // Response sender
-    response_tx: crossbeam::channel::Sender<AudioResponse>,
+    response_tx: Sender<AudioResponse>,
 
     // Sample rate
     sample_rate: u32,
@@ -180,8 +180,8 @@ struct AudioThreadState {
 }
 
 fn run_audio_thread(
-    cmd_rx: crossbeam::channel::Receiver<AudioCommand>,
-    resp_tx: crossbeam::channel::Sender<AudioResponse>,
+    cmd_rx: Receiver<AudioCommand>,
+    resp_tx: Sender<AudioResponse>,
     snapshot: Arc<Mutex<PlaybackSnapshot>>,
     eq: Arc<Mutex<Equalizer>>,
     crossfade_controller: Arc<Mutex<CrossfadeController>>,
@@ -425,10 +425,13 @@ fn play_track(state: &mut AudioThreadState, track: Track) {
 
     // For now, create a source directly
     // In real implementation, this would be async
-    match std::fs::File::open(&track.source) {
+    let path = match &track.source {
+        beatwave_core::model::TrackSource::Local { path } => path.clone(),
+        beatwave_core::model::TrackSource::Online { stream_url, .. } => PathBuf::from(stream_url),
+    };
+    match std::fs::File::open(&path) {
         Ok(file) => {
-            let buf_reader = std::io::BufReader::new(file);
-            let mss = symphonia::core::io::MediaSourceStream::new(Box::new(buf_reader), Default::default());
+            let mss = symphonia::core::io::MediaSourceStream::new(Box::new(file), Default::default());
 
             let hint = symphonia::core::probe::Hint::new();
             let probed = symphonia::default::get_probe().format(
@@ -450,7 +453,7 @@ fn play_track(state: &mut AudioThreadState, track: Track) {
                 if let Ok(decoder) = decoder {
                     let sample_rate = format.tracks()[0].codec_params.sample_rate.unwrap_or(44100);
                     let channels = format.tracks()[0].codec_params.channels
-                        .unwrap_or_else(|| symphonia::core::audio::Channels::new(2)).count();
+                        .map(|c| c.count()).unwrap_or(2);
                     let duration = format.tracks()[0].codec_params.n_frames.map(|f| {
                         Duration::from_secs_f64(f as f64 / sample_rate as f64)
                     });
@@ -521,7 +524,7 @@ fn process_audio(state: &mut AudioThreadState) {
             let idx = i * state.channels + ch;
             state.mix_buffer_out[idx] = state.current_source
                 .as_mut()
-                .and_then(|s| s.next_sample())
+                .and_then(|s| futures::executor::block_on(s.next_sample()))
                 .unwrap_or(0.0);
         }
     }
@@ -549,7 +552,7 @@ fn process_audio(state: &mut AudioThreadState) {
                 let idx = i * state.channels + ch;
                 state.mix_buffer_in[idx] = state.next_source
                     .as_mut()
-                    .and_then(|s| s.next_sample())
+                    .and_then(|s| futures::executor::block_on(s.next_sample()))
                     .unwrap_or(0.0);
             }
         }

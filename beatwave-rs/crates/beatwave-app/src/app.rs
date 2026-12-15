@@ -7,7 +7,7 @@ use beatwave_audio::AudioEngine;
 use beatwave_stream::StreamResolver;
 use iced::{
     widget::{button, column, container, row, text},
-    Application, Command, Element, Length, Settings, Theme,
+    Element, Length, Task, Theme,
 };
 use std::sync::Arc;
 use tracing::{info, warn};
@@ -57,13 +57,8 @@ pub enum Tab {
     Settings,
 }
 
-impl Application for BeatWaveApp {
-    type Message = Message;
-    type Theme = Theme;
-    type Executor = iced::executor::Default;
-    type Flags = ();
-
-    fn new(_flags: ()) -> (Self, Command<Message>) {
+impl BeatWaveApp {
+    pub fn new() -> (Self, Task<Message>) {
         let config = AppConfig::load().unwrap_or_default();
         let audio_engine = AudioEngine::new().expect("Failed to create audio engine");
 
@@ -80,13 +75,12 @@ impl Application for BeatWaveApp {
             duration: std::time::Duration::ZERO,
         };
 
-        // Initialize async components
-        let init_cmd = Command::perform(async {}, |_| Message::Tick);
+        let init_cmd = Task::perform(async {}, |_| Message::Tick);
 
         (app, init_cmd)
     }
 
-    fn title(&self) -> String {
+    pub fn title(&self) -> String {
         if let Some(track) = &self.current_track {
             format!("{} — {} | BeatWave PC", track.title, track.artist)
         } else {
@@ -94,7 +88,7 @@ impl Application for BeatWaveApp {
         }
     }
 
-    fn update(&mut self, message: Message) -> Command<Message> {
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::PlayPause => {
                 let snapshot = self.audio_engine.snapshot();
@@ -116,10 +110,28 @@ impl Application for BeatWaveApp {
                 }
             }
             Message::NextTrack => {
-                self.audio_engine.send(beatwave_audio::AudioCommand::Next);
+                if !self.queue.is_empty() {
+                    let next = match self.queue_index {
+                        Some(i) => (i + 1) % self.queue.len(),
+                        None => 0,
+                    };
+                    self.queue_index = Some(next);
+                    if let Some(track) = self.queue.get(next).cloned() {
+                        self.audio_engine.send(beatwave_audio::AudioCommand::Play(track));
+                    }
+                }
             }
             Message::PreviousTrack => {
-                self.audio_engine.send(beatwave_audio::AudioCommand::Prev);
+                if !self.queue.is_empty() {
+                    let prev = match self.queue_index {
+                        Some(0) | None => self.queue.len() - 1,
+                        Some(i) => i - 1,
+                    };
+                    self.queue_index = Some(prev);
+                    if let Some(track) = self.queue.get(prev).cloned() {
+                        self.audio_engine.send(beatwave_audio::AudioCommand::Play(track));
+                    }
+                }
             }
             Message::Seek(pos) => {
                 self.audio_engine.send(beatwave_audio::AudioCommand::Seek(
@@ -155,10 +167,10 @@ impl Application for BeatWaveApp {
             }
         }
 
-        Command::none()
+        Task::none()
     }
 
-    fn view(&self) -> Element<Message> {
+    pub fn view(&self) -> Element<'_, Message> {
         let sidebar = self.view_sidebar();
         let content = self.view_content();
 
@@ -176,18 +188,18 @@ impl Application for BeatWaveApp {
         column![layout, player_bar].into()
     }
 
-    fn subscription(&self) -> iced::Subscription<Message> {
+    pub fn subscription(&self) -> iced::Subscription<Message> {
         iced::time::every(std::time::Duration::from_millis(100))
             .map(|_| Message::Tick)
     }
 
-    fn theme(&self) -> Theme {
+    pub fn theme(&self) -> Theme {
         Theme::Dark
     }
 }
 
 impl BeatWaveApp {
-    fn view_sidebar(&self) -> Element<Message> {
+    fn view_sidebar(&self) -> Element<'_, Message> {
         let nav_btn = |label: &'static str, tab: Tab| {
             button(text(label).size(15))
                 .width(Length::Fill)
@@ -217,7 +229,7 @@ impl BeatWaveApp {
         .into()
     }
 
-    fn view_content(&self) -> Element<Message> {
+    fn view_content(&self) -> Element<'_, Message> {
         container(
             column![
                 text("Welcome to BeatWave PC").size(24),
@@ -225,12 +237,12 @@ impl BeatWaveApp {
             ]
             .spacing(8)
         )
-        .center_x()
-        .center_y()
+        .center_x(Length::Fill)
+        .center_y(Length::Fill)
         .into()
     }
 
-    fn view_player_bar(&self) -> Element<Message> {
+    fn view_player_bar(&self) -> Element<'_, Message> {
         let (title, artist) = self.current_track
             .as_ref()
             .map(|t| (t.title.as_str(), t.artist.as_str()))

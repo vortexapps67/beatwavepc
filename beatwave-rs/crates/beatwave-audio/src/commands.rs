@@ -25,6 +25,7 @@ pub enum AudioCommand {
 #[derive(Debug, Clone)]
 pub enum AudioResponse {
     Buffering,
+    Started { track_id: String, duration: Duration },
     Playing,
     Paused,
     Resumed,

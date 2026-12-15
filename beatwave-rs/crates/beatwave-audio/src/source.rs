@@ -4,7 +4,8 @@ use std::io::{Read, Seek, SeekFrom};
 use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::Result;
+use async_trait::async_trait;
+use beatwave_core::error::Result;
 use beatwave_core::traits::AudioSource;
 use symphonia::core::audio::{AudioBufferRef, Signal};
 use symphonia::core::formats::FormatReader;
@@ -63,7 +64,10 @@ impl SymphoniaSource {
         }
 
         // Decode packet
-        let decoded = self.decoder.decode(&packet)?;
+        let decoded = self
+            .decoder
+            .decode(&packet)
+            .map_err(|e| beatwave_core::error::BeatWaveError::Audio(beatwave_core::error::AudioError::Decoder(e.to_string())))?;
         self.buffer = Some(unsafe { std::mem::transmute(decoded) });
         self.buffer_pos = 0;
 
@@ -79,8 +83,9 @@ impl SymphoniaSource {
     }
 }
 
+#[async_trait]
 impl AudioSource for SymphoniaSource {
-    fn next_sample(&mut self) -> Option<f32> {
+    async fn next_sample(&mut self) -> Option<f32> {
         if self.exhausted {
             return None;
         }
@@ -92,7 +97,7 @@ impl AudioSource for SymphoniaSource {
         let buffer = self.buffer.as_ref()?;
         if self.buffer_pos >= buffer.frames() {
             self.buffer = None;
-            return self.next_sample();
+            return Box::pin(self.next_sample()).await;
         }
 
         // Get sample (interleaved)
@@ -115,28 +120,26 @@ impl AudioSource for SymphoniaSource {
             AudioBufferRef::U24(buf) => {
                 let ch = self.buffer_pos % channels;
                 let val = buf.chan(ch)[self.buffer_pos / channels];
-                let val = ((val.0[0] as u32) | ((val.0[1] as u32) << 8) | ((val.0[2] as u32) << 16)) as i32;
-                (val as f32 / 8388608.0) - 1.0
+                (val.inner() as f32 / 8388608.0) - 1.0
             }
             AudioBufferRef::U32(buf) => {
                 let ch = self.buffer_pos % channels;
                 (buf.chan(ch)[self.buffer_pos / channels] as f32 / 2147483648.0) - 1.0
             }
-            AudioBufferRef::I8(buf) => {
+            AudioBufferRef::S8(buf) => {
                 let ch = self.buffer_pos % channels;
                 buf.chan(ch)[self.buffer_pos / channels] as f32 / 128.0
             }
-            AudioBufferRef::I16(buf) => {
+            AudioBufferRef::S16(buf) => {
                 let ch = self.buffer_pos % channels;
                 buf.chan(ch)[self.buffer_pos / channels] as f32 / 32768.0
             }
-            AudioBufferRef::I24(buf) => {
+            AudioBufferRef::S24(buf) => {
                 let ch = self.buffer_pos % channels;
                 let val = buf.chan(ch)[self.buffer_pos / channels];
-                let val = ((val.0[0] as u32) | ((val.0[1] as u32) << 8) | ((val.0[2] as u32) << 16)) as i32;
-                val as f32 / 8388608.0
+                val.inner() as f32 / 8388608.0
             }
-            AudioBufferRef::I32(buf) => {
+            AudioBufferRef::S32(buf) => {
                 let ch = self.buffer_pos % channels;
                 buf.chan(ch)[self.buffer_pos / channels] as f32 / 2147483648.0
             }
@@ -152,13 +155,13 @@ impl AudioSource for SymphoniaSource {
         Some(sample)
     }
 
-    fn seek(&mut self, pos: Duration) -> Result<()> {
+    async fn seek(&mut self, pos: Duration) -> Result<()> {
         let target_frame = (pos.as_secs_f64() * self.sample_rate as f64) as u64;
 
         // For seekable formats, use format's seek
         if let Err(_) = self.format.seek(symphonia::core::formats::SeekMode::Accurate, symphonia::core::formats::SeekTo::Time {
-            time: pos,
-            track_id: self.track_id,
+            time: symphonia::core::units::Time::from(pos),
+            track_id: Some(self.track_id),
         }) {
             // If seek fails, decode forward
             self.position = Duration::ZERO;
@@ -166,7 +169,7 @@ impl AudioSource for SymphoniaSource {
             self.buffer_pos = 0;
 
             while self.position < pos {
-                if self.next_sample().is_none() {
+                if Box::pin(self.next_sample()).await.is_none() {
                     break;
                 }
             }
@@ -220,13 +223,14 @@ impl SymphoniaSeekableSource {
     }
 }
 
+#[async_trait]
 impl AudioSource for SymphoniaSeekableSource {
-    fn next_sample(&mut self) -> Option<f32> {
-        self.inner.next_sample()
+    async fn next_sample(&mut self) -> Option<f32> {
+        self.inner.next_sample().await
     }
 
-    fn seek(&mut self, pos: Duration) -> Result<()> {
-        self.inner.seek(pos)
+    async fn seek(&mut self, pos: Duration) -> Result<()> {
+        self.inner.seek(pos).await
     }
 
     fn position(&self) -> Duration {
@@ -269,15 +273,16 @@ impl<S: AudioSource> EqSource<S> {
     }
 }
 
+#[async_trait]
 impl<S: AudioSource> AudioSource for EqSource<S> {
-    fn next_sample(&mut self) -> Option<f32> {
-        let sample = self.inner.next_sample()?;
+    async fn next_sample(&mut self) -> Option<f32> {
+        let sample = self.inner.next_sample().await?;
         let ch = 0; // Simplified - would need per-channel tracking
         Some(self.eq.process_sample(ch, sample))
     }
 
-    fn seek(&mut self, pos: Duration) -> Result<()> {
-        self.inner.seek(pos)?;
+    async fn seek(&mut self, pos: Duration) -> Result<()> {
+        self.inner.seek(pos).await?;
         self.eq.reset();
         Ok(())
     }
@@ -309,7 +314,7 @@ pub struct SpeedSource<S: AudioSource> {
     speed: f32,
     buffer: Vec<f32>,
     buffer_pos: usize,
-    resampler: Option<rubato::Resampler>,
+    resampler: Option<()>,
 }
 
 impl<S: AudioSource> SpeedSource<S> {
@@ -330,12 +335,13 @@ impl<S: AudioSource> SpeedSource<S> {
     }
 }
 
+#[async_trait]
 impl<S: AudioSource> AudioSource for SpeedSource<S> {
-    fn next_sample(&mut self) -> Option<f32> {
+    async fn next_sample(&mut self) -> Option<f32> {
         // Simplified implementation - just return samples at different rate
         // Full implementation would use rubato for proper resampling
         if self.speed == 1.0 {
-            return self.inner.next_sample();
+            return self.inner.next_sample().await;
         }
 
         // For now, just skip/repeat samples (low quality)
@@ -343,7 +349,7 @@ impl<S: AudioSource> AudioSource for SpeedSource<S> {
         if self.buffer.is_empty() {
             // Fill buffer
             for _ in 0..1024 {
-                if let Some(s) = self.inner.next_sample() {
+                if let Some(s) = self.inner.next_sample().await {
                     self.buffer.push(s);
                 } else {
                     break;
@@ -361,8 +367,8 @@ impl<S: AudioSource> AudioSource for SpeedSource<S> {
         Some(sample)
     }
 
-    fn seek(&mut self, pos: Duration) -> Result<()> {
-        self.inner.seek(pos)?;
+    async fn seek(&mut self, pos: Duration) -> Result<()> {
+        self.inner.seek(pos).await?;
         self.buffer.clear();
         self.buffer_pos = 0;
         Ok(())
@@ -405,7 +411,9 @@ pub struct CachedFileSource {
 impl CachedFileSource {
     pub async fn new(path: std::path::PathBuf) -> Result<Self> {
         // Probe file first
-        let info = crate::decoder::probe_file(&path).await?;
+        let info = crate::decoder::probe_file(&path)
+            .await
+            .map_err(|e| beatwave_core::error::BeatWaveError::Audio(beatwave_core::error::AudioError::Decoder(e.to_string())))?;
 
         Ok(Self {
             path,
@@ -428,13 +436,14 @@ impl CachedFileSource {
     }
 }
 
+#[async_trait]
 impl AudioSource for CachedFileSource {
-    fn next_sample(&mut self) -> Option<f32> {
+    async fn next_sample(&mut self) -> Option<f32> {
         // Simplified - would use decoder internally
         None
     }
 
-    fn seek(&mut self, pos: Duration) -> Result<()> {
+    async fn seek(&mut self, pos: Duration) -> Result<()> {
         self.position = pos;
         self.buffer.clear();
         self.buffer_pos = 0;

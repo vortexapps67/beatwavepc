@@ -96,29 +96,30 @@ pub async fn analyze_samples(
     analysis.duration = Some(duration);
 
     // Compute energy curve (RMS)
-    analysis.energy_curve = compute_energy_curve(samples, sample_rate);
+    let energy_points = compute_energy_curve(samples, sample_rate);
+    analysis.energy_curve = energy_points.iter().map(|p| p.energy).collect();
 
     // Compute spectral bands
     let (low, mid, high) = compute_spectral_bands(samples, sample_rate);
-    analysis.low_energy_curve = low;
-    analysis.mid_energy_curve = mid;
-    analysis.high_energy_curve = high;
+    analysis.low_energy_curve = low.into_iter().map(|p| p.energy).collect();
+    analysis.mid_energy_curve = mid.into_iter().map(|p| p.energy).collect();
+    analysis.high_energy_curve = high.into_iter().map(|p| p.energy).collect();
 
     // Detect tempo
     let tempo = detect_tempo(samples, sample_rate).await?;
     analysis.bpm = Some(tempo.bpm);
     analysis.beat_interval = Some(tempo.beat_interval);
     analysis.first_beat = Some(tempo.first_beat);
-    analysis.beat_confidence = Some(tempo.confidence);
+    analysis.beat_confidence = tempo.confidence;
     analysis.beats = tempo.beats;
     analysis.downbeats = tempo.downbeats;
 
     // Detect phrases
-    analysis.phrase_boundaries = detect_phrases(&analysis.energy_curve, tempo.beat_interval);
+    analysis.phrase_boundaries = detect_phrases(&energy_points, tempo.beat_interval);
 
     // Estimate key
     let key = estimate_key(samples, sample_rate).await?;
-    analysis.key = key.0;
+    analysis.key = Some(key.0);
     analysis.key_confidence = key.1;
 
     // Detect vocal activity

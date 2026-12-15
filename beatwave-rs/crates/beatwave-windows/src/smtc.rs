@@ -28,7 +28,7 @@ impl SmtcManager {
     pub async fn new() -> Result<Self> {
         // Request SMTC session manager
         // This requires Windows 10 1809+
-        let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()?.await?;
+        let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()?.get()?;
 
         Ok(Self {
             session_manager: Some(manager),

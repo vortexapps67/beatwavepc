@@ -55,8 +55,8 @@ fn assess_transition_tier(
 fn can_beatmatch(outgoing: &TrackAnalysis, incoming: &TrackAnalysis) -> bool {
     let Some(out_bpm) = outgoing.bpm else { return false };
     let Some(in_bpm) = incoming.bpm else { return false };
-    let Some(out_conf) = outgoing.beat_confidence else { return false };
-    let Some(in_conf) = incoming.beat_confidence else { return false };
+    let out_conf = outgoing.beat_confidence;
+    let in_conf = incoming.beat_confidence;
 
     if out_conf < 0.5 || in_conf < 0.5 {
         return false;

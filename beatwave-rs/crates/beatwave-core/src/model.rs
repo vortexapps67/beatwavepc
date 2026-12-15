@@ -397,6 +397,7 @@ pub struct TrackAnalysis {
     pub key: Option<String>,
     pub key_confidence: f64,
     pub audible_start_time: Option<f64>,
+    pub intro_end_time: Option<f64>,
     pub content_end_time: Option<f64>,
     pub outro_start_time: Option<f64>,
     pub mix_in_time: Option<f64>,
@@ -405,6 +406,12 @@ pub struct TrackAnalysis {
     pub mix_out_candidates: Vec<MixCuePoint>,
     pub energy_curve: Vec<f64>,
     pub low_energy_curve: Vec<f64>,
+    pub mid_energy_curve: Vec<f64>,
+    pub high_energy_curve: Vec<f64>,
+    pub beats: Vec<f64>,
+    pub loudness_lufs: f64,
+    pub peak_dbfs: f64,
+    pub dynamic_range_db: f64,
     pub vocal_activity_mask: Vec<f64>,
     pub vocal_probability: f64,
 }
@@ -449,4 +456,30 @@ pub struct TransitionPlan {
     pub beat_seconds: f64,
     pub phase_lock: bool,
     pub echo_seconds: f64,
+}
+
+/// Status of an offline download task
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum DownloadStatus {
+    #[default]
+    Queued,
+    Downloading,
+    Paused,
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+/// Progress snapshot for an offline download task
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DownloadProgress {
+    pub id: String,
+    pub track: Track,
+    pub quality: AudioQuality,
+    pub bytes_downloaded: u64,
+    pub total_bytes: Option<u64>,
+    pub status: DownloadStatus,
+    pub speed_bps: u64,
+    pub eta: Option<Duration>,
+    pub file_path: Option<PathBuf>,
 }

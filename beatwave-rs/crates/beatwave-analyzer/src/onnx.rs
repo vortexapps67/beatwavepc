@@ -1,12 +1,13 @@
 //! ONNX model inference for vocal separation and beat tracking
 
-use std::f32::consts::PI;
+use std::f64::consts::PI;
 use std::path::Path;
 
 use anyhow::Result;
 use beatwave_core::model::TrackAnalysis;
 use ndarray::{Array1, Array2, Array3, Axis, s};
-use ort::session::{builder::{GraphOptimizationLevel, SessionBuilder}, Session};
+use ort::session::{builder::GraphOptimizationLevel, Session};
+use ort::value::Tensor;
 use tracing::{info, warn};
 
 /// ONNX model manager
@@ -33,10 +34,15 @@ impl OnnxModels {
             return Ok(());
         }
 
-        let session = SessionBuilder::new()?
-            .with_optimization_level(GraphOptimizationLevel::Level3)?
-            .with_intra_threads(4)?
-            .commit_from_file(&model_path)?;
+        let env = ort::init().build().map_err(|e| anyhow::anyhow!("{e}"))?;
+        let session = Session::builder(&env)
+            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .with_optimization_level(GraphOptimizationLevel::Level3)
+            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .with_intra_threads(4)
+            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .commit_from_file(&model_path)
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
 
         info!("Loaded vocal separation model");
         self.vocal_separation = Some(session);
@@ -51,10 +57,15 @@ impl OnnxModels {
             return Ok(());
         }
 
-        let session = SessionBuilder::new()?
-            .with_optimization_level(GraphOptimizationLevel::Level3)?
-            .with_intra_threads(4)?
-            .commit_from_file(&model_path)?;
+        let env = ort::init().build().map_err(|e| anyhow::anyhow!("{e}"))?;
+        let session = Session::builder(&env)
+            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .with_optimization_level(GraphOptimizationLevel::Level3)
+            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .with_intra_threads(4)
+            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .commit_from_file(&model_path)
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
 
         info!("Loaded beat tracking model");
         self.beat_tracking = Some(session);
@@ -62,8 +73,8 @@ impl OnnxModels {
     }
 
     /// Run vocal separation
-    pub async fn separate_vocals(&self, audio: &[f32], sample_rate: f64) -> Result<(Vec<f32>, Vec<f32>)> {
-        let session = self.vocal_separation.as_ref()
+    pub async fn separate_vocals(&mut self, audio: &[f32], sample_rate: f64) -> Result<(Vec<f32>, Vec<f32>)> {
+        let session = self.vocal_separation.as_mut()
             .ok_or_else(|| anyhow::anyhow!("Vocal model not loaded"))?;
 
         // Preprocess audio to model input format
@@ -71,36 +82,56 @@ impl OnnxModels {
         let input = preprocess_for_vocal_model(audio, sample_rate)?;
 
         // Run inference
-        let outputs = session.run(inputs!["input" => input.view()]?)?;
+        let shape: Vec<usize> = input.shape().to_vec();
+        let data = input.into_raw_vec();
+        let input_tensor = Tensor::from_array((shape, data))
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+        let outputs = session
+            .run(ort::inputs!["input" => input_tensor])
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
 
         // Extract vocal and accompaniment
-        let vocal = outputs["vocal"].try_extract_tensor::<f32>()?;
-        let accompaniment = outputs["accompaniment"].try_extract_tensor::<f32>()?;
+        let vocal = outputs["vocal"]
+            .try_extract_tensor::<f32>()
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+        let accompaniment = outputs["accompaniment"]
+            .try_extract_tensor::<f32>()
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
 
         // Postprocess
-        let vocal_audio = postprocess_vocal_output(&vocal)?;
-        let accomp_audio = postprocess_vocal_output(&accompaniment)?;
+        let vocal_audio = vocal.1.to_vec();
+        let accomp_audio = accompaniment.1.to_vec();
 
         Ok((vocal_audio, accomp_audio))
     }
 
     /// Run beat tracking
-    pub async fn track_beats(&self, audio: &[f32], sample_rate: f64) -> Result<Vec<f64>> {
-        let session = self.beat_tracking.as_ref()
+    pub async fn track_beats(&mut self, audio: &[f32], sample_rate: f64) -> Result<Vec<f64>> {
+        let session = self.beat_tracking.as_mut()
             .ok_or_else(|| anyhow::anyhow!("Beat model not loaded"))?;
 
         // Preprocess for beat model
         let input = preprocess_for_beat_model(audio, sample_rate)?;
 
         // Run inference
-        let outputs = session.run(inputs!["input" => input.view()]?)?;
+        let shape: Vec<usize> = input.shape().to_vec();
+        let data = input.into_raw_vec();
+        let input_tensor = Tensor::from_array((shape, data))
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+        let outputs = session
+            .run(ort::inputs!["input" => input_tensor])
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
 
         // Extract beat timestamps
-        let beats = outputs["beats"].try_extract_tensor::<f32>()?;
-        let downbeats = outputs["downbeats"].try_extract_tensor::<f32>()?;
+        let beats = outputs["beats"]
+            .try_extract_tensor::<f32>()
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+        let downbeats = outputs["downbeats"]
+            .try_extract_tensor::<f32>()
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
 
-        let beat_times: Vec<f64> = beats.iter().map(|&x| x as f64).collect();
-        let _downbeat_times: Vec<f64> = downbeats.iter().map(|&x| x as f64).collect();
+        let beat_times: Vec<f64> = beats.1.iter().map(|&x| x as f64).collect();
+        let _downbeat_times: Vec<f64> = downbeats.1.iter().map(|&x| x as f64).collect();
 
         Ok(beat_times)
     }
@@ -175,7 +206,7 @@ fn compute_mel_spectrogram(audio: &[f32], sample_rate: f64) -> Result<Array2<f32
 
         let mut frame = vec![0.0; N_FFT];
         for i in 0..(end - start) {
-            frame[i] = audio[start + i] * 0.5 * (1.0 - (2.0 * PI * i as f64 / (N_FFT - 1) as f64).cos());
+            frame[i] = audio[start + i] * (0.5 * (1.0 - (2.0 * PI * i as f64 / (N_FFT - 1) as f64).cos())) as f32;
         }
 
         // FFT

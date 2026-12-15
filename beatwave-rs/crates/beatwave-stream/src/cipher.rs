@@ -22,7 +22,8 @@ pub struct PlayerConfig {
     pub cache_key: String,
 }
 
-/// Cipher solver using QuickJS
+/// Cipher solver
+#[derive(Clone)]
 pub struct CipherSolver {
     http: Client,
     player_cache: Arc<RwLock<HashMap<String, PlayerConfig>>>,

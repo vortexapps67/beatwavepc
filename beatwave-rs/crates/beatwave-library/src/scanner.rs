@@ -6,7 +6,7 @@ use std::time::Duration;
 use anyhow::Result;
 use beatwave_core::model::{Track, TrackKey, TrackSource};
 use beatwave_core::error::BeatWaveError;
-use lofty::{probe::Probe, tag::Accessor, file::TaggedFileExt};
+use lofty::{file::{AudioFile, TaggedFileExt}, probe::Probe, tag::Accessor};
 use walkdir::WalkDir;
 use tracing::{debug, warn};
 
@@ -78,7 +78,7 @@ pub fn read_track_metadata(path: &Path) -> Track {
             .unwrap_or_else(|| "Unknown Album".to_string());
 
         let track_number = tag.and_then(|t| t.track());
-        let disc_number = tag.and_then(|t| t.disc());
+        let disc_number = tag.and_then(|t| t.disk());
         let year = tag.and_then(|t| t.year());
         let genre = tag.and_then(|t| t.genre().map(|s| s.to_string()));
 
@@ -94,7 +94,7 @@ pub fn read_track_metadata(path: &Path) -> Track {
             album,
             album_id: None,
             duration,
-            source: TrackSource::Local(path.to_path_buf()),
+            source: TrackSource::Local { path: path.to_path_buf() },
             track_number,
             disc_number,
             year,
@@ -109,7 +109,7 @@ pub fn read_track_metadata(path: &Path) -> Track {
             album: "Unknown Album".to_string(),
             album_id: None,
             duration: Duration::ZERO,
-            source: TrackSource::Local(path.to_path_buf()),
+            source: TrackSource::Local { path: path.to_path_buf() },
             track_number: None,
             disc_number: None,
             year: None,

@@ -61,11 +61,18 @@ impl NewPipeFallback {
         // Build headers
         let headers = self.build_headers();
 
+        let mapped_quality = match quality {
+            AudioQuality::Low => crate::types::AudioQuality::Low,
+            AudioQuality::Medium => crate::types::AudioQuality::Medium,
+            AudioQuality::High => crate::types::AudioQuality::High,
+            AudioQuality::Lossless => crate::types::AudioQuality::Lossless,
+        };
+
         Ok(SelectedStream {
             url,
             headers,
             format,
-            quality,
+            quality: mapped_quality,
         })
     }
 
@@ -136,7 +143,7 @@ impl NewPipeFallback {
     }
 
     /// Simple JSON path extraction
-    fn json_path(&self, value: &Value, path: &str) -> Option<&Value> {
+    fn json_path<'a>(&self, value: &'a Value, path: &str) -> Option<&'a Value> {
         let parts: Vec<&str> = path.split('.').collect();
         let mut current = value;
 
@@ -237,8 +244,12 @@ impl NewPipeFallback {
 
     fn format_score(&self, format: &StreamFormat, quality: AudioQuality) -> f32 {
         let bitrate = format.bitrate as f32;
-        let min_br = quality.min_bitrate() as f32;
-        let max_br = quality.max_bitrate() as f32;
+        let (min_br, max_br) = match quality {
+            AudioQuality::Low => (48.0, 128.0),
+            AudioQuality::Medium => (128.0, 192.0),
+            AudioQuality::High => (192.0, 256.0),
+            AudioQuality::Lossless => (256.0, 1411.0),
+        };
 
         let in_range = if bitrate >= min_br && bitrate <= max_br { 1.0 } else { 0.0 };
         let codec_bonus = if format.mime_type.contains("opus") { 10.0 }

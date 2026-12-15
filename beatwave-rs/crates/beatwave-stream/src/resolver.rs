@@ -210,7 +210,10 @@ impl StreamResolver {
             .headers(
                 headers.iter()
                     .fold(reqwest::header::HeaderMap::new(), |mut map, (k, v)| {
-                        if let (Ok(key), Ok(val)) = (k.parse(), v.parse()) {
+                        if let (Ok(key), Ok(val)) = (
+                            k.parse::<reqwest::header::HeaderName>(),
+                            v.parse::<reqwest::header::HeaderValue>(),
+                        ) {
                             map.insert(key, val);
                         }
                         map

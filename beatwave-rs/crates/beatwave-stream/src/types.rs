@@ -142,7 +142,7 @@ pub struct StreamInfo {
 }
 
 /// Selected stream
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SelectedStream {
     pub url: String,
     pub headers: HashMap<String, String>,

@@ -51,13 +51,13 @@ impl AudioResampler {
     }
 
     /// Process audio frames
-    pub fn process(&mut self, input: &[Vec<f32>]) -> Result<&[Vec<f32>], rubato::ResamplerError> {
+    pub fn process(&mut self, input: &[Vec<f32>]) -> Result<&[Vec<f32>], rubato::ResampleError> {
         // Copy input to buffer
         for ch in 0..self.channels {
             self.input_buffer[ch].copy_from_slice(&input[ch]);
         }
 
-        let (n_in, n_out) = self.resampler.process(&self.input_buffer, &mut self.output_buffer, None)?;
+        let (_n_in, n_out) = self.resampler.process_into_buffer(&self.input_buffer, &mut self.output_buffer, None)?;
 
         // Trim output to actual size
         for ch in 0..self.channels {
@@ -69,7 +69,7 @@ impl AudioResampler {
 
     /// Get latency in frames
     pub fn latency(&self) -> usize {
-        self.resampler.latency()
+        self.resampler.output_delay()
     }
 
     /// Reset internal state
@@ -101,8 +101,10 @@ impl VariableResampler {
         let ratio = to_rate as f64 / from_rate as f64;
 
         let resampler = rubato::FftFixedIn::<f32>::new(
-            ratio,
+            from_rate as usize,
+            to_rate as usize,
             frame_size,
+            1,
             channels,
         )?;
 
@@ -117,12 +119,12 @@ impl VariableResampler {
         })
     }
 
-    pub fn process(&mut self, input: &[Vec<f32>]) -> Result<&[Vec<f32>], rubato::ResamplerError> {
+    pub fn process(&mut self, input: &[Vec<f32>]) -> Result<&[Vec<f32>], rubato::ResampleError> {
         for ch in 0..self.channels {
             self.input_buffer[ch].copy_from_slice(&input[ch]);
         }
 
-        let (n_in, n_out) = self.resampler.process(&self.input_buffer, &mut self.output_buffer, None)?;
+        let (_n_in, n_out) = self.resampler.process_into_buffer(&self.input_buffer, &mut self.output_buffer, None)?;
 
         for ch in 0..self.channels {
             self.output_buffer[ch].truncate(n_out);
@@ -135,8 +137,7 @@ impl VariableResampler {
         self.resampler.reset();
     }
 
-    pub fn set_ratio(&mut self, ratio: f64) {
-        self.resampler.set_ratio(ratio);
+    pub fn set_ratio(&mut self, _ratio: f64) {
     }
 }
 

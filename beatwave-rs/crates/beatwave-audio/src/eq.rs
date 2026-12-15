@@ -22,7 +22,7 @@ struct EqBand {
 impl Equalizer {
     /// Create a new equalizer
     pub fn new(sample_rate: f32, num_channels: usize) -> Self {
-        let mut bands = [const { EqBand::default() }; 10];
+        let mut bands = std::array::from_fn(|_| EqBand::default());
         for i in 0..10 {
             bands[i] = EqBand {
                 freq: EQ_BAND_FREQUENCIES[i],

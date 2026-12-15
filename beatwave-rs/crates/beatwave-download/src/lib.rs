@@ -61,7 +61,7 @@ impl DownloadManager {
         self.event_tx.send(progress).await?;
 
         // Start download if slot available
-        self.try_start_download(download_id, cancel_rx).await?;
+        self.try_start_download(download_id.clone(), cancel_rx).await?;
 
         Ok(download_id)
     }
