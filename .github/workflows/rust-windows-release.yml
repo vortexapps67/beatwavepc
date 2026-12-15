@@ -51,13 +51,13 @@ jobs:
 
       - name: Build release EXE
         working-directory: beatwave-rs
-        run: cargo build --release --target x86_64-pc-windows-msvc
+        run: cargo build --release --package beatwave-app --target x86_64-pc-windows-msvc
 
       - name: Stage EXE artifact
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item "beatwave-rs\target\x86_64-pc-windows-msvc\release\beatwave-rs.exe" "dist\BeatWave-PC-rust-windows-x64.exe"
+          Copy-Item "beatwave-rs\target\x86_64-pc-windows-msvc\release\beatwave-app.exe" "dist\BeatWave-PC-rust-windows-x64.exe"
 
       - name: Set up WiX Toolset 3
         shell: pwsh
@@ -72,7 +72,12 @@ jobs:
 
       - name: Build Windows MSI
         working-directory: beatwave-rs
-        run: cargo wix --nocapture --target x86_64-pc-windows-msvc --output ..\dist\BeatWave-PC-rust-windows-x64.msi
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "crates\beatwave-app\wix\main.wxs")) {
+            cargo wix init --package beatwave-app
+          }
+          cargo wix --package beatwave-app --nocapture --target x86_64-pc-windows-msvc --output ..\dist\BeatWave-PC-rust-windows-x64.msi
 
       - name: Upload EXE & MSI artifacts
         uses: actions/upload-artifact@v4
