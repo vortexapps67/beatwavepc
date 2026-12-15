@@ -1,4 +1,4 @@
-name: Rust Windows EXE & MSI
+name: Rust Windows EXE
 
 on:
   push:
@@ -17,7 +17,7 @@ on:
 
 jobs:
   build-windows-rust:
-    name: Build Windows EXE & MSI (Rust)
+    name: Build Windows EXE (Rust)
     runs-on: windows-latest
     timeout-minutes: 60
 
@@ -59,31 +59,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item "beatwave-rs\target\x86_64-pc-windows-msvc\release\beatwave-app.exe" "dist\BeatWave-PC-rust-windows-x64.exe"
 
-      - name: Set up WiX Toolset 3
-        shell: pwsh
-        run: |
-          $url = "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip"
-          Invoke-WebRequest -Uri $url -OutFile wix.zip
-          Expand-Archive wix.zip -DestinationPath "$env:RUNNER_TEMP\wix"
-          "$env:RUNNER_TEMP\wix" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
-      - name: Install cargo-wix
-        run: cargo install cargo-wix --locked
-
-      - name: Build Windows MSI
-        working-directory: beatwave-rs
-        shell: pwsh
-        run: |
-          if (-not (Test-Path "crates\beatwave-app\wix\main.wxs")) {
-            cargo wix init --package beatwave-app
-          }
-          cargo wix --package beatwave-app --nocapture --target x86_64-pc-windows-msvc --output ..\dist\BeatWave-PC-rust-windows-x64.msi
-
-      - name: Upload EXE & MSI artifacts
+      - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
           name: beatwave-rs-windows-x64
-          path: dist\*
+          path: dist\BeatWave-PC-rust-windows-x64.exe
 
       - name: Attach to GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
