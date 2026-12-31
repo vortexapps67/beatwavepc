@@ -21,7 +21,7 @@
 #endif
 #include <windows.h>
 
-namespace bitchord::audio {
+namespace beatwave::audio {
 
 std::vector<AudioDeviceInfo> list_asio_drivers();
 
@@ -124,4 +124,4 @@ private:
     std::string panel_error_;
 };
 
-}  // namespace bitchord::audio
+}  // namespace beatwave::audio

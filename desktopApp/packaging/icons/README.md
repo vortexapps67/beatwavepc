@@ -25,7 +25,7 @@ AppImage and Windows installers.
 
 At runtime, `DesktopWindowIcon` renders the selected SVG at 16, 20, 24, 32, 48, 64,
 128 and 256 pixels for AWT/X11 `window.iconImages`, sends Windows `WM_SETICON`
-(`ICON_BIG` / `ICON_SMALL`) via `bitchord_window.dll` from a generated per-variant
+(`ICON_BIG` / `ICON_SMALL`) via `beatwave_window.dll` from a generated per-variant
 `.ico`, and performs best-effort syncing of existing user-owned Windows `.lnk`
 shortcuts and user-local Linux `$XDG_DATA_HOME/applications/*.desktop` entries
 (with `hicolor` PNGs). Some desktop environments or pinned Windows taskbar caches

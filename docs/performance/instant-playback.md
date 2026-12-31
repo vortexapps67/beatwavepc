@@ -41,7 +41,7 @@ No updater, memory, smoothness, or unrelated upstream branch was merged.
 ## Cache rules and cost
 
 `DesktopAudioCache` stores checksummed, atomically replaced spans of at most 512 KiB
-in `bitchord/audio-ranges-v1` under XDG cache home (Linux) or LOCALAPPDATA (Windows).
+in `beatwave/audio-ranges-v1` under XDG cache home (Linux) or LOCALAPPDATA (Windows).
 Spans have a separate 256 MiB LRU budget, including their metadata and orphaned
 partial writes. A 1,024-file cap also bounds index/filesystem overhead. Startup
 and writes trim the cache, including partial files left by abrupt termination.
@@ -74,7 +74,7 @@ processing features were disabled to obtain these changes.
 
 ## Instrumentation
 
-Enable `-Dbitchord.playback.diagnostics=true` in the **application/test JVM**.
+Enable `-Dbeatwave.playback.diagnostics=true` in the **application/test JVM**.
 Monotonic trace points record click/engine entry, source resolution, native input
 opening, stream probing, codec initialization, first PCM and first positive sink
 write. Reports include submission proxy latency, queued-output estimate, cache
@@ -94,8 +94,8 @@ Heap metrics are not native/process RSS. The synthetic tests use a collecting si
 Final validation: **639 tests passed** (desktop 535, shared 70, sharedUi 34),
 zero failures/errors/skips, with both opt-in fixture groups enabled. Seven real
 codec/container fixtures decoded and sought successfully. Linux `createDistributable`
-and Windows `windowsPortable -Pbitchord.target=windows` both passed. The latter
-is a Linux cross-build: `bitchord_analysis.dll` is absent, so it is not an Automix-
+and Windows `windowsPortable -Pbeatwave.target=windows` both passed. The latter
+is a Linux cross-build: `beatwave_analysis.dll` is absent, so it is not an Automix-
 capable Windows release or evidence of actual Windows runtime playback.
 
 | Repeated source open → first PCM (9 warm trials) | Baseline | Optimized |
@@ -119,7 +119,7 @@ Run the deterministic loopback benchmark (40 ms per HTTP range response, real
 FFmpeg, twelve seconds of stereo 44.1 kHz WAV):
 
 ```sh
-BITCHORD_PLAYBACK_BENCHMARK=1 ./gradlew :desktopApp:test --tests '*DesktopPlaybackBenchmarkTest'
+BEATWAVE_PLAYBACK_BENCHMARK=1 ./gradlew :desktopApp:test --tests '*DesktopPlaybackBenchmarkTest'
 ```
 
 The benchmark prints open and first-PCM latency and origin request counts for ten
@@ -134,15 +134,15 @@ Optional codec fixtures (requires FFmpeg executable only to generate the files;
 application decoding uses bundled FFmpeg):
 
 ```sh
-mkdir -p /tmp/bitchord-codecs
-ffmpeg -v error -y -f lavfi -i sine=frequency=440:sample_rate=48000 -t 4 -ac 2 /tmp/bitchord-codecs/tone.wav
-ffmpeg -v error -y -i /tmp/bitchord-codecs/tone.wav /tmp/bitchord-codecs/tone.flac
-ffmpeg -v error -y -i /tmp/bitchord-codecs/tone.wav -c:a libopus /tmp/bitchord-codecs/tone.opus
-ffmpeg -v error -y -i /tmp/bitchord-codecs/tone.wav -c:a libmp3lame /tmp/bitchord-codecs/tone.mp3
-ffmpeg -v error -y -i /tmp/bitchord-codecs/tone.wav -c:a aac /tmp/bitchord-codecs/tone.m4a
-ffmpeg -v error -y -i /tmp/bitchord-codecs/tone.wav -c:a aac -f hls /tmp/bitchord-codecs/tone.m3u8
-ffmpeg -v error -y -i /tmp/bitchord-codecs/tone.wav -c:a aac -f dash /tmp/bitchord-codecs/tone.mpd
-BITCHORD_PLAYBACK_CODEC_FIXTURES=/tmp/bitchord-codecs ./gradlew :desktopApp:test --tests '*DesktopPlaybackCodecMatrixTest'
+mkdir -p /tmp/beatwave-codecs
+ffmpeg -v error -y -f lavfi -i sine=frequency=440:sample_rate=48000 -t 4 -ac 2 /tmp/beatwave-codecs/tone.wav
+ffmpeg -v error -y -i /tmp/beatwave-codecs/tone.wav /tmp/beatwave-codecs/tone.flac
+ffmpeg -v error -y -i /tmp/beatwave-codecs/tone.wav -c:a libopus /tmp/beatwave-codecs/tone.opus
+ffmpeg -v error -y -i /tmp/beatwave-codecs/tone.wav -c:a libmp3lame /tmp/beatwave-codecs/tone.mp3
+ffmpeg -v error -y -i /tmp/beatwave-codecs/tone.wav -c:a aac /tmp/beatwave-codecs/tone.m4a
+ffmpeg -v error -y -i /tmp/beatwave-codecs/tone.wav -c:a aac -f hls /tmp/beatwave-codecs/tone.m3u8
+ffmpeg -v error -y -i /tmp/beatwave-codecs/tone.wav -c:a aac -f dash /tmp/beatwave-codecs/tone.mpd
+BEATWAVE_PLAYBACK_CODEC_FIXTURES=/tmp/beatwave-codecs ./gradlew :desktopApp:test --tests '*DesktopPlaybackCodecMatrixTest'
 ```
 
 Without the opt-in environment variables, benchmark/fixture methods return without

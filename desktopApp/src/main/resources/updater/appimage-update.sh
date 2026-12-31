@@ -41,7 +41,7 @@ cleanup() {
     # Remove only this operation's unchanged staging copy on abort/failure.
     # Never glob downloads, backups, or another installation's files.
     if [ "$owns_lock" -eq 1 ] && [ -n "$staged_identity" ]; then
-        case "$(basename -- "$staged")" in .bitchord-update-*.AppImage)
+        case "$(basename -- "$staged")" in .beatwave-update-*.AppImage)
             if regular "$staged" && [ "$(stat -c '%u:%d:%i' -- "$staged" 2>/dev/null || :)" = "$staged_identity" ]; then
                 rm -- "$staged" || log 'staged-cleanup-deferred'
             fi ;;
@@ -154,7 +154,7 @@ recover() {
     if [ "$installed" -eq 1 ]; then
         regular "$backup" && [ "$(checksum "$backup")" = "$original_hash" ] || finish 'recovery-failed-invalid-backup; manual recovery required' 1
         regular "$current" && [ "$(checksum "$current")" = "$expected" ] || finish 'recovery-refused-current-changed; preserving backup' 1
-        restore=$(mktemp "$(dirname -- "$current")/.bitchord-rollback-XXXXXXXX") || finish 'recovery-failed-staging; preserving backup' 1
+        restore=$(mktemp "$(dirname -- "$current")/.beatwave-rollback-XXXXXXXX") || finish 'recovery-failed-staging; preserving backup' 1
         if ! cp -p -- "$backup" "$restore" || [ "$(checksum "$restore")" != "$original_hash" ]; then
             rm -f -- "$restore"
             finish 'recovery-failed-copy; preserving backup' 1
@@ -162,7 +162,7 @@ recover() {
         if ! mv -fT -- "$restore" "$current"; then rm -f -- "$restore"; finish 'recovery-failed-rename; preserving backup' 1; fi
         log "rollback-restored backup=$backup"
     fi
-    unset BITCHORD_UPDATE_READY_FILE BITCHORD_UPDATE_TOKEN BITCHORD_UPDATE_EXPECTED_VERSION
+    unset BEATWAVE_UPDATE_READY_FILE BEATWAVE_UPDATE_TOKEN BEATWAVE_UPDATE_EXPECTED_VERSION
     if regular "$current" && [ -x "$current" ]; then
         setsid "$current" </dev/null >/dev/null 2>&1 &
         log "recovery-launch-requested runtime_pid=$!; GUI not yet verified"
@@ -220,7 +220,7 @@ progress 'replacing-appimage'
 if ! mv -fT -- "$staged" "$current"; then recover 'replacement-failed'; fi
 installed=1
 log "replacement-complete path=$current sha256=$expected"
-BITCHORD_UPDATE_READY_FILE="$ready" BITCHORD_UPDATE_TOKEN="$token" BITCHORD_UPDATE_EXPECTED_VERSION="$version" \
+BEATWAVE_UPDATE_READY_FILE="$ready" BEATWAVE_UPDATE_TOKEN="$token" BEATWAVE_UPDATE_EXPECTED_VERSION="$version" \
     setsid "$current" </dev/null >/dev/null 2>&1 &
 launched=$!
 log "candidate-started runtime_pid=$launched session=$launched"

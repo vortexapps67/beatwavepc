@@ -1,6 +1,6 @@
 # Unified desktop video engine — backend gate
 
-**Status:** desktop playback uses the unified software path. GStreamer native texture presentation works in a development Compose scene on native Linux Wayland. Production GPU selection still needs a bridge to BitChord's existing window renderer. Live Windows GPU verification is deferred.
+**Status:** desktop playback uses the unified software path. GStreamer native texture presentation works in a development Compose scene on native Linux Wayland. Production GPU selection still needs a bridge to BeatWave's existing window renderer. Live Windows GPU verification is deferred.
 
 ## Implementation
 
@@ -17,7 +17,7 @@
 
 In the opt-in probe, VA-API decodes H.264 to VA surfaces. VA post-processing converts the frame to tiled RGBA DMA-BUF, which SDL's current EGL display imports as an `EGLImage`. Skia uses an OpenGL interface assembled from that same context. The actual desktop Compose scene draws the video, rounded clip and bottom gradient into the Wayland framebuffer. The appsink holds at most one queued sample and the draw holds one additional sample until GPU work completes. A blocking GL fence is used in the probe. GPU copies inside Skia and drivers were not traced. Pixel readback is limited to test assertions and an optional screenshot.
 
-BitChord's stock AWT window uses a different context path. Importing an EGL image across EGL and GLX crashed inside Mesa on the test host, so that bridge was discarded. A shippable renderer needs interoperable context ownership, production fences, texture reuse, context-loss handling and a Windows D3D import. The proven SDL/EGL path is development-only.
+BeatWave's stock AWT window uses a different context path. Importing an EGL image across EGL and GLX crashed inside Mesa on the test host, so that bridge was discarded. A shippable renderer needs interoperable context ownership, production fences, texture reuse, context-loss handling and a Windows D3D import. The proven SDL/EGL path is development-only.
 
 ## Candidate evidence
 
@@ -38,8 +38,8 @@ GStreamer references cover [VA-API decoding](https://gstreamer.freedesktop.org/d
 - A window-independent, application-owned engine hands out closeable surface leases. A session key includes the resolved source and authorization/header identity, rendition and output requirements, loop/seek behavior, and clock owner and track instance. Share compatible artwork and backdrop consumers or two presentations of the same clock. Close the session when the last visible lease leaves, with bounded transition handoff if needed. Own native open, seek and shutdown inside one serialized lifetime so cancellation can never publish a late decoder.
 - A backend delivers fenced native frame leases; the compositor returns the lease only when it is safe to recycle. Favor a bounded latest-frame mailbox and apply backpressure at pools and queues. Quantify memory with actual resolution/format and decoder reorder depth. Run palette extraction on a small, rate-limited sample of the shared frame. Keep the original still artwork behind the video until the renderer confirms a usable frame.
 - Keep source resolution, decoder readiness, first decode, first renderer submission, and compositor presentation separate. Give each startup attempt a deadline. Close the failed pipeline and release its callback/surface ownership before a single controlled software fallback. Report the actual decoder, negotiated frame memory, render API, frame drops, and the strongest observable readiness signal. Sanitize signed URLs and headers in diagnostics.
-- Read BitChord's existing seek serial, sampled playhead, pause, buffer state, and rate for music video. Select video streams only. Window/viewport visibility controls attachments independently of audio. Preserve Home when Now Playing changes placement. Main, fullscreen and PiP surfaces lease a compatible session without rebuilding navigation.
-- Software rendering must have a budget of its own, including explicit ownership of decoded storage until the renderer releases it. Smoke-tested GStreamer BGRx native output on Linux is useful fallback evidence for a native sink. It does not yet supply a compositable fallback for BitChord UI.
+- Read BeatWave's existing seek serial, sampled playhead, pause, buffer state, and rate for music video. Select video streams only. Window/viewport visibility controls attachments independently of audio. Preserve Home when Now Playing changes placement. Main, fullscreen and PiP surfaces lease a compatible session without rebuilding navigation.
+- Software rendering must have a budget of its own, including explicit ownership of decoded storage until the renderer releases it. Smoke-tested GStreamer BGRx native output on Linux is useful fallback evidence for a native sink. It does not yet supply a compositable fallback for BeatWave UI.
 
 ## Deployment and acceptance
 

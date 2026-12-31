@@ -71,7 +71,7 @@ Probe *probe_open(const char *clip) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 
-    p->window = SDL_CreateWindow("BitChord Compose GPU texture probe", 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+    p->window = SDL_CreateWindow("BeatWave Compose GPU texture probe", 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
     if (p->window == NULL) goto fail;
     p->gl = SDL_GL_CreateContext(p->window);
     if (p->gl == NULL || g_strcmp0(SDL_GetCurrentVideoDriver(), "wayland") != 0) goto fail;

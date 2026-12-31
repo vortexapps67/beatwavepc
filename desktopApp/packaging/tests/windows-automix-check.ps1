@@ -2,8 +2,8 @@
 # with MinGW's runtime DLLs available on PATH.
 [CmdletBinding()]
 param(
-    [string]$DllPath = "desktopApp/build/native/windows/bitchord_analysis.dll",
-    [string]$AppRoot = "desktopApp/build/compose/binaries/main/app/BitChord",
+    [string]$DllPath = "desktopApp/build/native/windows/beatwave_analysis.dll",
+    [string]$AppRoot = "desktopApp/build/compose/binaries/main/app/BeatWave",
     [switch]$NativeOnly
 )
 
@@ -56,13 +56,13 @@ try {
 }
 
 function Invoke-AutomixJniProbe([string]$NativePath) {
-    $probe = Join-Path ([System.IO.Path]::GetTempPath()) ("bitchord-automix-" + [Guid]::NewGuid())
+    $probe = Join-Path ([System.IO.Path]::GetTempPath()) ("beatwave-automix-" + [Guid]::NewGuid())
     New-Item -ItemType Directory -Path $probe | Out-Null
     try {
         $source = Join-Path $PSScriptRoot "native/TrackFeatures.java"
         & javac -d $probe $source
         if ($LASTEXITCODE -ne 0) { throw "JNI probe compilation failed" }
-        & java -cp $probe com.music.bitchord.playback.smart.TrackFeatures $NativePath
+        & java -cp $probe com.music.beatwave.playback.smart.TrackFeatures $NativePath
         if ($LASTEXITCODE -ne 0) { throw "JNI analyser regression failed" }
     } finally {
         Remove-Item -LiteralPath $probe -Recurse -Force
@@ -85,8 +85,8 @@ $resources = @(& jar tf $jars[0].FullName)
 if ($LASTEXITCODE -ne 0) {
     throw "Cannot inspect packaged desktopApp jar (exit code $LASTEXITCODE)"
 }
-if ($resources -notcontains "native/bitchord_analysis.dll") {
-    throw "Packaged desktopApp jar is missing native/bitchord_analysis.dll"
+if ($resources -notcontains "native/beatwave_analysis.dll") {
+    throw "Packaged desktopApp jar is missing native/beatwave_analysis.dll"
 }
 $models = @($resources | Where-Object { $_ -match '^models/.+\.onnx$' })
 if ($models.Count -ne 0) {
@@ -111,14 +111,14 @@ if ($ortJars[0].Name -match '-win-x64[-.]' -and @($ortResources | Where-Object {
 Write-Host "AutoMix Windows package verified: static runtime imports, loadable JNI DLL, target ONNX Runtime, and on-demand models"
 
 # Load the packaged bytes too, rather than assuming the build-output DLL was included.
-$extracted = Join-Path ([System.IO.Path]::GetTempPath()) ("bitchord-packaged-" + [Guid]::NewGuid())
+$extracted = Join-Path ([System.IO.Path]::GetTempPath()) ("beatwave-packaged-" + [Guid]::NewGuid())
 New-Item -ItemType Directory -Path $extracted | Out-Null
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [System.IO.Compression.ZipFile]::OpenRead($jars[0].FullName)
     try {
-        $entry = $archive.GetEntry("native/bitchord_analysis.dll")
-        $packagedDll = Join-Path $extracted "bitchord_analysis.dll"
+        $entry = $archive.GetEntry("native/beatwave_analysis.dll")
+        $packagedDll = Join-Path $extracted "beatwave_analysis.dll"
         [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $packagedDll)
     } finally { $archive.Dispose() }
     if ((Get-FileHash $packagedDll).Hash -ne (Get-FileHash $dll).Hash) {

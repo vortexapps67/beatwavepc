@@ -1,7 +1,7 @@
-2026-10-29T06:48:28Z stage=helper-started pid=187226 parent_pid=187116 parent_start=12559590 current=$FIXTURE_ROOT/missing/installation with spaces/BitChord Test.AppImage staged=$FIXTURE_ROOT/missing/installation with spaces/staged.AppImage backup=$FIXTURE_ROOT/missing/installation with spaces/previous.AppImage target=1.8.5-updater-audit
+2026-10-29T06:48:28Z stage=helper-started pid=187226 parent_pid=187116 parent_start=12559590 current=$FIXTURE_ROOT/missing/installation with spaces/BeatWave Test.AppImage staged=$FIXTURE_ROOT/missing/installation with spaces/staged.AppImage backup=$FIXTURE_ROOT/missing/installation with spaces/previous.AppImage target=1.8.5-updater-audit
 2026-10-29T06:48:29Z stage=old-process-exited
 2026-10-29T06:48:30Z stage=backup-verified path=$FIXTURE_ROOT/missing/installation with spaces/previous.AppImage
-2026-10-29T06:48:30Z stage=replacement-complete path=$FIXTURE_ROOT/missing/installation with spaces/BitChord Test.AppImage sha256=e7605f0796248b5245de946fa77714e322cb9e62af1317ac2699573560e70549
+2026-10-29T06:48:30Z stage=replacement-complete path=$FIXTURE_ROOT/missing/installation with spaces/BeatWave Test.AppImage sha256=e7605f0796248b5245de946fa77714e322cb9e62af1317ac2699573560e70549
 2026-10-29T06:48:30Z stage=candidate-started runtime_pid=187267 session=187267
 2026-10-29T06:48:50Z stage=gui-confirmation-pending; candidate still running; no kill, rollback, or duplicate launch; backup retained
 2026-10-29T06:48:33.702389916Z stage=readiness-write-failed error=IllegalArgumentException

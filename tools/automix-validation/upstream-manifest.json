@@ -1,12 +1,12 @@
 {
-  "repository": "https://github.com/kushagrasinghx/BitChord",
+  "repository": "https://github.com/kushagrasinghx/BeatWave",
   "commit": "b690dc146009d4815825fa4a20815ef2e4ee8898",
   "source_line_endings": "LF",
   "platform_adapter_exceptions": {
-    "shared/src/jvmSharedMain/kotlin/com/music/bitchord/playback/smart/AnalysisStore.kt": "77732073ebbd10289018dfd65e876a34e2289df98006294c99699dd993bc9c1d",
-    "shared/src/jvmSharedMain/kotlin/com/music/bitchord/playback/smart/BeatTracker.kt": "08cbdf541d35eb77c36f17ea40cbc6a83a16c190821b33633c6a22c729929c93",
-    "shared/src/jvmSharedMain/kotlin/com/music/bitchord/playback/smart/VocalTracker.kt": "cee4476fbb70fb0ac238f89c0d31bec314a20fbef12ad826633f065f3476d682",
-    "shared/src/jvmSharedMain/kotlin/com/music/bitchord/playback/smart/AutoMixSession.kt": "071a2bc3317fa797b7958b2bc1d1e5128dd584604d83dfc44f3f197871dcb609"
+    "shared/src/jvmSharedMain/kotlin/com/music/beatwave/playback/smart/AnalysisStore.kt": "77732073ebbd10289018dfd65e876a34e2289df98006294c99699dd993bc9c1d",
+    "shared/src/jvmSharedMain/kotlin/com/music/beatwave/playback/smart/BeatTracker.kt": "08cbdf541d35eb77c36f17ea40cbc6a83a16c190821b33633c6a22c729929c93",
+    "shared/src/jvmSharedMain/kotlin/com/music/beatwave/playback/smart/VocalTracker.kt": "cee4476fbb70fb0ac238f89c0d31bec314a20fbef12ad826633f065f3476d682",
+    "shared/src/jvmSharedMain/kotlin/com/music/beatwave/playback/smart/AutoMixSession.kt": "071a2bc3317fa797b7958b2bc1d1e5128dd584604d83dfc44f3f197871dcb609"
   },
   "files": {
     "app/src/main/assets/beat_this_final0_q8.onnx": "7801f9c1adfd5ff193f37ececa3320bf1fda1ddee2bf7de341cea4c25ffd0acd",
@@ -22,14 +22,14 @@
     "native/analyzer/vocal_spectrogram.h": "325b98115a7191067417184b90f1b54ed8149141d4c626ee0a9f11eeb00ea0aa",
     "native/loopmix/loop_mix_renderer.cpp": "94b1879a04c321557cc018c4938779a97a90a2583bf6eaca531c89028f608e79",
     "native/loopmix/loop_mix_renderer.h": "9f77debc851cd03545f03cea3a98e3653375a186cf79388b7a5840a96fd3afe2",
-    "shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/AnalysisLog.kt": "cb74dd804280aae65f8efcce196d4200b783572c6b880514eec87243e12f2268",
-    "shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/AutomixAnalysisSource.kt": "7db01a3d27c3fed5f30066751c1872535027ea31e50da59ba871cb2f94d09c9b",
-    "shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/LoopMix.kt": "639415c950b1f1ca3a8b64e9c31b69adb838eabd7a814c7e058762bacd0755c8",
-    "shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/TrackAnalysis.kt": "b4b61d8975904a5ff65ef96abd179ca260d1c108800ca088972c4a3630351ed8",
-    "shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/TransitionPlanner.kt": "26b6316901f950001578a49ff7771dd6285f5b2dd310eee1c2d9db05abfc9e99",
-    "shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/TransitionPolicy.kt": "5369860876566d7ccc92f041a299dd47a5437dc5c80b53a2a7420b6b841cd089",
-    "shared/src/jvmSharedMain/kotlin/com/music/bitchord/playback/smart/MelSpectrogram.kt": "bb930c4797433a5089ebe3ecb9cbc528ee8d9bf3f14c4759584bcb641f1889f0",
-    "shared/src/jvmSharedMain/kotlin/com/music/bitchord/playback/smart/NativeAnalysisLibrary.kt": "15e9eb16f43d5fa797c6eb67ad912c886f0bb3df976c6aa8fc7a7545d150e1fd",
-    "shared/src/jvmSharedMain/kotlin/com/music/bitchord/playback/smart/TrackFeatures.kt": "28a380a933d84fa5740362ee89bddc80d1f2a8c6ffc1a18ff808cb895f2728ee"
+    "shared/src/commonMain/kotlin/com/music/beatwave/playback/smart/AnalysisLog.kt": "cb74dd804280aae65f8efcce196d4200b783572c6b880514eec87243e12f2268",
+    "shared/src/commonMain/kotlin/com/music/beatwave/playback/smart/AutomixAnalysisSource.kt": "7db01a3d27c3fed5f30066751c1872535027ea31e50da59ba871cb2f94d09c9b",
+    "shared/src/commonMain/kotlin/com/music/beatwave/playback/smart/LoopMix.kt": "639415c950b1f1ca3a8b64e9c31b69adb838eabd7a814c7e058762bacd0755c8",
+    "shared/src/commonMain/kotlin/com/music/beatwave/playback/smart/TrackAnalysis.kt": "b4b61d8975904a5ff65ef96abd179ca260d1c108800ca088972c4a3630351ed8",
+    "shared/src/commonMain/kotlin/com/music/beatwave/playback/smart/TransitionPlanner.kt": "26b6316901f950001578a49ff7771dd6285f5b2dd310eee1c2d9db05abfc9e99",
+    "shared/src/commonMain/kotlin/com/music/beatwave/playback/smart/TransitionPolicy.kt": "5369860876566d7ccc92f041a299dd47a5437dc5c80b53a2a7420b6b841cd089",
+    "shared/src/jvmSharedMain/kotlin/com/music/beatwave/playback/smart/MelSpectrogram.kt": "bb930c4797433a5089ebe3ecb9cbc528ee8d9bf3f14c4759584bcb641f1889f0",
+    "shared/src/jvmSharedMain/kotlin/com/music/beatwave/playback/smart/NativeAnalysisLibrary.kt": "15e9eb16f43d5fa797c6eb67ad912c886f0bb3df976c6aa8fc7a7545d150e1fd",
+    "shared/src/jvmSharedMain/kotlin/com/music/beatwave/playback/smart/TrackFeatures.kt": "28a380a933d84fa5740362ee89bddc80d1f2a8c6ffc1a18ff808cb895f2728ee"
   }
 }

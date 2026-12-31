@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a DEB-backed AUR version bump from a published BitChord release.
+"""Prepare a DEB-backed AUR version bump from a published BeatWave release.
 
 Updates the PKGBUILD only; run makepkg --printsrcinfo afterwards to update .SRCINFO.
 No AUR credentials or automatic AUR publication are involved.
@@ -14,7 +14,7 @@ import re
 import urllib.parse
 import urllib.request
 
-REPO = "Bntagaaa/BitChord-Desktop-Revived"
+REPO = "Bntagaaa/BeatWave-Desktop-Revived"
 PKGBUILD = Path(__file__).resolve().with_name("PKGBUILD")
 SHA_LINE = r"(?m)^sha256sums=\('([0-9a-f]{64})'\)$"
 VERSION_LINE = r"(?m)^pkgver=(\d+\.\d+\.\d+)$"
@@ -26,7 +26,7 @@ def release_metadata(tag: str | None) -> dict:
         if tag
         else f"https://api.github.com/repos/{REPO}/releases/latest"
     )
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "BitChord-AUR-updater"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "BeatWave-AUR-updater"}
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -42,7 +42,7 @@ def validated_release(release: dict) -> tuple[str, str]:
     if not match:
         raise ValueError(f"Unsupported release tag: {tag!r}")
     version = match.group(1)
-    expected_name = f"BitChord-{version}-linux-amd64.deb"
+    expected_name = f"BeatWave-{version}-linux-amd64.deb"
     assets = [asset for asset in release.get("assets", []) if asset.get("name") == expected_name]
     if len(assets) != 1:
         raise ValueError(f"Expected exactly one release asset named {expected_name}")

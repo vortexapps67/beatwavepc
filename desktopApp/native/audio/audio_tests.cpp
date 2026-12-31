@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-using namespace bitchord::audio;
+using namespace beatwave::audio;
 
 namespace {
 

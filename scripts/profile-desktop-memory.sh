@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sample the actual BitChord process, not the Gradle daemon, during a long session.
+# Sample the actual BeatWave process, not the Gradle daemon, during a long session.
 set -euo pipefail
 
 if [[ ${1:-} == "" || ! ${1:-} =~ ^[0-9]+$ ]]; then
@@ -23,7 +23,7 @@ mkdir -p "$outdir"
 csv="$outdir/process.csv"
 printf 'epoch_seconds,elapsed_seconds,rss_kib,peak_rss_kib,pss_kib,private_dirty_kib,swap_kib,threads,open_fds\n' > "$csv"
 started="$(date +%s)"
-echo "Sampling BitChord PID $pid -> $csv"
+echo "Sampling BeatWave PID $pid -> $csv"
 echo "Keep the same playback, page and window configuration throughout each run."
 
 while [[ -r "/proc/$pid/status" ]]; do
@@ -45,8 +45,8 @@ while [[ -r "/proc/$pid/status" ]]; do
   fds="$(find "/proc/$pid/fd" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l || true)"
   printf '%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "$now" "$elapsed" "$rss" "$peak" "$pss" "$private_dirty" "$swap" "$threads" "$fds" >> "$csv"
 
-  # Set BITCHORD_MEMORY_PROFILE_JCMD=0 for a native probe without a JVM.
-  if [[ "${BITCHORD_MEMORY_PROFILE_JCMD:-1}" == 1 ]] && (( elapsed % 300 < interval )) && command -v jcmd >/dev/null 2>&1; then
+  # Set BEATWAVE_MEMORY_PROFILE_JCMD=0 for a native probe without a JVM.
+  if [[ "${BEATWAVE_MEMORY_PROFILE_JCMD:-1}" == 1 ]] && (( elapsed % 300 < interval )) && command -v jcmd >/dev/null 2>&1; then
     jcmd "$pid" GC.heap_info > "$outdir/heap-$elapsed.txt" 2>&1 || true
     jcmd "$pid" VM.native_memory summary > "$outdir/nmt-$elapsed.txt" 2>&1 || true
   fi

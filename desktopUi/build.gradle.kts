@@ -60,7 +60,7 @@ kotlin {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "com.music.bitchord.sharedui.resources"
+    packageOfResClass = "com.music.beatwave.sharedui.resources"
     generateResClass = always
     customDirectory(sourceSetName = "commonMain", directoryProvider = provider {
         sharedUiSources.dir("commonMain/composeResources")

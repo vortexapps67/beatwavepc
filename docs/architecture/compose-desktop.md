@@ -144,7 +144,7 @@ Following thread CPU and native library attribution, three major root causes wer
 3. **G1 Uncommit & Sized Initial Heap**:
    - Configured jpackage JVM args `-Xms32m`, `-XX:MinHeapFreeRatio=20`, `-XX:MaxHeapFreeRatio=40`, `-XX:-ShrinkHeapInSteps`, `-XX:G1PeriodicGCInterval=10000`, and `-XX:G1PeriodicGCSystemLoadThreshold=0`.
    - Prevents the JVM from eagerly committing 256 MiB+ of heap on high-memory systems when only ~80 MiB is needed, actively uncommitting unused pages back to the OS every 10 seconds.
-   - Applied symmetrically to `BitChord.bat` in the portable distribution.
+   - Applied symmetrically to `BeatWave.bat` in the portable distribution.
 
 ### Navigation & Active UI Memory Optimizations Applied
 

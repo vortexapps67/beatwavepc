@@ -9,20 +9,20 @@
 <br>
 
 <h1><img width="577" height="41"
-     alt="BitChord Desktop Revived - YouTube Music Desktop App for Windows and Linux"
+     alt="BeatWave Desktop Revived - YouTube Music Desktop App for Windows and Linux"
      src="https://github.com/user-attachments/assets/dc498e1b-f9c7-4d0d-a173-a4669c193e9c" /></h1>
 
 
 **A desktop Youtube Music Client, with aesthetics inspired by Apple Music.**
 
-**BitChord Desktop Revived** is a modern YouTube Music desktop app for Windows and Linux, evolving the BitChord desktop experience with active development and community-driven features. It brings together a sleek Liquid Glass interface, high-fidelity audio playback, and native desktop-first controls.
+**BeatWave Desktop Revived** is a modern YouTube Music desktop app for Windows and Linux, evolving the BeatWave desktop experience with active development and community-driven features. It brings together a sleek Liquid Glass interface, high-fidelity audio playback, and native desktop-first controls.
 
 
 <br/>
 
-[![Latest release](https://img.shields.io/github/v/release/Bntagaaa/BitChord-Desktop-Revived?style=for-the-badge&labelColor=0d1117)](https://github.com/Bntagaaa/BitChord-Desktop-Revived/releases)
-[![License](https://img.shields.io/github/license/Bntagaaa/BitChord-Desktop-Revived?style=for-the-badge&labelColor=0d1117)](LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/Bntagaaa/BitChord-Desktop-Revived/total?style=for-the-badge&labelColor=0d1117)](https://github.com/Bntagaaa/BitChord-Desktop-Revived/releases)
+[![Latest release](https://img.shields.io/github/v/release/Bntagaaa/BeatWave-Desktop-Revived?style=for-the-badge&labelColor=0d1117)](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/releases)
+[![License](https://img.shields.io/github/license/Bntagaaa/BeatWave-Desktop-Revived?style=for-the-badge&labelColor=0d1117)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/Bntagaaa/BeatWave-Desktop-Revived/total?style=for-the-badge&labelColor=0d1117)](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/releases)
 [![Join Our Discord Server](https://img.shields.io/badge/JOIN%20OUR-DISCORD%20SERVER-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/YqCYWg4aMx)
 
 
@@ -32,9 +32,9 @@
 </div>
 
 > [!IMPORTANT]
-> BitChord Desktop Revived is an unofficial fork of the original BitChord desktop app. I maintain and release Revived independently. I don’t collaborate with the teams behind other BitChord forks and am not affiliated with them. The credits in this README acknowledge specific code or ideas used in Revived. You can find builds I publish for Revived on the GitHub Releases page.
+> BeatWave Desktop Revived is an unofficial fork of the original BeatWave desktop app. I maintain and release Revived independently. I don’t collaborate with the teams behind other BeatWave forks and am not affiliated with them. The credits in this README acknowledge specific code or ideas used in Revived. You can find builds I publish for Revived on the GitHub Releases page.
 
-> For Android version Download it Here [BitChord Android Connect](https://github.com/Bntagaaa/BitChord-Android-Connect/releases).
+> For Android version Download it Here [BeatWave Android Connect](https://github.com/Bntagaaa/BeatWave-Android-Connect/releases).
 
 <div align="center">
 
@@ -57,9 +57,9 @@
 - **Best Part** — jump directly to the most replayed section of a song.
 
 #### 🔗 Connectivity & Synchronization
-- **Cross Control** — remotely control and transfer playback, music video switches, and active-device karaoke between desktop and Android using [BitChord Android Connect](https://github.com/Bntagaaa/BitChord-Android-Connect).
+- **Cross Control** — remotely control and transfer playback, music video switches, and active-device karaoke between desktop and Android using [BeatWave Android Connect](https://github.com/Bntagaaa/BeatWave-Android-Connect).
 - **Secure device pairing** — encrypted communication, automatic discovery, PIN and QR pairing.
-- **Google Drive Backup & Restore** — synchronize listening history, statistics, and Replay data across desktop and Android clients using BitChord Android Connect.
+- **Google Drive Backup & Restore** — synchronize listening history, statistics, and Replay data across desktop and Android clients using BeatWave Android Connect.
 - **Local Backup & Restore** — export and import your data through portable JSON files.
 - **Google account integration** — access personalized YouTube Music content.
 - **Spotify integration** — access your Spotify library and import playlists.
@@ -85,7 +85,7 @@
 #### 💻 Desktop & Library Experience
 - **Designed for Windows & Linux** — desktop-focused layouts, native Windows caption/Mica, and native Linux immersive window controls (with optional OS system title bar).
 - **Customizable Home & Learned Top Picks** — personalize Home sections and get smarter recommendations, Radio, and Supermix.
-- **BitChord Replay** — explore listening history, top songs, artists, albums, genres, and statistics.
+- **BeatWave Replay** — explore listening history, top songs, artists, albums, genres, and statistics.
 - **Song Credits & Artist Picker** — view YouTube stats, release dates, and full song credits, and pick which credited artist to open.
 - **Organized music library** — dedicated All Playlists view, playlist search filtering, library-only search filter, albums, artists, and subscriptions.
 - **Quick Search & Shortcuts** — instantly find music with `Ctrl+K` and view shortcuts with `Ctrl+/`.
@@ -128,12 +128,12 @@
 ---
 
 <div align="center">
-<h2 id="downloads">Download BitChord Desktop Revived</h2>
+<h2 id="downloads">Download BeatWave Desktop Revived</h2>
 
-<a href="https://github.com/Bntagaaa/BitChord-Desktop-Revived/releases" target="_blank" rel="noopener noreferrer"><img src="https://github.com/Bntagaaa/BitChord-Desktop-Revived/blob/1.9.1/yeyyeyyyyeyey-Artboard-1.svg" alt="Download BitChord Desktop Revived for Windows and Linux" height="55"/></a>
-<a href="https://github.com/Bntagaaa/BitChord-Desktop-Revived/releases" target="_blank" rel="noopener noreferrer"><img src="https://github.com/Bntagaaa/BitChord-Desktop-Revived/blob/main/yeyyeyyyyeyey-Artboard-1-copy.svg" alt="Download BitChord Desktop Revived for Windows and Linux" height="55"/></a>
+<a href="https://github.com/Bntagaaa/BeatWave-Desktop-Revived/releases" target="_blank" rel="noopener noreferrer"><img src="https://github.com/Bntagaaa/BeatWave-Desktop-Revived/blob/1.9.1/yeyyeyyyyeyey-Artboard-1.svg" alt="Download BeatWave Desktop Revived for Windows and Linux" height="55"/></a>
+<a href="https://github.com/Bntagaaa/BeatWave-Desktop-Revived/releases" target="_blank" rel="noopener noreferrer"><img src="https://github.com/Bntagaaa/BeatWave-Desktop-Revived/blob/main/yeyyeyyyyeyey-Artboard-1-copy.svg" alt="Download BeatWave Desktop Revived for Windows and Linux" height="55"/></a>
 
-**Note:** For the Android APK, download it from [BitChord Android Connect](https://github.com/Bntagaaa/BitChord-Android-Connect/releases).
+**Note:** For the Android APK, download it from [BeatWave Android Connect](https://github.com/Bntagaaa/BeatWave-Android-Connect/releases).
 
 
 </div>
@@ -166,23 +166,23 @@ Linux:
 
 </div>
 
-**BitChord Desktop — Revived** is an independent, community-maintained continuation of the original BitChord desktop application, built upon the work of the open-source community.
+**BeatWave Desktop — Revived** is an independent, community-maintained continuation of the original BeatWave desktop application, built upon the work of the open-source community.
 
 ### Original Project
 
-Special thanks to **[@kushagrasinghx](https://github.com/kushagrasinghx)**, the original creator of [BitChord](https://github.com/kushagrasinghx/BitChord), and all upstream contributors for building the foundation that made this project possible.
+Special thanks to **[@kushagrasinghx](https://github.com/kushagrasinghx)**, the original creator of [BeatWave](https://github.com/kushagrasinghx/BeatWave), and all upstream contributors for building the foundation that made this project possible.
 
-BitChord Desktop — Revived preserves the original project's core architecture while introducing desktop-focused improvements, the Visual Astra interface, and additional features for Windows and Linux.
+BeatWave Desktop — Revived preserves the original project's core architecture while introducing desktop-focused improvements, the Visual Astra interface, and additional features for Windows and Linux.
 
 ### Acknowledgements
 
 We would also like to recognize the following projects and their contributors:
 
-- **[BitChord](https://github.com/kushagrasinghx/BitChord)** — The original open-source project providing the core playback engine, music integrations, and application architecture.
-- **[BitChord-PC-Continued](https://github.com/jackychan4891/BitChord-PC-Continued)** — Maintained by [@jackychan4891](https://github.com/jackychan4891) and its contributors. Portions of its Apple Music artist-motion implementation, including artwork metadata handling, HLS video selection, and playback improvements, have been adapted for Revived. See [PR #71](https://github.com/Bntagaaa/BitChord-Desktop-Revived/pull/71).
+- **[BeatWave](https://github.com/kushagrasinghx/BeatWave)** — The original open-source project providing the core playback engine, music integrations, and application architecture.
+- **[BeatWave-PC-Continued](https://github.com/jackychan4891/BeatWave-PC-Continued)** — Maintained by [@jackychan4891](https://github.com/jackychan4891) and its contributors. Portions of its Apple Music artist-motion implementation, including artwork metadata handling, HLS video selection, and playback improvements, have been adapted for Revived. See [PR #71](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/pull/71).
 - **The open-source community** — Everyone who contributes code, reports issues, tests builds, or helps improve the project.
 
-We sincerely appreciate the work and dedication of all developers whose contributions continue to make BitChord better.
+We sincerely appreciate the work and dedication of all developers whose contributions continue to make BeatWave better.
 
 <div align="center">
 
@@ -190,9 +190,9 @@ We sincerely appreciate the work and dedication of all developers whose contribu
 <div align="center">
 
 <div align="left">
-BitChord Desktop — Revived is distributed under the **[GNU General Public License v3.0](https://github.com/Bntagaaa/BitChord-Desktop-Revived/blob/main/LICENSE)**.
+BeatWave Desktop — Revived is distributed under the **[GNU General Public License v3.0](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/blob/main/LICENSE)**.
 
-This project builds upon GPL-licensed source code from the original BitChord repository and compatible community forks. Original copyright notices and applicable license terms remain in effect.
+This project builds upon GPL-licensed source code from the original BeatWave repository and compatible community forks. Original copyright notices and applicable license terms remain in effect.
 
 You are free to use, study, modify, and redistribute the GPL-covered source code under the terms of the license. Distributed modifications must comply with the applicable GPL requirements.
 
@@ -203,11 +203,11 @@ Third-party libraries, fonts, artwork, and other assets may be subject to their 
 <div align="center">
 <h2 id="features">Star History</h2>
 
-<a href="https://www.star-history.com/?repos=bntagaaa%2Fbitchord-desktop-revived&type=timeline&legend=top-left">
+<a href="https://www.star-history.com/?repos=bntagaaa%2Fbeatwave-desktop-revived&type=timeline&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=bntagaaa/bitchord-desktop-revived&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=bntagaaa/bitchord-desktop-revived&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=bntagaaa/bitchord-desktop-revived&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=bntagaaa/beatwave-desktop-revived&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=bntagaaa/beatwave-desktop-revived&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=bntagaaa/beatwave-desktop-revived&type=date&legend=top-left" />
  </picture>
 </a>
 
@@ -215,9 +215,9 @@ Third-party libraries, fonts, artwork, and other assets may be subject to their 
 <h2 id="features">Disclaimer & Legal Notice</h2>
 <div align="left">
 
-BitChord is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
+BeatWave is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
 
-* **No Media Hosting:** BitChord does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
+* **No Media Hosting:** BeatWave does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
 * **Fair Use & API Usage:** This software is created solely for personal research, educational, and fair-use purposes. The user is entirely responsible for ensuring their usage aligns with their local copyright laws and YouTube Terms of Service.
-* **No Ad-Blocking Guarantee:** While BitChord focuses on providing a clean listening environment, it does not guarantee permanent bypasses or modifications to commercial third-party platform conditions.
-* **Copyleft:** BitChord is free software under the GPLv3. The license does not let anyone forbid others from selling or redistributing copies, but any distribution must come with the Corresponding Source under the same license
+* **No Ad-Blocking Guarantee:** While BeatWave focuses on providing a clean listening environment, it does not guarantee permanent bypasses or modifications to commercial third-party platform conditions.
+* **Copyleft:** BeatWave is free software under the GPLv3. The license does not let anyone forbid others from selling or redistributing copies, but any distribution must come with the Corresponding Source under the same license

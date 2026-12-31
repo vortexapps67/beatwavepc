@@ -6,7 +6,7 @@ on:
       - '.github/workflows/video-backend-probe.yml'
       - 'tools/video-backend-probe/**'
       - 'desktopApp/src/linuxTest/**'
-      - 'desktopApp/src/test/kotlin/com/music/bitchord/desktop/DesktopGStreamerOverlayProbeTest.kt'
+      - 'desktopApp/src/test/kotlin/com/music/beatwave/desktop/DesktopGStreamerOverlayProbeTest.kt'
 
 permissions:
   contents: read

@@ -1,6 +1,6 @@
 # Smart in-app updater: reliability audit
 
-Working branch: `feature/smart-in-app-updater`. Existing PR: [#86](https://github.com/Bntagaaa/BitChord-Desktop-Revived/pull/86).
+Working branch: `feature/smart-in-app-updater`. Existing PR: [#86](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/pull/86).
 Audit baseline: `7eaa99bc89111d6ad2c33c44f617ed76ae57e87e`, fetched before editing.
 Reference `upstream-1109-port` remains unchanged. No new branch/PR or merge is required.
 
@@ -13,7 +13,7 @@ This patch does not pretend that a generic successful launch reproduces that mac
 A real-package failure test did establish a serious runtime/PID and recovery defect:
 
 1. The AppImage runtime/extract-and-run launcher and the JVM have different PIDs.
-2. The candidate JVM mapped a visible BitChord window but could not write its readiness
+2. The candidate JVM mapped a visible BeatWave window but could not write its readiness
    file (the test used a missing parent directory). The old helper waited 75 seconds.
 3. It killed the **runtime PID**, treated the launch as failed, restored the backup and
    requested another launch while the **candidate JVM/window was still alive**.
@@ -107,10 +107,10 @@ that lock. Never force-delete an active lock or the only backup.
 ### Compatibility with an already-installed updater
 
 A replacement JVM must also acknowledge the previous helper, which only exports
-`BITCHORD_UPDATE_READY_FILE`. Otherwise changing the handshake itself would recreate
+`BEATWAVE_UPDATE_READY_FILE`. Otherwise changing the handshake itself would recreate
 the old 75-second timeout on the first upgrade. The new JVM supports a narrow legacy
 bridge after the same visible-window milestone: only an owned private
-`bitchord-update-helper-*` directory and a unique `window-ready-<UUID>` filename, with
+`beatwave-update-helper-*` directory and a unique `window-ready-<UUID>` filename, with
 exclusive/no-follow creation. Existing files are never overwritten. An **invalid
 modern token never falls back** to this bridge. A frozen baseline helper is a test-only
 fixture and is exercised against the actual new AppImage.
@@ -129,8 +129,8 @@ process, rehashes a private setup copy and holds a read-sharing handle through s
 It waits for the interactive wizard's exit and distinguishes success, reboot-required,
 cancellation/failure and shutdown timeout. Ordinary Windows authorization is retained;
 there is no silent privileged installation. The UI says **Close and open setup**,
-not an automatic restart promise. Reopen BitChord manually afterward. A successful
-installer exit is not equivalent to a verified BitChord window or completed upgrade.
+not an automatic restart promise. Reopen BeatWave manually afterward. A successful
+installer exit is not equivalent to a verified BeatWave window or completed upgrade.
 
 EXE/MSI wrappers cannot reliably be distinguished from the current shared installed
 payload. Installed Windows builds offer the EXE setup wizard explicitly; standalone
@@ -179,9 +179,9 @@ ordered background writer. Network/update failure before handoff does not shut p
 
 ## Persistent diagnostics
 
-Linux: `$XDG_STATE_HOME/bitchord/updater/operation-*`, or
-`~/.local/state/bitchord/updater/operation-*` when XDG is absent/relative.
-Windows: `%LOCALAPPDATA%/bitchord/updater/operation-*`.
+Linux: `$XDG_STATE_HOME/beatwave/updater/operation-*`, or
+`~/.local/state/beatwave/updater/operation-*` when XDG is absent/relative.
+Windows: `%LOCALAPPDATA%/beatwave/updater/operation-*`.
 The Settings page offers **Open updater logs** and **Official releases**.
 
 Operations contain `install.log`, `status`, `completed`, helper identity, preparation/
@@ -230,13 +230,13 @@ was run on the host. RPM tooling needed its library/config paths and a writable
 
 ```sh
 ./gradlew :shared:jvmTest :sharedUi:jvmTest :desktopApp:test \
-  :desktopApp:createDistributable -Pbitchord.version=1.8.5-updater-audit
+  :desktopApp:createDistributable -Pbeatwave.version=1.8.5-updater-audit
 ./gradlew :desktopApp:packageDeb :desktopApp:packageRpm \
-  -Pbitchord.version=1.8.5-updater-audit
-./gradlew :desktopApp:updaterPackagingMetadata -Pbitchord.version=1.8.5 -Pbitchord.packageBuild=1200
-./gradlew :desktopApp:updaterPackagingMetadata -Pbitchord.version=1.8.5 -Pbitchord.packageBuild=1201
+  -Pbeatwave.version=1.8.5-updater-audit
+./gradlew :desktopApp:updaterPackagingMetadata -Pbeatwave.version=1.8.5 -Pbeatwave.packageBuild=1200
+./gradlew :desktopApp:updaterPackagingMetadata -Pbeatwave.version=1.8.5 -Pbeatwave.packageBuild=1201
 # Invalid explicit build numbers fail configuration, instead of silently producing version 29.
-./gradlew :desktopApp:updaterPackagingMetadata -Pbitchord.packageBuild=not-a-number
+./gradlew :desktopApp:updaterPackagingMetadata -Pbeatwave.packageBuild=not-a-number
 ```
 
 The final Linux suite passes **652 tests** (70 shared, 34 sharedUi, 548 desktop),
@@ -253,14 +253,14 @@ Actual package tests build two AppImages from the fixed code (public versions
 `1.8.4-updater-audit` and `1.8.5-updater-audit`) and use the helper **extracted from the
 packaged target JAR**. A Java source fixture seeds only an isolated profile, marks the normal old/new
 fixture identities as onboarded and verifies a preserved preferences sentinel. X11 checks a mapped,
-nonzero-size BitChord window with the actual new JVM PID; screenshots show the real
-application. No production test URL, updater bypass or fake GUI is compiled into BitChord.
+nonzero-size BeatWave window with the actual new JVM PID; screenshots show the real
+application. No production test URL, updater bypass or fake GUI is compiled into BeatWave.
 
 ```sh
-desktopApp/packaging/appimage.sh desktopApp/build/compose/binaries/main/app/BitChord \
-  /tmp/BitChord-new.AppImage /path/to/appimagetool
-xvfb-run -a python3 desktopApp/packaging/tests/appimage-relaunch.py /tmp/BitChord-new.AppImage \
-  --old /tmp/BitChord-old.AppImage --output /tmp/bitchord-updater-e2e
+desktopApp/packaging/appimage.sh desktopApp/build/compose/binaries/main/app/BeatWave \
+  /tmp/BeatWave-new.AppImage /path/to/appimagetool
+xvfb-run -a python3 desktopApp/packaging/tests/appimage-relaunch.py /tmp/BeatWave-new.AppImage \
+  --old /tmp/BeatWave-old.AppImage --output /tmp/beatwave-updater-e2e
 ```
 
 The output directory must be new. Its six cases exercise normal relaunch, old-session
@@ -279,12 +279,12 @@ internet update. FUSE/Wayland, authenticated data and active audio remain device
 Additional cross-build command (artifact inspection, not Windows execution):
 
 ```sh
-./gradlew :desktopApp:windowsPortable -Pbitchord.target=windows -Pbitchord.version=1.8.5-updater-audit
+./gradlew :desktopApp:windowsPortable -Pbeatwave.target=windows -Pbeatwave.version=1.8.5-updater-audit
 ```
 
-DEB metadata inspected: `bitchord`, `1.8.29`, `amd64`.
-RPM metadata inspected: `bitchord`, `1.8.29-1`, `x86_64`.
-Both contain `/opt/bitchord/bin/BitChord` and `/opt/bitchord/lib/app/BitChord.cfg`.
+DEB metadata inspected: `beatwave`, `1.8.29`, `amd64`.
+RPM metadata inspected: `beatwave`, `1.8.29-1`, `x86_64`.
+Both contain `/opt/beatwave/bin/BeatWave` and `/opt/beatwave/lib/app/BeatWave.cfg`.
 Local native versions retain the legacy build 29; those artifacts are not published.
 Configuration checks confirm `1.8.1200 → 1.8.1201`; invalid explicit builds fail.
 The release workflow's `1000 + GITHUB_RUN_NUMBER` must remain monotonically increasing
@@ -302,7 +302,7 @@ version injection, then exercises the PowerShell helper with harmless compiled f
 executables. Manual portable quick builds remain quick. The release workflow also runs
 the relevant packaged tests. Failure uploads exclude extracted launch configs/profiles
 that can contain build credentials. The Windows script explicitly states that fixture
-handoff/artifact inspection is **not** a completed BitChord installer upgrade.
+handoff/artifact inspection is **not** a completed BeatWave installer upgrade.
 
 CI definitions pass actionlint 1.7.7; PowerShell/YAML/shell/Python syntax is validated locally; a Windows/hosted CI
 green result is not claimed without observing that run. Test real upgrades on a clean

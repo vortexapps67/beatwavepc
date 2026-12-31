@@ -61,13 +61,13 @@ and repeat JNI execution against the packaged DLL bytes. The standalone regressi
 matrix runs on Windows, and the packaging matrix builds EXE, MSI and portable ZIP.
 
 **Build/test results.** No Windows runtime, MinGW cross-compiler, Wine or PowerShell
-was available locally. However, the actual [Windows engine/JNI CI job](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/41436731583/job/125248242192)
+was available locally. However, the actual [Windows engine/JNI CI job](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/41436731583/job/125248242192)
 for commit `337653d8` succeeded. It compiled the selected production planner/PCM
 sources, ran their focused regressions, built the native analyser with MinGW,
 audited DLL imports, loaded the DLL on Windows, and ran the real JNI BPM/downbeat/
 resampling probe.
 
-The [Windows EXE/MSI/portable CI job](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/41436731583/job/125248242726)
+The [Windows EXE/MSI/portable CI job](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/41436731583/job/125248242726)
 for the same commit succeeded in 10m44s. It ran the full shared/UI/desktop tests,
 compiled the application, built the portable tree/ZIP and EXE/MSI installers,
 validated packaged DLL/models with real JNI calls, and passed the existing real
@@ -104,7 +104,7 @@ extracted AppImage tree in the existing AppImage workflow.
   production sources and runs musical planner, loop planner, render-clock,
   mixed-block FIFO, gain/filter/echo and partial-write regressions. It does not
   compile the full application or execute the full playback engine.
-- The [Linux engine/JNI CI job](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/41436731583/job/125248243051)
+- The [Linux engine/JNI CI job](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/41436731583/job/125248243051)
   for commit `337653d8` also succeeded, including its real native probe.
 - Linux native analyser: CMake/GNU C++ build passed. The real JNI library loaded;
   a synthetic 120 BPM accented track measured **120.003 BPM**, produced ordered
@@ -116,7 +116,7 @@ extracted AppImage tree in the existing AppImage workflow.
 - Changed workflow YAML parses; Linux checker shell syntax and `git diff --check`
   pass. These do not establish installer or application readiness.
 
-**Remote full-build results.** The [Linux AppImage CI job](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/41436731583/job/125248242756)
+**Remote full-build results.** The [Linux AppImage CI job](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/41436731583/job/125248242756)
 for commit `337653d8` succeeded in 8m14s. This ran the full shared/UI/desktop tests
 (including the real-engine lifecycle regressions), compiled the application,
 built the distributable and AppImage, checked native/models resources, executed
@@ -145,7 +145,7 @@ session available for a physical listening test.
 The intended musical behavior is identical; the OS-specific boundary is output
 and native packaging. The focused musical/PCM regressions and JNI probe have passed on each OS.
 Full-engine tests and both packaging pipelines also passed in
-[CI run 41436731583](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/41436731583),
+[CI run 41436731583](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/41436731583),
 which finished successfully in 10m48s. Physical audio/listening checks remain open
 on both platforms, and actual Windows installer upgrades remain untested.
 

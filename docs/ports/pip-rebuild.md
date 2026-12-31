@@ -137,7 +137,7 @@ The shared Coil cache may retain bounded reusable images after PiP dismissal.
 Linux native smoke requires a real X11 display or Xvfb:
 
 ```sh
-BITCHORD_PIP_NATIVE_TEST=1 xvfb-run -a ./gradlew \
+BEATWAVE_PIP_NATIVE_TEST=1 xvfb-run -a ./gradlew \
   :desktopApp:test :shared:jvmTest :sharedUi:jvmTest :desktopApp:createDistributable
 ```
 
@@ -199,7 +199,7 @@ SDK/build was unavailable locally. Final numerical/build results are recorded in
 - The local HTTP artwork test returns `Cache-Control: no-store` and observes exactly
   **one request** supplying cover plus prepared background, across subsequent resizes.
 - Final Linux `createDistributable` passed. Windows JVM/portable cross-build passed;
-  this Linux environment has no `bitchord_analysis.dll`, so the cross-built archive
+  this Linux environment has no `beatwave_analysis.dll`, so the cross-built archive
   is not evidence of a working Automix-enabled Windows release. Actual Windows CI
   compiles its own native helpers and remains unobserved here.
 - `actionlint` passed for the changed Check workflow. Existing Android application

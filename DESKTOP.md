@@ -1,6 +1,6 @@
-# BitChord Desktop
+# BeatWave Desktop
 
-BitChord now has a Kotlin Multiplatform shared module and a Compose Multiplatform
+BeatWave now has a Kotlin Multiplatform shared module and a Compose Multiplatform
 desktop application for Linux and Windows. Desktop uses the JVM target, which is
 the supported Compose Multiplatform desktop model; macOS is intentionally not a
 configured target.
@@ -21,28 +21,28 @@ running `gradlew.bat :desktopApp:run`.
 
 ## Installing a release
 
-Every download on the [releases page](https://github.com/kushagrasinghx/BitChord/releases) carries its own Java
+Every download on the [releases page](https://github.com/kushagrasinghx/BeatWave/releases) carries its own Java
 runtime, the FFmpeg and ONNX natives, and the AutoMix analyser. No JDK or codec
 pack is required. AutoMix downloads its two models on first enable or from the
 AutoMix models row in playback settings. The files come from the published
-[BitChord v1.10 release](https://github.com/kushagrasinghx/BitChord/releases/tag/v1.10)
+[BeatWave v1.10 release](https://github.com/kushagrasinghx/BeatWave/releases/tag/v1.10)
 with pinned byte counts and SHA-256 hashes. The same immutable release serves
 app updates until a new version of the weights is introduced.
 
-Models live in `%LOCALAPPDATA%/bitchord/automix-models` on Windows and
-`${XDG_DATA_HOME:-~/.local/share}/bitchord/automix-models` on Linux, including
+Models live in `%LOCALAPPDATA%/beatwave/automix-models` on Windows and
+`${XDG_DATA_HOME:-~/.local/share}/beatwave/automix-models` on Linux, including
 for portable builds. Existing verified weights in the old analysis directory
 are reused. Playback continues offline or while downloads are in progress.
 The playback settings offer Retry and Delete models.
 
 | Platform | Download | Notes |
 |---|---|---|
-| Linux | `BitChord-<version>-linux-x86_64.AppImage` | `chmod +x` it and run. No install, works on any distribution. |
-| Linux | `BitChord-<version>-linux-amd64.deb` | `sudo apt install ./BitChord-*.deb` on Debian, Ubuntu and derivatives. |
-| Linux | `BitChord-<version>-linux-x86_64.rpm` | `sudo dnf install ./BitChord-*.rpm` on Fedora, RHEL and openSUSE. |
-| Windows | `BitChord-<version>-windows-x64-setup.exe` | The ordinary installer. Installs for the current user, so it never asks for an administrator. |
-| Windows | `BitChord-<version>-windows-x64.msi` | The same thing for anyone who deploys by MSI. |
-| Windows | `BitChord-<version>-windows-x64-portable.zip` | Unzip anywhere and run `BitChord.exe`. Stores user data in the OS application data directory. |
+| Linux | `BeatWave-<version>-linux-x86_64.AppImage` | `chmod +x` it and run. No install, works on any distribution. |
+| Linux | `BeatWave-<version>-linux-amd64.deb` | `sudo apt install ./BeatWave-*.deb` on Debian, Ubuntu and derivatives. |
+| Linux | `BeatWave-<version>-linux-x86_64.rpm` | `sudo dnf install ./BeatWave-*.rpm` on Fedora, RHEL and openSUSE. |
+| Windows | `BeatWave-<version>-windows-x64-setup.exe` | The ordinary installer. Installs for the current user, so it never asks for an administrator. |
+| Windows | `BeatWave-<version>-windows-x64.msi` | The same thing for anyone who deploys by MSI. |
+| Windows | `BeatWave-<version>-windows-x64-portable.zip` | Unzip anywhere and run `BeatWave.exe`. Stores user data in the OS application data directory. |
 
 The Linux packages are built on Ubuntu 22.04 against its glibc, so they install
 on that release and anything newer.
@@ -56,7 +56,7 @@ time.
 
 **Windows and the Visual C++ runtime.** The Automix analyser is linked against a
 static C runtime, so on almost every machine there is nothing to install. If
-BitChord starts but Automix never analyses anything, install the
+BeatWave starts but Automix never analyses anything, install the
 [Microsoft Visual C++ 2015–2022 Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe)
 and restart it — that is the one dependency the bundled runtime cannot carry
 itself, because Windows expects it to be a system component.
@@ -77,8 +77,8 @@ bash ./gradlew :desktopApp:packageRpm
 # The AppImage is wrapped around the app image jpackage produces.
 bash ./gradlew :desktopApp:createDistributable
 desktopApp/packaging/appimage.sh \
-  desktopApp/build/compose/binaries/main/app/BitChord \
-  dist/BitChord-linux-x86_64.AppImage
+  desktopApp/build/compose/binaries/main/app/BeatWave \
+  dist/BeatWave-linux-x86_64.AppImage
 ```
 
 On Windows — [WiX Toolset 3](https://github.com/wixtoolset/wix3/releases) must
@@ -92,5 +92,5 @@ REM The portable build is the app image, zipped.
 gradlew.bat :desktopApp:createDistributable
 ```
 
-Pass `-Pbitchord.version=1.2.3` to stamp a version other than the one in
+Pass `-Pbeatwave.version=1.2.3` to stamp a version other than the one in
 `desktopApp/build.gradle.kts`; a release build takes it from the tag.

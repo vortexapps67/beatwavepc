@@ -52,7 +52,7 @@ The debounce timing itself is implemented by the view's cancellable `LaunchedEff
 Run the project tests and package with:
 
 ```sh
-bash ./gradlew :shared:jvmTest :desktopApp:test :desktopApp:packageDeb --console=plain -Pbitchord.version=1.8.0-quicksearch
+bash ./gradlew :shared:jvmTest :desktopApp:test :desktopApp:packageDeb --console=plain -Pbeatwave.version=1.8.0-quicksearch
 ```
 
 Manual checks still required on the real desktop:

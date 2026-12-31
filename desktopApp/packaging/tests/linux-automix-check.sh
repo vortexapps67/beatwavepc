@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validate the actual analyser and on-demand model packaging inside a Linux jpackage tree or extracted AppImage.
 set -euo pipefail
-app_root=${1:-desktopApp/build/compose/binaries/main/app/BitChord}
+app_root=${1:-desktopApp/build/compose/binaries/main/app/BeatWave}
 repo_root=$(cd "$(dirname "$0")/../../.." && pwd)
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT
@@ -16,7 +16,7 @@ with zipfile.ZipFile(jars[0]) as jar:
     models = [n for n in jar.namelist() if n.startswith('models/') and n.endswith('.onnx')]
     if models:
         raise SystemExit(f'AutoMix models must be delivered on demand, found {models}')
-    (output / 'libbitchord_analysis.so').write_bytes(jar.read('native/libbitchord_analysis.so'))
+    (output / 'libbeatwave_analysis.so').write_bytes(jar.read('native/libbeatwave_analysis.so'))
 runtime = list((app / 'lib/app').glob('onnxruntime-*.jar'))
 if len(runtime) != 1:
     raise SystemExit(f'Expected one ONNX Runtime JAR, found {len(runtime)}')
@@ -33,11 +33,11 @@ with zipfile.ZipFile(runtime[0]) as jar:
         raise SystemExit('Target-only ONNX Runtime has foreign native binaries')
 print('Packaged analyser and Linux ONNX Runtime found. Weights are delivered on demand.')
 PY
-ldd "$tmp_dir/libbitchord_analysis.so" > "$tmp_dir/imports.txt"
+ldd "$tmp_dir/libbeatwave_analysis.so" > "$tmp_dir/imports.txt"
 cat "$tmp_dir/imports.txt"
 if grep -Fq 'not found' "$tmp_dir/imports.txt"; then
     echo 'Missing shared library dependency in packaged AutoMix analyser' >&2
     exit 1
 fi
 javac -d "$tmp_dir/classes" "$repo_root/desktopApp/packaging/tests/native/TrackFeatures.java"
-java -cp "$tmp_dir/classes" com.music.bitchord.playback.smart.TrackFeatures "$tmp_dir/libbitchord_analysis.so"
+java -cp "$tmp_dir/classes" com.music.beatwave.playback.smart.TrackFeatures "$tmp_dir/libbeatwave_analysis.so"

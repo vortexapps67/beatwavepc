@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$ExpectedSetupSha256
 )
 $ErrorActionPreference = 'Stop'
-# Repair only the installed BitChord instance represented by the *exact*
+# Repair only the installed BeatWave instance represented by the *exact*
 # jpackage EXE's embedded MSI. Never delete Installer registry entries,
 # change ProductCode, or substitute a separately-built MSI.
 $exe = (Resolve-Path -LiteralPath $OriginalSetupExe).Path
@@ -49,7 +49,7 @@ try {
     $data = [JpackageResource]::LockResource($handle)
     if ($data -eq [IntPtr]::Zero) { throw 'Cannot read embedded MSI bytes.' }
 
-    $cacheRoot = Join-Path $env:LOCALAPPDATA 'BitChordUpdater\PackageCache\Legacy'
+    $cacheRoot = Join-Path $env:LOCALAPPDATA 'BeatWaveUpdater\PackageCache\Legacy'
     New-Item -ItemType Directory -Force $cacheRoot | Out-Null
     $temporary = Join-Path $cacheRoot "$([guid]::NewGuid().ToString('N')).msi"
     $output = [IO.File]::Open($temporary, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
@@ -102,13 +102,13 @@ try {
         [GC]::WaitForPendingFinalizers()
     }
     if ($upgrade.Trim('{}') -ine '8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913') {
-        throw 'Embedded MSI is not part of the official BitChord upgrade family.'
+        throw 'Embedded MSI is not part of the official BeatWave upgrade family.'
     }
     if ([MsiSource]::State($product) -ne 5) {
         throw "MSI ProductCode $product is not installed for this Windows account; refusing source-list edits."
     }
     $sha = (Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash.ToLowerInvariant()
-    $cache = Join-Path $env:LOCALAPPDATA "BitChordUpdater\PackageCache\$sha"
+    $cache = Join-Path $env:LOCALAPPDATA "BeatWaveUpdater\PackageCache\$sha"
     New-Item -ItemType Directory -Force $cache | Out-Null
     $target = Join-Path $cache 'main.msi'
     if (Test-Path -LiteralPath $target) {
@@ -133,7 +133,7 @@ try {
         if ($rc -notin @(1605, 5)) { throw "Windows Installer source registration failed with code $rc" }
     }
     if (-not $added) { throw 'Unable to add a matching MSI source for this account (Windows Installer context not found).' }
-    Write-Output "Recovered original BitChord MSI source: version=$version product=$product file=$target"
+    Write-Output "Recovered original BeatWave MSI source: version=$version product=$product file=$target"
 } finally {
     if ($temporary -and (Test-Path -LiteralPath $temporary)) { Remove-Item -LiteralPath $temporary -Force }
 }

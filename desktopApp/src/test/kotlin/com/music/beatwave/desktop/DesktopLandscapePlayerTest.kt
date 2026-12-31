@@ -1,0 +1,390 @@
+package com.music.beatwave.desktop
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.*
+import com.music.beatwave.data.model.LikeStatus
+import com.music.beatwave.data.model.Song
+import com.music.beatwave.data.lyrics.LyricLine
+import com.music.beatwave.data.lyrics.LyricsSource
+import com.music.beatwave.data.settings.LastPlayerScreen
+import com.music.beatwave.data.settings.PlayerLayout
+import com.music.beatwave.playback.PlaybackPosition
+import com.music.beatwave.ui.player.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+
+/** Exercise the real slot contents; a one-box control placeholder missed the overlap. */
+@OptIn(ExperimentalTestApi::class)
+class DesktopLandscapePlayerTest {
+    @Test fun actualLandscapePlayerAnimatesBetweenItsMainAndLyricsLayouts() = verify(1360, 800)
+    @Test fun actualCompactLandscapePlayerKeepsItsOutputCaptionBelowTheButtons() = verify(900, 420)
+    @Test fun scaledDesktopWindowCentersVisibleButtonsAndKeepsLyricsControlsUnclipped() =
+        verify(1920, 1010, density = 1.25f, reduceBlur = false, verifyScroll = false)
+
+    @Test fun changingTracksWithLyricsOpenRevealsTheRealMetadataForTwoSeconds() =
+        verify(1000, 600, verifyTrackChange = true)
+
+    @Test fun expandedOutputPillAndCaptionOpenTheDesktopPortal() = verify(1360, 800, verifyOutputMenu = true)
+
+    @Test fun bestPartSeeksOnceAndDoesNotCarryTheOldTargetToTheNextSong() =
+        verify(1360, 800, verifyBestPart = true)
+
+    private fun verify(width: Int, height: Int, density: Float = 1f, reduceBlur: Boolean = true,
+        verifyTrackChange: Boolean = false, verifyScroll: Boolean = true, verifyOutputMenu: Boolean = false,
+        verifyBestPart: Boolean = false) = kotlinx.coroutines.test.runTest(timeout = 3.minutes) {
+        val uiTest = createDesktopComposeUiTest(width = width, height = height)
+        uiTest.runTest {
+            with(uiTest) {
+        mainClock.autoAdvance = false
+        val lastScreen = MutableStateFlow(LastPlayerScreen.MAIN)
+        val host = object : PlayerHost by DesktopPlayerHost {
+            override val settings = object : PlayerSettingsSource by DesktopPlayerSettings {
+                override val lastPlayerScreen = lastScreen
+                override val playerLayout = MutableStateFlow(PlayerLayout.CLASSIC)
+                override val reduceAnimation = MutableStateFlow(false)
+                override val reduceDynamicBlur = MutableStateFlow(reduceBlur)
+                override val animatedCanvas = MutableStateFlow(false)
+                override val hideSongStatus = MutableStateFlow(false)
+                override val hideVolumeBar = MutableStateFlow(false)
+                override val syncedLyrics = MutableStateFlow(true)
+                override fun setLastPlayerScreen(value: LastPlayerScreen) { lastScreen.value = value }
+            }
+            override suspend fun canvasFor(song: Song): com.music.beatwave.data.canvas.CanvasArtwork? = null
+            @Composable override fun rememberRemoteArtworkUrl(song: Song?): String? = song?.thumbnailUrl
+        }
+        PlayerPlatform.install(host)
+        DesktopWindowMode.exit()
+        val mounted = mutableStateOf(true)
+        val previewArtwork = if (verifyOutputMenu) DesktopPipUiTest.fixtureArtwork() else null
+        val songs = listOf(
+            Song("landscape-a", "Landscape Track A", "Test Artist", previewArtwork?.toURI()?.toString()),
+            Song("landscape-b", "Landscape Track B", "Test Artist B", null),
+        )
+        val index = mutableStateOf(0)
+        val bestPartSeeks = mutableListOf<Long>()
+        val playhead = PlaybackPosition().apply { report(28_000) }
+        val previousOpenConnect = DesktopPlayerHost.onOpenConnect
+        var openedConnect = 0
+        try {
+            if (verifyOutputMenu) DesktopPlayerHost.onOpenConnect = { openedConnect++ }
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(density, 1f)) {
+                    if (mounted.value) MaterialTheme(colorScheme = darkColorScheme(primary = Color.White)) {
+                        val player: @Composable () -> Unit = {
+                            DesktopPlayerSheet(true, onDismiss = {}, dragToDismiss = false) { windowWidth, windowHeight ->
+                                NowPlayingScreen(song = songs[index.value], isPlaying = false, isLoading = false,
+                                    position = playhead, durationMs = 400_000,
+                                    audioVersionSwitching = false, qualityUpgraded = false,
+                                    queue = songs, queueIndex = index.value, hasPrevious = true, hasNext = true,
+                                    repeatMode = 0, shuffleEnabled = false, autoplayEnabled = false,
+                                    signedIn = true, accountName = null, likeStatus = LikeStatus.INDIFFERENT,
+                                    onToggleLike = {}, onPlayPause = {}, onNext = { index.value = 1 }, onPrevious = { index.value = 0 },
+                                    onBlockedControl = {}, onSeek = {}, onSeekFraction = {}, onToggleShuffle = {},
+                                    onCycleRepeat = {}, onToggleAutoplay = {}, onJumpTo = {}, onRemoveFromQueue = {},
+                                    onMoveInQueue = { _, _ -> }, onClearQueue = {}, onOpenMenu = {}, onOpenAlbum = {},
+                                    onOpenArtist = { _, _ -> }, onOpenPlaybackSource = {}, onListenTogether = {},
+                                    lyrics = listOf(LyricLine(0, "First lyric"), LyricLine(20_000, "Current lyric"),
+                                        LyricLine(40_000, "Next lyric"), LyricLine(60_000, "Last lyric")) +
+                                        (4..15).map { LyricLine(it * 20_000L, "Later lyric $it") },
+                                    lyricsSource = LyricsSource.KUGOU, lyricsProviderStates = emptyMap(),
+                                    onSelectLyricsProvider = {}, lyricsUnavailable = false, lyricsOffsetOpen = false,
+                                    onDismissLyricsOffset = {}, windowWidth = windowWidth, windowHeight = windowHeight,
+                                    bestPartStartMs = if (verifyBestPart && index.value == 0) 90_000L else null,
+                                    onBestPartSeek = { bestPartSeeks.add(it) })
+                            }
+                        }
+                        if (verifyOutputMenu) {
+                            val portal = remember { DesktopMenuPortalState() }
+                            DesktopFrame(
+                                containerColor = Color.Black,
+                                hasFloatingPlayer = false,
+                                homePanelOverlay = false,
+                                menuPortal = portal,
+                                onMenuClosed = {},
+                                sidebarCollapsed = true,
+                                sidebarDrawerOpen = false,
+                                onSidebarCollapsedChange = {},
+                                onSidebarDrawerOpenChange = {},
+                                backdrop = {},
+                                sidebar = { _, _, _ -> },
+                                bottomBar = {},
+                                topBar = {},
+                                overlay = player,
+                            ) { Box(Modifier.fillMaxSize().testTag("desktop-under-player")) }
+                        } else player()
+                    }
+                }
+            }
+            mainClock.advanceTimeBy(2500)
+            waitForIdle()
+            if (verifyBestPart) {
+                val button = onNodeWithText("Best Part", ignoreCase = true)
+                button.assertIsDisplayed().performClick()
+                mainClock.advanceTimeBy(500)
+                button.assertDoesNotExist()
+                runOnIdle {
+                    assertEquals(listOf(90_000L), bestPartSeeks)
+                    index.value = 1
+                }
+                mainClock.advanceTimeBy(500)
+                button.assertDoesNotExist()
+                runOnIdle { assertEquals(listOf(90_000L), bestPartSeeks) }
+                return@runTest
+            }
+            if (verifyOutputMenu) {
+                val title = DesktopStrings["audio_output", "Audio output"]
+                val menu = onNodeWithText(title)
+                val defaultOutput = onNode(
+                    hasText(DesktopStrings["d_system_default", "System default"]) and
+                        SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected),
+                )
+                val crossControl = onNodeWithText(DesktopSettingsPage.CONNECT.title)
+                val triggers = listOf(
+                    "expanded" to onNodeWithContentDescription(title),
+                    "expanded-caption" to onNodeWithTag("player-output-caption"),
+                )
+                for ((variant, trigger) in triggers) {
+                    val anchor = trigger.getUnclippedBoundsInRoot()
+                    trigger.performMouseInput { click(center) }
+                    mainClock.advanceTimeBy(320)
+                    val bounds = menu.getUnclippedBoundsInRoot()
+                    assertTrue(bounds.bottom < anchor.top, "Expanded output menu should open above its trigger: $bounds vs $anchor")
+                    defaultOutput.assertIsDisplayed()
+                    crossControl.assertIsDisplayed()
+                    assertEquals(1, onAllNodes(isRoot()).fetchSemanticsNodes().size, "The menu must stay in the player window")
+                    saveLandscapePlayerScreenshot(onRoot().captureToImage(), "audio-output-$variant.png")
+                    menu.performKeyInput { pressKey(Key.Escape) }
+                    mainClock.advanceTimeBy(360)
+                    menu.assertDoesNotExist()
+                }
+                // Cross Control replaces the old diagnostics row in the compact route picker.
+                // Its shortcut must dismiss the portal and invoke the settings action.
+                triggers.first().second.performMouseInput { click(center) }
+                mainClock.advanceTimeBy(320)
+                crossControl.assertIsDisplayed().performClick()
+                mainClock.advanceTimeBy(360)
+                menu.assertDoesNotExist()
+                runOnIdle { assertEquals(1, openedConnect) }
+                return@runTest
+            }
+            val artwork = onNodeWithTag("landscape-artwork").getUnclippedBoundsInRoot()
+            val header = onNodeWithTag("landscape-track-header").getUnclippedBoundsInRoot()
+            val controls = onNodeWithTag("landscape-main-controls").getUnclippedBoundsInRoot()
+            val output = onNodeWithTag("player-output-caption").getUnclippedBoundsInRoot()
+            val lyricsButton = onNodeWithContentDescription("Lyrics").getUnclippedBoundsInRoot()
+            assertTrue(header.top >= artwork.top, "Main metadata must stay above its transport without entering the toolbar")
+            assertTrue(header.bottom < controls.top, "Transport must sit beneath the metadata")
+            assertTrue(artwork.bottom < lyricsButton.top)
+            assertTrue(lyricsButton.bottom < output.top, "Output caption must never overlay the real action buttons")
+            val actionBounds = onNodeWithTag("landscape-output-controls").getUnclippedBoundsInRoot()
+            val columns = onNodeWithTag("landscape-columns").getUnclippedBoundsInRoot()
+            assertEquals((actionBounds.top - artwork.bottom).value, (columns.bottom - actionBounds.bottom).value, 1f)
+            assertEquals((columns.left.value + columns.right.value) / 2,
+                (actionBounds.left.value + actionBounds.right.value) / 2, 1f, "Center the complete group in the whole player")
+            assertEquals(width / 2f,
+                (onNodeWithContentDescription("Lyrics").fetchSemanticsNode().boundsInRoot.left +
+                    onNodeWithContentDescription("Up next").fetchSemanticsNode().boundsInRoot.right) / 2f,
+                1f, "Center the visible controls in the window, not just their container")
+            assertTrue(controls.bottom <= actionBounds.top, "The centered toolbar must not cover compact transport controls")
+            assertTrue(output.bottom <= onNodeWithTag("landscape-output-controls").getUnclippedBoundsInRoot().bottom)
+            saveLandscapePlayerScreenshot(onRoot().captureToImage(), "$width-main.png")
+
+            val title = onNodeWithText("Landscape Track A").getUnclippedBoundsInRoot()
+            onNodeWithContentDescription("Next").performClick()
+            mainClock.advanceTimeBy(120)
+            waitForIdle()
+            assertTrue(onNodeWithText("Landscape Track B").getUnclippedBoundsInRoot().top > title.top,
+                "The actual song title must enter from below, without moving the header")
+            assertEquals(header, onNodeWithTag("landscape-track-header").getUnclippedBoundsInRoot())
+            assertEquals(controls, onNodeWithTag("landscape-main-controls").getUnclippedBoundsInRoot())
+            mainClock.advanceTimeBy(500)
+
+            onNodeWithContentDescription("Lyrics").performClick()
+            mainClock.advanceTimeBy(140)
+            waitForIdle()
+            val moving = onNodeWithTag("landscape-track-header").getUnclippedBoundsInRoot()
+            if (header.top > artwork.top) {
+                assertTrue(moving.top >= artwork.top && moving.top < header.top,
+                    "The real header must travel upward when Lyrics opens")
+            } else assertEquals(artwork.top, moving.top)
+            assertEquals(output, onNodeWithTag("player-output-caption").getUnclippedBoundsInRoot())
+            saveLandscapePlayerScreenshot(onRoot().captureToImage(), "$width-opening-lyrics.png")
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+            val lyricsHeader = onNodeWithTag("landscape-track-header").getUnclippedBoundsInRoot()
+            assertEquals(artwork.top.value, lyricsHeader.top.value, 1f)
+            assertEquals(artwork.top, onNodeWithTag("landscape-lyrics-body").getUnclippedBoundsInRoot().top)
+            val frame = onNodeWithTag("landscape-lyrics-frame").getUnclippedBoundsInRoot()
+            val viewport = onNodeWithTag("landscape-lyrics-viewport").getUnclippedBoundsInRoot()
+            assertEquals(artwork.bottom.value, frame.bottom.value, 1f, "Lyrics cut out at the bottom of the cover")
+            assertEquals(frame.bottom, viewport.bottom, "Hidden controls reserve no space")
+            assertEquals(artwork.top, viewport.top, "Lyrics fill the header area rather than reserving a gap")
+            onNodeWithText("Lyrics by KuGou").assertDoesNotExist()
+            onNodeWithContentDescription("Romanize lyrics").assertDoesNotExist()
+            onNodeWithContentDescription("Translate lyrics").assertDoesNotExist()
+            saveLandscapePlayerScreenshot(onRoot().captureToImage(), "$width-lyrics-hidden-controls.png")
+            mainClock.advanceTimeBy(2000)
+            waitForIdle()
+            onNodeWithText("Landscape Track B").assertDoesNotExist()
+            onNodeWithText("Test Artist B").assertDoesNotExist()
+            assertEquals(viewport, onNodeWithTag("landscape-lyrics-viewport").getUnclippedBoundsInRoot())
+
+            if (verifyTrackChange) {
+                runOnIdle { index.value = 0 }
+                mainClock.advanceTimeBy(400)
+                waitForIdle()
+                onNodeWithText("Landscape Track A").assertIsDisplayed()
+                onNodeWithText("Test Artist").assertIsDisplayed()
+                onNodeWithText("Lyrics by KuGou").assertDoesNotExist()
+                mainClock.advanceTimeBy(1400)
+                onNodeWithText("Landscape Track A").assertIsDisplayed()
+                mainClock.advanceTimeBy(500)
+                waitForIdle()
+                onNodeWithText("Landscape Track A").assertDoesNotExist()
+                onNodeWithText("Test Artist").assertDoesNotExist()
+                assertEquals(viewport, onNodeWithTag("landscape-lyrics-viewport").getUnclippedBoundsInRoot())
+                return@runTest
+            }
+
+            onNodeWithTag("landscape-lyrics-frame").performMouseInput { enter(center) }
+            mainClock.advanceTimeBy(300)
+            waitForIdle()
+            onNodeWithText("Lyrics by KuGou").assertIsDisplayed()
+            onNodeWithText("Landscape Track B").assertIsDisplayed()
+            onNodeWithText("Test Artist B").assertIsDisplayed()
+            onNodeWithContentDescription("Romanize lyrics").assertIsDisplayed()
+            onNodeWithContentDescription("Translate lyrics").assertIsDisplayed()
+            for (description in listOf("Romanize lyrics", "Translate lyrics")) {
+                val visibleBounds = onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
+                assertEquals(34f * density, visibleBounds.height, 1f,
+                    "$description must be fully visible, not only the top of its circle")
+            }
+            val shortened = onNodeWithTag("landscape-lyrics-viewport").getUnclippedBoundsInRoot()
+            assertEquals(44f, (viewport.bottom - shortened.bottom).value, 1f)
+            assertEquals(frame, onNodeWithTag("landscape-lyrics-frame").getUnclippedBoundsInRoot())
+            assertEquals(lyricsHeader, onNodeWithTag("landscape-track-header").getUnclippedBoundsInRoot())
+            saveLandscapePlayerScreenshot(onRoot().captureToImage(), "$width-lyrics-hover-controls.png")
+
+            // Enter the revealed footer itself: the fixed outer hover target must
+            // keep all three controls present until the pointer actually leaves.
+            onNodeWithText("Lyrics by KuGou").performMouseInput { moveTo(center) }
+            mainClock.advanceTimeBy(100)
+            onNodeWithContentDescription("Translate lyrics").assertIsDisplayed()
+            onNodeWithTag("landscape-lyrics-frame").performMouseInput { moveTo(centerRight + Offset(8f, 0f)) }
+            mainClock.advanceTimeBy(300)
+            waitForIdle()
+            onNodeWithText("Lyrics by KuGou").assertDoesNotExist()
+            onNodeWithText("Landscape Track B").assertDoesNotExist()
+            assertEquals(viewport, onNodeWithTag("landscape-lyrics-viewport").getUnclippedBoundsInRoot())
+
+            if (verifyScroll) {
+                runOnIdle {
+                    // The fixture is paused; mark each simulated jump as an explicit seek.
+                    playhead.seeks++
+                    playhead.report(0)
+                }
+                mainClock.advanceTimeBy(2000)
+                waitForIdle()
+                val firstRow = onNodeWithTag("lyrics-row-0").getUnclippedBoundsInRoot()
+                onNodeWithText("Landscape Track B").assertDoesNotExist()
+                assertTrue((firstRow.top - frame.top).value in 0f..60f,
+                    "The opening lyric starts at the top instead of leaving half the cover empty")
+                saveLandscapePlayerScreenshot(onRoot().captureToImage(), "$width-lyrics-start.png")
+                runOnIdle {
+                    playhead.seeks++
+                    playhead.report(200_000)
+                }
+                mainClock.advanceTimeBy(2000)
+                waitForIdle()
+                val laterRow = onNodeWithTag("lyrics-row-10").getUnclippedBoundsInRoot()
+                assertEquals((frame.top.value + frame.bottom.value) / 2f,
+                    (laterRow.top.value + laterRow.bottom.value) / 2f, 3f,
+                    "Later lyrics settle in the center once preceding rows fill the upper half")
+                saveLandscapePlayerScreenshot(onRoot().captureToImage(), "$width-lyrics-later.png")
+                runOnIdle {
+                    // The fixture is paused; mark each simulated jump as an explicit seek.
+                    playhead.seeks++
+                    playhead.report(0)
+                }
+                mainClock.advanceTimeBy(2000)
+                waitForIdle()
+                assertEquals(firstRow.top.value,
+                    onNodeWithTag("lyrics-row-0").getUnclippedBoundsInRoot().top.value, 1f,
+                    "Seeking back to the opening returns to the top")
+            } else {
+                // Normal/compact cases exercise the long seek scenario. The
+                // HiDPI case focuses on real viewport/control geometry with blur.
+                val opening = onNodeWithTag("lyrics-row-0").getUnclippedBoundsInRoot()
+                assertTrue((opening.top - frame.top).value in 0f..60f)
+            }
+
+            onNodeWithContentDescription("Close lyrics").performClick()
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+            assertEquals(header, onNodeWithTag("landscape-track-header").getUnclippedBoundsInRoot())
+            assertEquals(controls, onNodeWithTag("landscape-main-controls").getUnclippedBoundsInRoot())
+            onNodeWithContentDescription("Up next").performClick()
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+            val queueBounds = onNodeWithTag("landscape-other-pane").getUnclippedBoundsInRoot()
+            assertEquals(artwork.top.value, queueBounds.top.value, 1f)
+            assertEquals(artwork.bottom.value, queueBounds.bottom.value, 1f)
+        } finally {
+            runOnIdle { mounted.value = false; DesktopWindowMode.exit() }
+            waitForIdle()
+            PlayerPlatform.install(DesktopPlayerHost)
+            if (verifyOutputMenu) DesktopPlayerHost.onOpenConnect = previousOpenConnect
+            previewArtwork?.delete()
+        }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun createDesktopComposeUiTest(width: Int, height: Int): DesktopComposeUiTest {
+    val ctor = DesktopComposeUiTest::class.java.constructors.first {
+        it.parameterCount >= 8 &&
+            it.parameterTypes[0] == Int::class.javaPrimitiveType &&
+            it.parameterTypes[1] == Int::class.javaPrimitiveType &&
+            it.parameterTypes[it.parameterCount - 2] == Int::class.javaPrimitiveType
+    }
+    val args = arrayOfNulls<Any?>(ctor.parameterCount)
+    args[0] = width
+    args[1] = height
+    args[2] = null
+    args[3] = null
+    args[4] = 0L
+    args[5] = null
+    if (ctor.parameterCount >= 9) args[6] = false
+    args[ctor.parameterCount - 2] = 0b1111100
+    args[ctor.parameterCount - 1] = null
+    return ctor.newInstance(*args) as DesktopComposeUiTest
+}
+
+internal fun saveLandscapePlayerScreenshot(bitmap: androidx.compose.ui.graphics.ImageBitmap, name: String) {
+    val output = java.awt.image.BufferedImage(bitmap.width, bitmap.height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+    val argb = IntArray(bitmap.width * bitmap.height)
+    bitmap.readPixels(argb)
+    output.setRGB(0, 0, bitmap.width, bitmap.height, argb, 0, bitmap.width)
+    val target = java.io.File("build/reports/landscape-player/$name")
+    target.parentFile.mkdirs()
+    javax.imageio.ImageIO.write(output, "png", target)
+}

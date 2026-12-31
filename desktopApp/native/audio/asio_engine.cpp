@@ -16,7 +16,7 @@
 #include <future>
 #include <vector>
 
-namespace bitchord::audio {
+namespace beatwave::audio {
 
 namespace {
 
@@ -1353,4 +1353,4 @@ void AsioEngine::close() {
     paused_.store(false, std::memory_order_relaxed);
 }
 
-}  // namespace bitchord::audio
+}  // namespace beatwave::audio

@@ -20,7 +20,7 @@ class SoftwareDecoderBenchmark {
             throw new IllegalArgumentException("Usage: SoftwareDecoderBenchmark.java baseline|candidate CLIP.mp4");
         }
         boolean baseline = args[0].equals("baseline");
-        Class<?> decoderType = Class.forName("com.music.bitchord.desktop.DesktopCanvasDecoder");
+        Class<?> decoderType = Class.forName("com.music.beatwave.desktop.DesktopCanvasDecoder");
         Method open = Arrays.stream(decoderType.getMethods())
             .filter(method -> method.getName().startsWith("open-") && method.getParameterCount() == 2)
             .findFirst().orElseThrow();

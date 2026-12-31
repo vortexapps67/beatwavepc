@@ -16,7 +16,7 @@ class PrepareReleaseTests(unittest.TestCase):
             root = Path(dirname)
             recipe = root / "PKGBUILD"
             recipe.write_text(BASE_RECIPE, encoding="utf-8")
-            file = root / "BitChord-1.8.9-linux-amd64.deb"
+            file = root / "BeatWave-1.8.9-linux-amd64.deb"
             file.write_bytes(b"test deb bytes with deterministic digest")
             expected_sha = hashlib.sha256(file.read_bytes()).hexdigest()
 
@@ -25,7 +25,7 @@ class PrepareReleaseTests(unittest.TestCase):
 
             self.assertEqual(expected_sha, sha)
             self.assertEqual(file.read_bytes(), cached.read_bytes())
-            self.assertEqual(root / "bitchord-desktop-revived-bin-1.8.9.deb", cached)
+            self.assertEqual(root / "beatwave-desktop-revived-bin-1.8.9.deb", cached)
             updated = recipe.read_text(encoding="utf-8")
             self.assertIn("pkgver=1.8.9", updated)
             self.assertIn(f"sha256sums=('{expected_sha}')", updated)
@@ -43,7 +43,7 @@ class PrepareReleaseTests(unittest.TestCase):
             root = Path(dirname)
             recipe = root / "PKGBUILD"
             recipe.write_text(BASE_RECIPE, encoding="utf-8")
-            file = root / "BitChord-1.10.3-Hotfix-linux-amd64.deb"
+            file = root / "BeatWave-1.10.3-Hotfix-linux-amd64.deb"
             file.write_bytes(b"hotfix deb payload")
             expected_sha = hashlib.sha256(file.read_bytes()).hexdigest()
 
@@ -51,10 +51,10 @@ class PrepareReleaseTests(unittest.TestCase):
                 cached, sha = prepare_release.prepare("1.10.3-Hotfix", file)
 
             self.assertEqual(expected_sha, sha)
-            self.assertEqual(root / "bitchord-desktop-revived-bin-1.10.3.hotfix1.deb", cached)
+            self.assertEqual(root / "beatwave-desktop-revived-bin-1.10.3.hotfix1.deb", cached)
             updated = recipe.read_text(encoding="utf-8")
             self.assertIn("pkgver=1.10.3.hotfix1", updated)
-            self.assertIn('_deb="BitChord-1.10.3-Hotfix-linux-amd64.deb"', updated)
+            self.assertIn('_deb="BeatWave-1.10.3-Hotfix-linux-amd64.deb"', updated)
             self.assertIn('source=("${_localdeb}::${url}/releases/download/v1.10.3-Hotfix/${_deb}")', updated)
             self.assertIn(f"sha256sums=('{expected_sha}')", updated)
 

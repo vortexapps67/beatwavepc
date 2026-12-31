@@ -2,7 +2,7 @@
 
 Reference: the eight-page ASTRA.pdf supplied on 2026-10-24. Branch `visual-astra1.8.3` was created from `main` at `7e0af6f4`.
 
-- The bottom player dock stays visible before playback. It shows the BitChord logo and disables playback buttons until a track is selected. Lyrics and Up Next show an empty message when opened without a track.
+- The bottom player dock stays visible before playback. It shows the BeatWave logo and disables playback buttons until a track is selected. Lyrics and Up Next show an empty message when opened without a track.
 - Home keeps the live feed at full width beneath the Lyrics/Queue panel. Only the shelf's right arrow moves inward by the animated panel width, and paging uses the visible shelf width. Other pages reserve a solid column without panel blur. Both page and panel keep their composition identity across these layout changes, preserving scroll state and panel slide animations. The feed screenshot capture was removed.
 - Song context menus, app dropdowns, and the account selector share a dark glass treatment. Their menu entries and callbacks remain as before.
 - Desktop lyrics provider selection uses a compact dark menu at the lyrics footer. It keeps the existing provider status and selection behavior; the Android drawer stays in place.

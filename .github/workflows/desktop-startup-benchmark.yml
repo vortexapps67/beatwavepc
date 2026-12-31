@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     env:
-      BITCHORD_DESKTOP_ONLY: 'true'
+      BEATWAVE_DESKTOP_ONLY: 'true'
     steps:
       - name: Check out candidate
         uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
           for checkout in baseline candidate; do
             (
               cd "$checkout"
-              bash ./gradlew :desktopApp:createReleaseDistributable -Pbitchord.version=1.10-startup-ci --build-cache
+              bash ./gradlew :desktopApp:createReleaseDistributable -Pbeatwave.version=1.10-startup-ci --build-cache
             )
           done
           mkdir -p verification
@@ -70,7 +70,7 @@ jobs:
             status=0
             for checkout in baseline candidate; do
               /usr/bin/python3 candidate/scripts/benchmark-desktop-startup.py \
-                --launcher "$checkout/desktopApp/build/compose/binaries/main-release/app/BitChord/bin/BitChord" \
+                --launcher "$checkout/desktopApp/build/compose/binaries/main-release/app/BeatWave/bin/BeatWave" \
                 --version 1.10-startup-ci --output "verification/$checkout" \
                 --scenario fresh-profile/hosted-Xvfb --runs 10 --duration 20 || status=1
             done
@@ -87,7 +87,7 @@ jobs:
               sudo --preserve-env=DISPLAY,XAUTHORITY,LIBGL_ALWAYS_SOFTWARE,DBUS_SESSION_BUS_ADDRESS \
                 unshare --net -- setpriv --reuid "$(id -u)" --regid "$(id -g)" --init-groups \
                 /usr/bin/python3 candidate/scripts/benchmark-desktop-startup.py \
-                --launcher "$checkout/desktopApp/build/compose/binaries/main-release/app/BitChord/bin/BitChord" \
+                --launcher "$checkout/desktopApp/build/compose/binaries/main-release/app/BeatWave/bin/BeatWave" \
                 --version 1.10-startup-ci --output "verification/offline-$checkout" \
                 --synthetic-library --scenario offline/populated-profile/hosted-Xvfb --runs 10 --duration 16 || status=1
             done

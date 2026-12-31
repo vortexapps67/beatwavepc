@@ -49,14 +49,14 @@ jobs:
       - name: Windows DLL dependency audit and real JNI analysis
         if: runner.os == 'Windows'
         shell: pwsh
-        run: ./desktopApp/packaging/tests/windows-automix-check.ps1 -DllPath desktopApp/build/automix-ci/bitchord_analysis.dll -NativeOnly
+        run: ./desktopApp/packaging/tests/windows-automix-check.ps1 -DllPath desktopApp/build/automix-ci/beatwave_analysis.dll -NativeOnly
       - name: Linux JNI load, BPM, downbeats and resampling
         if: runner.os == 'Linux'
         shell: bash
         run: |
           mkdir -p desktopApp/build/automix-probe
           javac -d desktopApp/build/automix-probe desktopApp/packaging/tests/native/TrackFeatures.java
-          java -cp desktopApp/build/automix-probe com.music.bitchord.playback.smart.TrackFeatures "$PWD/desktopApp/build/automix-ci/libbitchord_analysis.so"
+          java -cp desktopApp/build/automix-probe com.music.beatwave.playback.smart.TrackFeatures "$PWD/desktopApp/build/automix-ci/libbeatwave_analysis.so"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

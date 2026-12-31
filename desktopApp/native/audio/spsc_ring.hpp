@@ -7,7 +7,7 @@
 #include <cstring>
 #include <vector>
 
-namespace bitchord::audio {
+namespace beatwave::audio {
 
 inline size_t next_power_of_two(size_t value) {
     size_t p = 1024;
@@ -118,4 +118,4 @@ private:
     alignas(64) std::atomic<size_t> read_pos_{0};
 };
 
-}  // namespace bitchord::audio
+}  // namespace beatwave::audio

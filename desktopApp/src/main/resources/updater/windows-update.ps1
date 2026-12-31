@@ -83,7 +83,7 @@ try {
     # Ordinary interactive wizard/UAC. No silent elevation or unproven automatic GUI relaunch.
     $setup = Start-Process -FilePath $Installer -WorkingDirectory $Operation -PassThru -Wait
     Log "installer-exited pid=$($setup.Id) exit_code=$($setup.ExitCode)"
-    if ($setup.ExitCode -eq 0) { Finish 'installer-reported-success; open BitChord manually' 0 }
+    if ($setup.ExitCode -eq 0) { Finish 'installer-reported-success; open BeatWave manually' 0 }
     if ($setup.ExitCode -in @(3010, 1641)) { Finish 'installer-reported-reboot-required; manual restart' 0 }
     Finish "installer-failed-or-cancelled exit_code=$($setup.ExitCode); launch previous installation manually" 1
 } catch {

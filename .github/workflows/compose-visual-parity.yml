@@ -57,7 +57,7 @@ jobs:
               cd "$tree"
               xvfb-run -a bash gradlew ":$ui:jvmTest" --tests '*.LandscapePlayerMotionTest' \
                 :desktopApp:test --tests '*.DesktopPipUiTest' \
-                -Pbitchord.version=test-visua --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/$tree-render.log"
+                -Pbeatwave.version=test-visua --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/$tree-render.log"
             )
           done
       - name: Render baseline and candidate on Windows
@@ -70,7 +70,7 @@ jobs:
             try {
               .\gradlew.bat ":${ui}:jvmTest" --tests '*.LandscapePlayerMotionTest' `
                 :desktopApp:test --tests '*.DesktopPipUiTest' `
-                "-Pbitchord.version=test-visua" --console=plain 2>&1 | Tee-Object -FilePath "$env:GITHUB_WORKSPACE/$tree-render.log"
+                "-Pbeatwave.version=test-visua" --console=plain 2>&1 | Tee-Object -FilePath "$env:GITHUB_WORKSPACE/$tree-render.log"
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             } finally { Pop-Location }
           }

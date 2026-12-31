@@ -40,7 +40,7 @@ The existing canonical hash verifier flagged `AnalysisStore.kt` in the baseline.
 | Windows setup EXE workflow artifact, bytes | 340,355,929 | 269,697,012 |
 | Windows portable workflow artifact, bytes | 338,675,389 | 268,049,476 |
 
-The Windows values are the GitHub Actions archive sizes from the baseline and the packaged 018c7057 revision. [Baseline Windows packages](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/45338994376) · [Modernized Windows packages](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/45341322488)
+The Windows values are the GitHub Actions archive sizes from the baseline and the packaged 018c7057 revision. [Baseline Windows packages](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/45338994376) · [Modernized Windows packages](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/45341322488)
 
 The two Linux CPU and JNI binary hashes matched between the full and target-only JARs. On the standalone synthetic-tensor probe both model output signatures matched. The retained-memory columns are process RSS. They include the JVM, runtime allocator, and other native allocations.
 
@@ -56,7 +56,7 @@ The two Linux CPU and JNI binary hashes matched between the full and target-only
 
 These are smoke measurements from individual JVM processes on a shared Linux host. The CPU and JNI binaries are identical, so latency and RSS fluctuations are not evidence of faster kernels. The supported size reduction comes from packaging and model delivery. The first-window timings include the packaged launcher and software X11 rendering.
 
-The reduced-operator candidate uses the v1.10 operator list as a starting point and builds against the current desktop ORT version. Source endpoints for the official v1.29.0 Git checkout returned HTTP 404 in the validation environment. The reduced runtime therefore has no parity or performance measurement. The production default is the official target-specific runtime. Passing `-Pbitchord.ort.fullJar=true` reproduces the full upstream JAR packaging. [ONNX Runtime releases](https://github.com/microsoft/onnxruntime/releases)
+The reduced-operator candidate uses the v1.10 operator list as a starting point and builds against the current desktop ORT version. Source endpoints for the official v1.29.0 Git checkout returned HTTP 404 in the validation environment. The reduced runtime therefore has no parity or performance measurement. The production default is the official target-specific runtime. Passing `-Pbeatwave.ort.fullJar=true` reproduces the full upstream JAR packaging. [ONNX Runtime releases](https://github.com/microsoft/onnxruntime/releases)
 
 The canonical-file verifier checks 22 files against the project’s original pin and four intentional adaptations against their recorded hashes. The desktop `AnalysisStore` retains its bounded negative cache. The separate native, Android, and Web comparisons above use the v1.10 tag.
 
@@ -105,18 +105,18 @@ python tools/automix-validation/verify-upstream.py
 ./gradlew :desktopApp:createDistributable
 bash desktopApp/packaging/tests/linux-automix-check.sh
 
-BITCHORD_AUTOMIX_BENCHMARK=1 ./gradlew :desktopApp:test --rerun --tests '*DesktopAutomixTest.*profile cold*'
-BITCHORD_AUTOMIX_SOAK_SECONDS=1800 ./gradlew :desktopApp:test --rerun --tests '*DesktopInstantPlaybackEngineTest.*sustained*'
-BITCHORD_AUTOMIX_ARTWORK_ROUNDS=49 ./gradlew :desktopApp:test --rerun --tests '*DesktopAutoMixVisualTest.measureSoftwareMaskFrameTimesAndResidency'
+BEATWAVE_AUTOMIX_BENCHMARK=1 ./gradlew :desktopApp:test --rerun --tests '*DesktopAutomixTest.*profile cold*'
+BEATWAVE_AUTOMIX_SOAK_SECONDS=1800 ./gradlew :desktopApp:test --rerun --tests '*DesktopInstantPlaybackEngineTest.*sustained*'
+BEATWAVE_AUTOMIX_ARTWORK_ROUNDS=49 ./gradlew :desktopApp:test --rerun --tests '*DesktopAutoMixVisualTest.measureSoftwareMaskFrameTimesAndResidency'
 
 java -cp /path/to/onnxruntime-1.29.0.jar tools/automix-validation/AutoMixOrtBenchmark.java \
   app/src/main/assets /path/to/onnxruntime-1.29.0.jar 2 8 ALL_OPT
 xvfb-run python tools/automix-validation/measure-startup.py --runs 3 \
-  /path/to/baseline/BitChord/bin/BitChord /path/to/modernized/BitChord/bin/BitChord
+  /path/to/baseline/BeatWave/bin/BeatWave /path/to/modernized/BeatWave/bin/BeatWave
 ```
 
-Set `BITCHORD_AUTOMIX_AUDIO_FIXTURES` to the platform’s path-separated list of Ogg or FLAC files. The recorded run used `Kevin_MacLeod_-_Vibe_Ace.ogg`, `Karissa_Hobbs_-_Lets_Go_Fishin.ogg`, and `Hungarian_Dance_number_5_-_Allegro_in_F_sharp_minor_(string_orchestra).ogg`. Decode the first file to FLAC with `ffmpeg -i INPUT.ogg OUTPUT.flac` for the fourth input. The unaccented synthetic click tracks are built into the benchmark. [Fixture catalogue and content hashes](https://github.com/librosa/librosa/blob/main/librosa/util/example_data/registry.txt)
+Set `BEATWAVE_AUTOMIX_AUDIO_FIXTURES` to the platform’s path-separated list of Ogg or FLAC files. The recorded run used `Kevin_MacLeod_-_Vibe_Ace.ogg`, `Karissa_Hobbs_-_Lets_Go_Fishin.ogg`, and `Hungarian_Dance_number_5_-_Allegro_in_F_sharp_minor_(string_orchestra).ogg`. Decode the first file to FLAC with `ffmpeg -i INPUT.ogg OUTPUT.flac` for the fourth input. The unaccented synthetic click tracks are built into the benchmark. [Fixture catalogue and content hashes](https://github.com/librosa/librosa/blob/main/librosa/util/example_data/registry.txt)
 
-`BITCHORD_AUTOMIX_SOAK_SPEED=20` selects the accelerated collecting-sink run. Leave it unset for real-time playback. The tests record timings and process readings in Gradle’s test XML. On Windows use the repository’s existing package workflow or `gradlew.bat :desktopApp:packageMsi :desktopApp:createDistributable`, then run `desktopApp/packaging/tests/windows-automix-check.ps1`. Linux AppImage, DEB and RPM are built by the AppImage workflow with its native package audit enabled.
+`BEATWAVE_AUTOMIX_SOAK_SPEED=20` selects the accelerated collecting-sink run. Leave it unset for real-time playback. The tests record timings and process readings in Gradle’s test XML. On Windows use the repository’s existing package workflow or `gradlew.bat :desktopApp:packageMsi :desktopApp:createDistributable`, then run `desktopApp/packaging/tests/windows-automix-check.ps1`. Linux AppImage, DEB and RPM are built by the AppImage workflow with its native package audit enabled.
 
 For the reduced-operator experiment, run `python tools/automix-validation/build-reduced-ort.py ORT_CHECKOUT ONNXRUNTIME_JAR BUILD_DIR` from a native x86_64 shell. The source must be the official `v1.29.0` tag. Use a Visual Studio developer shell on Windows. Use the supplied Java benchmark on the experimental and standard JARs at both optimization levels. Graph optimization can add new operator fusions, so validate output parity on both models before using the experiment in a build.

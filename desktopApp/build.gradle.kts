@@ -5,10 +5,10 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /** What the launcher and settings footer display when no build version is supplied. */
-val defaultAppVersion = "1.8-beta1"
+val defaultAppVersion = "3.0.1"
 
 /** The app may use a descriptive test label; native installers still need a numeric version. */
-val appVersion: String = providers.gradleProperty("bitchord.version").orNull
+val appVersion: String = providers.gradleProperty("beatwave.version").orNull
     ?.removePrefix("v")
     ?.takeIf { it.isNotBlank() }
     ?: defaultAppVersion
@@ -16,10 +16,10 @@ val appVersion: String = providers.gradleProperty("bitchord.version").orNull
 /** Which platform this build is *for*, which is the host unless told otherwise. */
 val hostIsWindows = System.getProperty("os.name").contains("Windows", ignoreCase = true)
 val hostIsLinux = System.getProperty("os.name").contains("Linux", ignoreCase = true)
-val targetOs: String = (providers.gradleProperty("bitchord.target").orNull ?: when {
+val targetOs: String = (providers.gradleProperty("beatwave.target").orNull ?: when {
     hostIsWindows -> "windows"
     hostIsLinux -> "linux"
-    else -> error("BitChord desktop supports Linux and Windows only")
+    else -> error("BeatWave desktop supports Linux and Windows only")
 }).lowercase()
 
 // Native package managers require a numeric version. Windows EXE/MSI metadata must
@@ -32,8 +32,8 @@ val targetOs: String = (providers.gradleProperty("bitchord.target").orNull ?: wh
 // Published updates need a monotonically increasing native build number: otherwise all
 // 1.8.x installers have the same MSI version and Windows may treat an update as a repair.
 // Release workflow runs share one counter, including preview → stable transitions.
-val desktopVersionCode = providers.gradleProperty("bitchord.packageBuild").orNull?.let {
-    requireNotNull(it.toIntOrNull()) { "bitchord.packageBuild must be an integer; refusing a silent installer-version fallback" }
+val desktopVersionCode = providers.gradleProperty("beatwave.packageBuild").orNull?.let {
+    requireNotNull(it.toIntOrNull()) { "beatwave.packageBuild must be an integer; refusing a silent installer-version fallback" }
 }
     ?: System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 1_000 + it }
     ?: 29
@@ -70,7 +70,7 @@ val ffmpegVersion = "7.1.1-$javacppVersion"
 val nativeClassifier = when (targetOs) {
     "windows" -> "windows-x86_64"
     "linux" -> "linux-x86_64"
-    else -> error("BitChord desktop supports Linux and Windows only")
+    else -> error("BeatWave desktop supports Linux and Windows only")
 }
 private fun localProperty(name: String): String = rootProject.file("local.properties")
     .takeIf { it.isFile }
@@ -98,7 +98,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val linuxOrtGpuEnabled = providers.gradleProperty("bitchord.ort.gpu").orNull == "true"
+val linuxOrtGpuEnabled = providers.gradleProperty("beatwave.ort.gpu").orNull == "true"
 val ortVersion = if (targetOs == "windows") "1.24.3" else "1.29.0"
 val ortArtifact = if (targetOs == "linux" && linuxOrtGpuEnabled) {
     "com.microsoft.onnxruntime:onnxruntime_gpu:$ortVersion"
@@ -220,7 +220,7 @@ dependencies {
 
     // Keep the official runtime/JNI pair. Desktop installers only need the target x86_64 binaries.
     add(ortDistribution.name, ortArtifact)
-    if (providers.gradleProperty("bitchord.ort.fullJar").orNull == "true") {
+    if (providers.gradleProperty("beatwave.ort.fullJar").orNull == "true") {
         implementation(ortArtifact)
     } else {
         compileOnly(ortArtifact)
@@ -253,7 +253,7 @@ dependencies {
     // Listen Together speaks over a WebSocket; the Discord gateway already uses the same engine.
     implementation("io.ktor:ktor-client-websockets:3.0.3")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.0.3")
-    // BitChord LAN Connect: embedded HTTP/WebSocket receiver + mDNS discovery for Android remote control.
+    // BeatWave LAN Connect: embedded HTTP/WebSocket receiver + mDNS discovery for Android remote control.
     implementation("io.ktor:ktor-server-core:3.5.2")
     implementation("io.ktor:ktor-server-cio:3.5.2")
     implementation("io.ktor:ktor-server-websockets:3.5.2")
@@ -309,7 +309,7 @@ val analysisNativeDir = layout.buildDirectory.dir("native/$targetOs")
 /** The tiny Windows frame bridge is independent of the optional analyser and SMTC libraries. */
 val windowNativeDir = layout.buildDirectory.dir("native-window/$targetOs")
 
-/** Native WASAPI Exclusive & Steinberg ASIO output engine (`bitchord_audio.dll`). */
+/** Native WASAPI Exclusive & Steinberg ASIO output engine (`beatwave_audio.dll`). */
 val audioNativeDir = layout.buildDirectory.dir("native-audio/$targetOs")
 
 /**
@@ -600,7 +600,7 @@ val windowsPortableAssemble by tasks.registering {
     group = "distribution"
     description = "Lays out a Windows-runnable folder: application jars, Windows natives, launcher."
     dependsOn(tasks.named("jar"))
-    val stage = windowsPortableDir.map { it.dir("BitChord") }
+    val stage = windowsPortableDir.map { it.dir("BeatWave") }
     val appJar = tasks.named<Jar>("jar").flatMap { it.archiveFile }
     val runtime = configurations.named("runtimeClasspath")
     val version = appVersion
@@ -632,34 +632,34 @@ val windowsPortableAssemble by tasks.registering {
             val name = if (group.isNullOrBlank()) artifact.file.name else "$group.${artifact.file.name}"
             artifact.file.copyTo(File(lib, name), overwrite = true)
         }
-        appJar.get().asFile.copyTo(File(lib, "bitchord-app.jar"), overwrite = true)
+        appJar.get().asFile.copyTo(File(lib, "beatwave-app.jar"), overwrite = true)
 
         // `lib\*` rather than a spelled-out classpath: the wildcard is what keeps this working when
         // a dependency is added, and the JVM is what expands it.
-        File(target, "BitChord.bat").writeText(
+        File(target, "BeatWave.bat").writeText(
             buildString {
                 appendLine("@echo off")
                 appendLine("setlocal")
-                appendLine("rem BitChord, portable. Needs a Java 21+ runtime on PATH or in JAVA_HOME.")
+                appendLine("rem BeatWave, portable. Needs a Java 21+ runtime on PATH or in JAVA_HOME.")
                 appendLine("set \"HERE=%~dp0\"")
                 appendLine("set \"RUNNER=java\"")
                 appendLine("if defined JAVA_HOME set \"RUNNER=%JAVA_HOME%\\bin\\java\"")
-                append("\"%RUNNER%\" -Xms96m -Xmx576m -XX:MaxDirectMemorySize=96m -XX:ReservedCodeCacheSize=96m -XX:MaxMetaspaceSize=192m -XX:+UseG1GC -XX:ParallelGCThreads=4 -XX:ConcGCThreads=2 -XX:MaxGCPauseMillis=20 -XX:+ExplicitGCInvokesConcurrent -XX:+UseStringDeduplication -XX:G1PeriodicGCInterval=30000 -XX:G1PeriodicGCSystemLoadThreshold=0.50 -XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=35 -XX:SoftRefLRUPolicyMSPerMB=50 -Dorg.bytedeco.javacpp.maxphysicalbytes=0 -Dorg.bytedeco.javacpp.maxbytes=192M -Dskiko.gpu.resourceCacheLimit=96M -Djavax.accessibility.assistive_technologies= -Dbitchord.version=$version -Dbitchord.distribution=portable")
-                if (moduleIndex.isNotBlank()) append(" -Dbitchord.module.index=$moduleIndex")
+                append("\"%RUNNER%\" -Xms96m -Xmx576m -XX:MaxDirectMemorySize=96m -XX:ReservedCodeCacheSize=96m -XX:MaxMetaspaceSize=192m -XX:+UseG1GC -XX:ParallelGCThreads=4 -XX:ConcGCThreads=2 -XX:MaxGCPauseMillis=20 -XX:+ExplicitGCInvokesConcurrent -XX:+UseStringDeduplication -XX:G1PeriodicGCInterval=30000 -XX:G1PeriodicGCSystemLoadThreshold=0.50 -XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=35 -XX:SoftRefLRUPolicyMSPerMB=50 -Dorg.bytedeco.javacpp.maxphysicalbytes=0 -Dorg.bytedeco.javacpp.maxbytes=192M -Dskiko.gpu.resourceCacheLimit=96M -Djavax.accessibility.assistive_technologies= -Dbeatwave.version=$version -Dbeatwave.distribution=portable")
+                if (moduleIndex.isNotBlank()) append(" -Dbeatwave.module.index=$moduleIndex")
                 if (lastfmKey.isNotBlank() && lastfmSharedSecret.isNotBlank()) {
-                    append(" -Dbitchord.lastfm.key=$lastfmKey -Dbitchord.lastfm.secret=$lastfmSharedSecret")
+                    append(" -Dbeatwave.lastfm.key=$lastfmKey -Dbeatwave.lastfm.secret=$lastfmSharedSecret")
                 }
                 if (driveOAuthClientId.isNotBlank()) {
-                    append(" -Dbitchord.drive.clientId=$driveOAuthClientId")
+                    append(" -Dbeatwave.drive.clientId=$driveOAuthClientId")
                     if (driveOAuthClientSecret.isNotBlank()) {
-                        append(" -Dbitchord.drive.clientSecret=$driveOAuthClientSecret")
+                        append(" -Dbeatwave.drive.clientSecret=$driveOAuthClientSecret")
                     }
                 }
                 appendLine(" -cp \"%HERE%lib\\*\" $mainClass %*")
                 appendLine("endlocal")
             },
         )
-        File(target, ".bitchord-portable").writeText("")
+        File(target, ".beatwave-portable").writeText("")
 
         // What "it builds" is not the same as "it runs", and the difference is exactly what shipped
         // a broken archive.
@@ -668,8 +668,8 @@ val windowsPortableAssemble by tasks.registering {
             ZipFile(jar).use { zip -> zip.getEntry(entry) != null }
         }
         val problems = buildList {
-            if (!holds("com/music/bitchord/desktop/MainKt.class")) {
-                add("the BitChord desktop entry point is missing")
+            if (!holds("com/music/beatwave/desktop/MainKt.class")) {
+                add("the BeatWave desktop entry point is missing")
             }
             if (!holds("androidx/compose/runtime/Composer.class")) {
                 add("the Compose runtime is missing")
@@ -688,15 +688,15 @@ val windowsPortableAssemble by tasks.registering {
         }
         check(problems.isEmpty()) { "windowsPortable: " + problems.joinToString("; ") }
 
-        val analyser = File(analysisNativeDir.get().asFile, "bitchord_analysis.dll").isFile
-        val exclusiveAudio = File(audioNativeDir.get().asFile, "bitchord_audio.dll").isFile
+        val analyser = File(analysisNativeDir.get().asFile, "beatwave_analysis.dll").isFile
+        val exclusiveAudio = File(audioNativeDir.get().asFile, "beatwave_audio.dll").isFile
         logger.lifecycle(
             if (analyser && exclusiveAudio) {
                 "windowsPortable: verified — Compose runtime, Windows renderer, Windows FFmpeg, Automix analyser, Exclusive/ASIO audio."
             } else if (analyser) {
-                "windowsPortable: verified — Compose runtime, Windows renderer, Windows FFmpeg, Automix analyser (no bitchord_audio.dll)."
+                "windowsPortable: verified — Compose runtime, Windows renderer, Windows FFmpeg, Automix analyser (no beatwave_audio.dll)."
             } else {
-                "windowsPortable: verified, but no bitchord_analysis.dll — Automix will not run in this archive. " +
+                "windowsPortable: verified, but no beatwave_analysis.dll — Automix will not run in this archive. " +
                     "Rebuild with: nix-shell -p cmake pkgsCross.mingwW64.buildPackages.gcc"
             },
         )
@@ -708,12 +708,12 @@ val windowsPortable by tasks.registering(Zip::class) {
     description = "Zips the portable Windows folder for copying to a Windows machine."
     dependsOn(windowsPortableAssemble)
     from(windowsPortableDir)
-    archiveFileName.set("BitChord-$appVersion-windows-portable.zip")
+    archiveFileName.set("BeatWave-$appVersion-windows-portable.zip")
     destinationDirectory.set(layout.buildDirectory.dir("distributions"))
     doLast { logger.lifecycle("windowsPortable: ${archiveFile.get().asFile.absolutePath}") }
 }
 
-val composeMainClass = "com.music.bitchord.desktop.MainKt"
+val composeMainClass = "com.music.beatwave.desktop.MainKt"
 
 compose.desktop {
     application {
@@ -749,21 +749,21 @@ compose.desktop {
         // An explicit empty value stops AWT reading ~/.accessibility.properties. The bundled runtime has no
         // jdk.accessibility, so a file naming AccessBridge crashes the Swing timer thread at startup.
         jvmArgs("-Djavax.accessibility.assistive_technologies=")
-        jvmArgs("-Dbitchord.version=$appVersion", "-Dbitchord.distribution=installed")
+        jvmArgs("-Dbeatwave.version=$appVersion", "-Dbeatwave.distribution=installed")
         if (desktopModuleIndexUrl.isNotBlank()) {
-            jvmArgs("-Dbitchord.module.index=$desktopModuleIndexUrl")
+            jvmArgs("-Dbeatwave.module.index=$desktopModuleIndexUrl")
         }
         if (lastfmApiKey.isNotBlank() && lastfmSecret.isNotBlank()) {
-            jvmArgs("-Dbitchord.lastfm.key=$lastfmApiKey", "-Dbitchord.lastfm.secret=$lastfmSecret")
+            jvmArgs("-Dbeatwave.lastfm.key=$lastfmApiKey", "-Dbeatwave.lastfm.secret=$lastfmSecret")
         }
         if (driveClientId.isNotBlank()) {
-            jvmArgs("-Dbitchord.drive.clientId=$driveClientId")
+            jvmArgs("-Dbeatwave.drive.clientId=$driveClientId")
             if (driveClientSecret.isNotBlank()) {
-                jvmArgs("-Dbitchord.drive.clientSecret=$driveClientSecret")
+                jvmArgs("-Dbeatwave.drive.clientSecret=$driveClientSecret")
             }
         }
         if (listenTogetherServer.isNotBlank()) {
-            jvmArgs("-Dbitchord.listentogether.server=$listenTogetherServer")
+            jvmArgs("-Dbeatwave.listentogether.server=$listenTogetherServer")
         }
 
         buildTypes.release.proguard {
@@ -780,11 +780,11 @@ compose.desktop {
                 TargetFormat.Deb,
                 TargetFormat.Rpm,
             )
-            packageName = "BitChord"
+            packageName = "BeatWave"
             packageVersion = nativePackageVersion
-            description = if (targetOs == "windows") "BitChord" else "Aesthetic YouTube Music client"
-            vendor = "BitChord contributors"
-            copyright = "Copyright © 2026 BitChord contributors"
+            description = if (targetOs == "windows") "BeatWave" else "Aesthetic YouTube Music client"
+            vendor = "BeatWave contributors"
+            copyright = "Copyright © 2026 BeatWave contributors"
 
             modules(
                 "java.base",
@@ -821,7 +821,7 @@ compose.desktop {
             windows {
                 iconFile.set(project.file("packaging/icons/AppIcon.ico"))
                 upgradeUuid = "8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913"
-                menuGroup = "BitChord"
+                menuGroup = "BeatWave"
                 shortcut = true
                 dirChooser = false
                 perUserInstall = true

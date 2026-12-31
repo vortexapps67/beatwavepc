@@ -1,23 +1,15 @@
-<!--
-  Status-bar / notification variant of the BitChord mark (assets/LogoTransparent.svg).
-
-  Notification small icons are drawn as a silhouette: the system throws away
-  every colour and keeps only the alpha channel, so the fill has to be opaque
-  white. The source art is 730x484 and off-centre, so the group scales its real
-  bounds down to the 22x22 content box Android expects inside a 24x24 canvas.
--->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-  <group
-      android:scaleX="0.029647"
-      android:scaleY="0.029647"
-      android:translateX="1.2013"
-      android:translateY="4.564">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M6.73729,316.937C20.201,294.159 49.6986,286.649 72.4033,300.174H72.4277C237.603,398.282 510.121,407.302 667.823,359.439C693.147,351.759 719.927,366.055 727.602,391.378C735.276,416.715 720.992,443.477 695.649,451.176C514.618,506.132 213.674,495.514 23.5058,382.622C0.678772,369.103 -6.78757,339.685 6.73729,316.937ZM77.8135,154.865C89.38,136.046 113.982,130.11 132.77,141.676C270.528,226.369 480.519,250.891 643.46,201.43C664.592,195.047 686.911,206.957 693.324,228.052C699.689,249.184 687.774,271.46 666.679,277.886C480.555,334.36 249.169,307.004 90.9707,209.79C72.1827,198.224 66.247,173.628 77.8135,154.865ZM140.542,15.3012C149.722,0.246392 169.428,-4.52761 184.482,4.71335C304.811,78.2128 456.29,94.8593 634.684,54.101C651.874,50.1843 669.01,60.9551 672.927,78.1518C676.862,95.3486 666.134,112.484 648.9,116.401C453.677,161.021 286.219,141.799 151.129,59.2417C136.074,50.0006 131.301,30.3561 140.542,15.3012Z"/>
-  </group>
+﻿<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="18dp"
+    android:viewportWidth="300"
+    android:viewportHeight="200">
+  <path android:fillColor="#FFFFFFFF" android:pathData="M66,93.5 C69.6,93.5 72.6,96.5 72.6,100 C72.6,103.5 69.6,106.5 66,106.5 C62.4,106.5 59.4,103.5 59.4,100 C59.4,96.5 62.4,93.5 66,93.5 Z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M85,86 C88.6,86 91.6,89 91.6,92.6 L91.6,107.4 C91.6,111 88.6,114 85,114 C81.4,114 78.4,111 78.4,107.4 L78.4,92.6 C78.4,89 81.4,86 85,86 Z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M106,70 C109.6,70 112.6,73 112.6,76.6 L112.6,123.4 C112.6,127 109.6,130 106,130 C102.4,130 99.4,127 99.4,123.4 L99.4,76.6 C99.4,73 102.4,70 106,70 Z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M128,51 C131.6,51 134.6,54 134.6,57.6 L134.6,142.4 C134.6,146 131.6,149 128,149 C124.4,149 121.4,146 121.4,142.4 L121.4,57.6 C121.4,54 124.4,51 128,51 Z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M150,29 C153.6,29 156.6,32 156.6,35.6 L156.6,164.4 C156.6,168 153.6,171 150,171 C146.4,171 143.4,168 143.4,164.4 L143.4,35.6 C143.4,32 146.4,29 150,29 Z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M172,51 C175.6,51 178.6,54 178.6,57.6 L178.6,142.4 C178.6,146 175.6,149 172,149 C168.4,149 165.4,146 165.4,142.4 L165.4,57.6 C165.4,54 168.4,51 172,51 Z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M194,70 C197.6,70 200.6,73 200.6,76.6 L200.6,123.4 C200.6,127 197.6,130 194,130 C190.4,130 187.4,127 187.4,123.4 L187.4,76.6 C187.4,73 190.4,70 194,70 Z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M214,85 C217.6,85 220.6,88 220.6,91.6 L220.6,108.4 C220.6,112 217.6,115 214,115 C210.4,115 207.4,112 207.4,108.4 L207.4,91.6 C207.4,88 210.4,85 214,85 Z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M234,93.5 C237.6,93.5 240.6,96.5 240.6,100 C240.6,103.5 237.6,106.5 234,106.5 C230.4,106.5 227.4,103.5 227.4,100 C227.4,96.5 230.4,93.5 234,93.5 Z"/>
 </vector>

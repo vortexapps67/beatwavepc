@@ -67,7 +67,7 @@ jobs:
       - name: Run desktop tests
         if: ${{ inputs.run_tests }}
         shell: pwsh
-        run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Pbitchord.version=${{ inputs.version }}"
+        run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Pbeatwave.version=${{ inputs.version }}"
 
       - name: Build Windows packages
         shell: pwsh
@@ -75,7 +75,7 @@ jobs:
           .\gradlew.bat `
             :desktopApp:packageMsi `
             :desktopApp:createDistributable `
-            "-Pbitchord.version=${{ inputs.version }}"
+            "-Pbeatwave.version=${{ inputs.version }}"
 
       - name: Verify Automix native runtime and on-demand model packaging
         shell: pwsh
@@ -91,19 +91,19 @@ jobs:
 
           if (-not $msi) { throw "No MSI package found" }
 
-          Copy-Item $msi.FullName "dist/BitChord-$v-windows-x64.msi"
-          ./desktopApp/packaging/windows/create-setup.ps1 -Msi "dist/BitChord-$v-windows-x64.msi" -Output "dist/BitChord-$v-windows-x64-setup.exe"
+          Copy-Item $msi.FullName "dist/BeatWave-$v-windows-x64.msi"
+          ./desktopApp/packaging/windows/create-setup.ps1 -Msi "dist/BeatWave-$v-windows-x64.msi" -Output "dist/BeatWave-$v-windows-x64-setup.exe"
 
           $appRoot = (Resolve-Path "desktopApp/build/compose/binaries/main/app").Path
-          $portableRoot = Join-Path $appRoot "BitChord"
-          if (-not (Test-Path -LiteralPath (Join-Path $portableRoot "BitChord.exe"))) {
+          $portableRoot = Join-Path $appRoot "BeatWave"
+          if (-not (Test-Path -LiteralPath (Join-Path $portableRoot "BeatWave.exe"))) {
             throw "Portable launcher is missing"
           }
-          New-Item -ItemType File -Force (Join-Path $portableRoot ".bitchord-portable") | Out-Null
-          $zipPath = Join-Path (Resolve-Path "dist").Path "BitChord-$v-windows-x64-portable.zip"
+          New-Item -ItemType File -Force (Join-Path $portableRoot ".beatwave-portable") | Out-Null
+          $zipPath = Join-Path (Resolve-Path "dist").Path "BeatWave-$v-windows-x64-portable.zip"
           Push-Location $appRoot
           try {
-            & 7z a -tzip -mx=5 $zipPath "BitChord"
+            & 7z a -tzip -mx=5 $zipPath "BeatWave"
             if ($LASTEXITCODE -ne 0) { throw "Portable ZIP creation failed" }
           } finally { Pop-Location }
           # Test the exact archive being published, not a synthetic ZIP.
@@ -114,7 +114,7 @@ jobs:
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
-          name: BitChord-EXE-${{ inputs.version }}
+          name: BeatWave-EXE-${{ inputs.version }}
           path: dist/*-setup.exe
           if-no-files-found: error
           retention-days: 14
@@ -122,7 +122,7 @@ jobs:
       - name: Upload MSI
         uses: actions/upload-artifact@v4
         with:
-          name: BitChord-MSI-${{ inputs.version }}
+          name: BeatWave-MSI-${{ inputs.version }}
           path: dist/*.msi
           if-no-files-found: error
           retention-days: 14
@@ -130,7 +130,7 @@ jobs:
       - name: Upload portable ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: BitChord-Windows-Portable-${{ inputs.version }}
+          name: BeatWave-Windows-Portable-${{ inputs.version }}
           path: dist/*-portable.zip
           if-no-files-found: error
           retention-days: 14

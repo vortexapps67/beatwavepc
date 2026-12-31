@@ -1,0 +1,181 @@
+package com.music.beatwave.ui.player
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.beatwave.data.lyrics.LyricLine
+import com.music.beatwave.data.lyrics.LyricsSource
+import com.music.beatwave.data.model.Song
+import com.music.beatwave.playback.PlaybackPosition
+import com.music.beatwave.sharedui.resources.*
+import com.music.beatwave.ui.LyricsProviderState
+import com.music.beatwave.ui.haptics.rememberHaptics
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+
+// The player's lyrics and queue, standing on their own outside it: what a
+// window shows in a column beside the page, the way Apple Music's sidebar
+// does, while the player itself stays closed. The same pieces the landscape
+// player lays out in its right-hand pane, so a line lights, a row drags and a
+// translation arrives exactly as they do in there.
+
+/**
+ * The lyric sheet with its provider line and its romanization and translation
+ * toggles — the landscape player's lyrics pane, without the player around it.
+ *
+ * [position] is read only by the panel itself, for the same reason the player
+ * passes it down as an object: a tick recomposes the lines, not this.
+ */
+@Composable
+fun LyricsSidePanel(
+    song: Song,
+    isPlaying: Boolean,
+    position: PlaybackPosition,
+    lyrics: List<LyricLine>?,
+    lyricsSource: LyricsSource?,
+    lyricsProviderStates: Map<LyricsSource, LyricsProviderState>,
+    onSelectLyricsProvider: (LyricsSource) -> Unit,
+    lyricsUnavailable: Boolean,
+    onSeek: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Unlike the fullscreen player, this pane is drawn on Desktop's light/dark
+    // surface. Use its ink color only here so fullscreen artwork lyrics do not change.
+    val panelColors = lyricsSidePanelColors(
+        isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f,
+        onSurface = MaterialTheme.colorScheme.onSurface,
+    )
+    val haptics = rememberHaptics()
+    val lyricsOffsetMs by PlayerSettings.lyricsOffsetMs.collectAsStateWithLifecycle()
+    val lyricsPlayhead = rememberLyricPlayhead(position)
+    val seekToLyric: (Long) -> Unit = { lineTimeMs ->
+        onSeek(adjustedLyricsSeekTarget(lineTimeMs, lyricsOffsetMs))
+    }
+    val lyricsLoadingLines = stringArrayResource(Res.array.lyrics_loading_lines)
+    val lyricsLoadingText = remember(song.videoId, lyricsLoadingLines) {
+        lyricsLoadingLines.randomOrNull().orEmpty()
+    }
+    val lyricsTranslation = rememberLyricsTranslation(
+        trackId = song.videoId,
+        lyrics = lyrics,
+        lyricsSource = lyricsSource,
+        lyricsUnavailable = lyricsUnavailable,
+        loadingText = lyricsLoadingText,
+        haptics = haptics,
+    )
+    val karaokeFeature by PlayerSettings.karaokeFeature.collectAsStateWithLifecycle()
+    // The provider drawer frosts this column, not the page beside it.
+    val haze = remember { HazeState() }
+    var showLyricsProviders by remember { mutableStateOf(false) }
+
+    CompositionLocalProvider(
+        LocalLyricsPanelColors provides panelColors,
+        LocalPlayerTint provides panelColors.iconSurface,
+    ) {
+        Box(modifier) {
+            Box(Modifier.fillMaxSize().hazeSource(haze)) {
+                LandscapeLyricsPane(
+                    hasLyrics = lyricsTranslation.displayedLyrics.isNotEmpty(),
+                    placeholder = if (lyricsUnavailable) {
+                        stringResource(Res.string.lyrics_not_available)
+                    } else {
+                        lyricsLoadingText
+                    },
+                    status = lyricsTranslation.status,
+                    onStatusClick = { showLyricsProviders = true },
+                    romanizationToggle = {
+                        LyricsToggles(lyricsTranslation, lyrics, karaokeFeature, left = true)
+                    },
+                    translationToggle = {
+                        LyricsToggles(lyricsTranslation, lyrics, karaokeFeature, left = false)
+                    },
+                ) { panelModifier ->
+                    LyricsTranslationMotion(
+                        trigger = lyricsTranslation.transition,
+                        reduceMotion = lyricsTranslation.reduceMotion,
+                        modifier = panelModifier,
+                    ) { particleProgress ->
+                        // Controls always open, as in the landscape player: there
+                        // is no transport hidden behind these lines for a tap to
+                        // bring back.
+                        LyricsPanel(
+                            lines = lyrics.orEmpty(),
+                            subLines = lyricsTranslation.subLines,
+                            trackKey = song.videoId,
+                            playhead = lyricsPlayhead,
+                            looking = !lyricsUnavailable,
+                            isPlaying = isPlaying && position.advancing,
+                            onSeekToLine = seekToLyric,
+                            controlsOpen = true,
+                            onRevealControls = {},
+                            onHideControls = {},
+                            translationProgress = particleProgress,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+            if (showLyricsProviders) {
+                LyricsProviderSheet(
+                    hazeState = haze,
+                    currentSource = lyricsSource,
+                    states = lyricsProviderStates,
+                    onSelect = onSelectLyricsProvider,
+                    onDismiss = { showLyricsProviders = false },
+                )
+            }
+        }
+    }
+}
+
+/** The live queue — the player's own, rows, drag and all — without the player. */
+@Composable
+fun QueueSidePanel(
+    queue: List<Song>,
+    queueIndex: Int,
+    autoplayEnabled: Boolean,
+    onJumpTo: (Int) -> Unit,
+    onRemove: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** The desktop panel draws Queue in the same shared header as Lyrics and Now playing. */
+    showTitle: Boolean = true,
+    isPlaying: Boolean? = null,
+    selecting: Boolean = false,
+    selectedIndices: Set<Int> = emptySet(),
+    onToggleSelecting: (() -> Unit)? = null,
+    onToggleSelect: ((Int) -> Unit)? = null,
+    bottomOverlay: (@Composable () -> Unit)? = null,
+) {
+    InlineQueue(
+        queue = queue,
+        currentIndex = queueIndex,
+        autoplayEnabled = autoplayEnabled,
+        controlsLocked = rememberControlsLocked(),
+        onJumpTo = onJumpTo,
+        onRemove = onRemove,
+        onMove = onMove,
+        onClear = onClear,
+        modifier = modifier,
+        showTitle = showTitle,
+        isPlaying = isPlaying,
+        translucentAutoplaySwitch = false,
+        selecting = selecting,
+        selectedIndices = selectedIndices,
+        onToggleSelecting = onToggleSelecting,
+        onToggleSelect = onToggleSelect,
+        bottomOverlay = bottomOverlay,
+    )
+}

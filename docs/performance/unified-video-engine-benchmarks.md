@@ -44,18 +44,18 @@ For each benchmark mode, run the one-second fixture 30 times from the same nativ
 mode=wayland-va # Repeat with wayland-cpu, after this run closes.
 "$out/gstreamer-probe" "$mode" "$out/cycles.mp4" 30 > "$out/$mode.log" 2>&1 &
 pid=$!
-BITCHORD_MEMORY_PROFILE_JCMD=0 bash scripts/profile-desktop-memory.sh "$pid" 40 1 "$out/$mode"
+BEATWAVE_MEMORY_PROFILE_JCMD=0 bash scripts/profile-desktop-memory.sh "$pid" 40 1 "$out/$mode"
 wait "$pid"
 ```
 
 Set `WAYLAND_DISPLAY` to a nonexistent socket for a native startup failure. Expect a nonzero status and zero frames. Run the software path separately on the real display to check negotiation and visible output. This demonstrates bounded failure and a separate fallback path. In-app recovery and automatic selection still need implementation.
 
-For the real Compose/AWT child probe, use JDK 21 and absolute paths. Set `BITCHORD_GSTREAMER_MODE` to `x11-va`, `x11-cpu`, `d3d11` or `d3d11-cpu` as applicable. The native probe binary takes the realized AWT component handle. While it runs, capture the test window with the desktop compositor's screenshot tool. Compose draws a dark vertical gradient over the video and requests a rounded clip. Inspect both effects in the capture.
+For the real Compose/AWT child probe, use JDK 21 and absolute paths. Set `BEATWAVE_GSTREAMER_MODE` to `x11-va`, `x11-cpu`, `d3d11` or `d3d11-cpu` as applicable. The native probe binary takes the realized AWT component handle. While it runs, capture the test window with the desktop compositor's screenshot tool. Compose draws a dark vertical gradient over the video and requests a rounded clip. Inspect both effects in the capture.
 
 ```bash
-BITCHORD_DESKTOP_ONLY=true GST_GL_WINDOW=x11 GST_GL_PLATFORM=egl \
-  BITCHORD_GSTREAMER_PROBE="$out/gstreamer-probe" \
-  BITCHORD_GSTREAMER_CLIP="$out/landscape.mp4" \
+BEATWAVE_DESKTOP_ONLY=true GST_GL_WINDOW=x11 GST_GL_PLATFORM=egl \
+  BEATWAVE_GSTREAMER_PROBE="$out/gstreamer-probe" \
+  BEATWAVE_GSTREAMER_CLIP="$out/landscape.mp4" \
   ./gradlew :desktopApp:test --rerun --tests '*DesktopGStreamerOverlayProbeTest'
 ```
 
@@ -67,9 +67,9 @@ cc -std=c11 -Wall -Wextra -Werror tools/video-backend-probe/mpv-wayland-probe.c 
 SDL_VIDEODRIVER=wayland "$out/mpv-wayland-probe" "$out/landscape.mp4"
 ```
 
-## Comparable BitChord runs
+## Comparable BeatWave runs
 
-**A — Measured Linux baseline.** Built the current production sources from `87ada9ad` with JDK 21, including the Linux AutoMix library, and launched the packaged launcher with fresh configuration and NMT enabled. The welcome overlay was visible on Home, with no track playing. After 20 seconds of warm-up, 59 samples over 60 seconds yielded median RSS of 726,940 KiB, median PSS of 697,838 KiB, and a process peak RSS of 752,056 KiB. The initial JVM snapshot reported 111,772 KiB heap used and 128,000 KiB heap committed. NMT reported 325,299 KiB total committed, which includes heap and excludes some third-party allocations. Idle CPU and GPU memory were outside this measurement. [Idle process samples](unified-video-engine-evidence/bitchord-idle-memory.csv), [packaged idle capture](unified-video-engine-evidence/bitchord-idle.png).
+**A — Measured Linux baseline.** Built the current production sources from `87ada9ad` with JDK 21, including the Linux AutoMix library, and launched the packaged launcher with fresh configuration and NMT enabled. The welcome overlay was visible on Home, with no track playing. After 20 seconds of warm-up, 59 samples over 60 seconds yielded median RSS of 726,940 KiB, median PSS of 697,838 KiB, and a process peak RSS of 752,056 KiB. The initial JVM snapshot reported 111,772 KiB heap used and 128,000 KiB heap committed. NMT reported 325,299 KiB total committed, which includes heap and excludes some third-party allocations. Idle CPU and GPU memory were outside this measurement. [Idle process samples](unified-video-engine-evidence/beatwave-idle-memory.csv), [packaged idle capture](unified-video-engine-evidence/beatwave-idle.png).
 
 Use immutable baseline and candidate packages from the same configuration on Linux and Windows. Hold output settings, screen geometry, GPU driver, media sources and warm-up time fixed. Start a new app process for each scenario. Capture a screen recording or repeatable screenshot at the same playhead positions and record user-visible startup, frame timings and resource counters. Measure each process through setup, steady state, and a fixed post-close interval. On Linux use [the desktop sampler](../../scripts/profile-desktop-memory.sh) for RSS/PSS/fds and enable JVM NMT with `-XX:NativeMemoryTracking=summary` before launch. Use JFR for JVM allocation rate. On Windows gather private bytes, working set and CPU via process counters and a trace of presentation events. Include native allocator or GPU byte counts only if the platform instrumentation provides them.
 
@@ -118,14 +118,14 @@ Use GStreamer 1.24 or newer with VA and the current SDL3, EGL and GL development
 
 ```bash
 cc -std=c11 -fPIC -shared -Wall -Wextra -Werror tools/video-backend-probe/gstreamer-compose-gl.c \
-  -o "$out/libbitchord-texture-probe.so" \
+  -o "$out/libbeatwave-texture-probe.so" \
   $(pkg-config --cflags --libs sdl3 egl gl gstreamer-app-1.0 gstreamer-allocators-1.0 gstreamer-video-1.0)
 ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=1280x720:rate=30' \
   -t 8 -an -c:v libx264 -preset ultrafast -pix_fmt yuv420p "$out/texture.mp4"
-BITCHORD_DESKTOP_ONLY=true SDL_VIDEODRIVER=wayland \
-  BITCHORD_GSTREAMER_TEXTURE_PROBE="$out/libbitchord-texture-probe.so" \
-  BITCHORD_GSTREAMER_CLIP="$out/texture.mp4" \
-  BITCHORD_GSTREAMER_TEXTURE_CAPTURE="$out/compose-texture.png" \
+BEATWAVE_DESKTOP_ONLY=true SDL_VIDEODRIVER=wayland \
+  BEATWAVE_GSTREAMER_TEXTURE_PROBE="$out/libbeatwave-texture-probe.so" \
+  BEATWAVE_GSTREAMER_CLIP="$out/texture.mp4" \
+  BEATWAVE_GSTREAMER_TEXTURE_CAPTURE="$out/compose-texture.png" \
   ./gradlew :desktopApp:test --rerun --tests '*DesktopGStreamerTextureProbeTest'
 ```
 

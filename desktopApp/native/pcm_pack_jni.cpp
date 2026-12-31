@@ -58,7 +58,7 @@ void PackInteger(const float* input, unsigned char* output, jint count, float ga
 }  // namespace
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopNativePcm_nativePack(
+Java_com_music_beatwave_desktop_DesktopNativePcm_nativePack(
     JNIEnv* env, jclass, jfloatArray input, jint count, jfloat gain,
     jint bytesPerSample, jboolean floating, jobject target) {
   auto* output = static_cast<unsigned char*>(env->GetDirectBufferAddress(target));

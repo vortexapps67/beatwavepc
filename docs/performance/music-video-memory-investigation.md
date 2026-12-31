@@ -28,7 +28,7 @@ ffmpeg -hide_banner -f lavfi -i 'testsrc2=size=1920x1080:rate=30' -t 80 -an \
 bash scripts/profile-music-video.sh /tmp/music-video-1080p.mp4 /tmp/music-video-candidate
 ```
 
-For comparison, compile the old branch's `:desktopApp:compileKotlin` task in a separate checkout using the same desktop settings and JDK. Archive its `desktopApp/build/classes/kotlin/main` with `jar cf /tmp/music-video-baseline.jar -C desktopApp/build/classes/kotlin/main .`. Set `BITCHORD_MV_PROFILE_BASELINE_CLASSES=/tmp/music-video-baseline.jar` when invoking the same harness from the new checkout with a different output directory. This keeps test code, dependencies and capture overhead matched. `BITCHORD_MV_PROFILE_CYCLES` defaults to two per JVM. On Linux hosts with a systemd user manager, `BITCHORD_MV_PROFILE_NO_SWAP=1` starts the test inside a benchmark-only scope with `MemorySwapMax=0` and verifies the test worker inherited the limit.
+For comparison, compile the old branch's `:desktopApp:compileKotlin` task in a separate checkout using the same desktop settings and JDK. Archive its `desktopApp/build/classes/kotlin/main` with `jar cf /tmp/music-video-baseline.jar -C desktopApp/build/classes/kotlin/main .`. Set `BEATWAVE_MV_PROFILE_BASELINE_CLASSES=/tmp/music-video-baseline.jar` when invoking the same harness from the new checkout with a different output directory. This keeps test code, dependencies and capture overhead matched. `BEATWAVE_MV_PROFILE_CYCLES` defaults to two per JVM. On Linux hosts with a systemd user manager, `BEATWAVE_MV_PROFILE_NO_SWAP=1` starts the test inside a benchmark-only scope with `MemorySwapMax=0` and verifies the test worker inherited the limit.
 
 The harness records idle after a 15-second warm-up, first video draw, a pause, resume followed by three seeks, fullscreen-to-windowed handoff, final detach and samples at 1, 5, 15, 30 and 60 seconds. Its phase CSV and the existing `profile-desktop-memory.sh` process CSV can be joined by the nearest epoch timestamp. It records HotSpot NMT summaries, JFR thread allocation statistics and object samples, glibc allocator summaries and per-client DRM resident counters when those interfaces are available. NMT describes HotSpot-tracked memory. glibc arena size, free blocks and mmapped sizes describe that allocator's view. DRM reports graphics client buffers, which can overlap mappings counted by the OS. These are independent views of the process and should not be added together.
 
@@ -88,7 +88,7 @@ CachyOS x86-64, KDE Wayland/XWayland, Compose OpenGL, Intel UHD Graphics, Mesa 2
 
 The full [phase evidence](unified-video-engine-evidence/music-video-1080p-lifecycle.csv) includes the 5, 15 and 30 second values, session counters, output frame payload, driver resident memory and sampled thread counts. Process values are matched to the closest one-second sample. Peak RSS uses the maximum high-water mark across all process samples. JFR rates sum observed deltas in per-thread allocation counters over the playback segment. Short-lived threads can be missed. Each baseline frame requested a new full-size native Data allocation. The candidate reuses the scratch and raster slots, with copy-on-write backing allocations as required by recorded draws. The profiles do not count every internal Skia or driver allocation. Draws count canvas submissions, including possible redraws, and are not compositor frame-drop or vblank timings.
 
-The raster trial held about 23.7 MiB of reusable native frame stores at 1080p while open. After close, glibc still reported arena address space as free blocks. The approximate in-use glibc calculation was about 69 MiB at both closes on both revisions. The trial's peak RSS was higher, and the increase in swap makes the second cycle's low resident values unsuitable as evidence of freeing more memory. The data supports prompt release of BitChord's session resources and rules out a decoder or published-frame accumulation in these runs. It does not establish a peak-RSS reduction or complete attribution of graphics memory.
+The raster trial held about 23.7 MiB of reusable native frame stores at 1080p while open. After close, glibc still reported arena address space as free blocks. The approximate in-use glibc calculation was about 69 MiB at both closes on both revisions. The trial's peak RSS was higher, and the increase in swap makes the second cycle's low resident values unsuitable as evidence of freeing more memory. The data supports prompt release of BeatWave's session resources and rules out a decoder or published-frame accumulation in these runs. It does not establish a peak-RSS reduction or complete attribution of graphics memory.
 
 ## Spotify Canvas in Now Playing
 
@@ -101,7 +101,7 @@ The separate Canvas harness exercises the production composable in a visible win
 ```bash
 ffmpeg -hide_banner -f lavfi -i 'testsrc2=size=540x960:rate=30' -t 8 -an \
   -c:v libx264 -preset ultrafast -crf 30 -g 60 -pix_fmt yuv420p /tmp/spotify-canvas.mp4
-BITCHORD_VIDEO_PROFILE_SCENARIO=canvas bash scripts/profile-music-video.sh \
+BEATWAVE_VIDEO_PROFILE_SCENARIO=canvas bash scripts/profile-music-video.sh \
   /tmp/spotify-canvas.mp4 /tmp/canvas-candidate
 ```
 
@@ -132,8 +132,8 @@ JFR identified repeated Flow collector and short-circuit exception allocations u
 
 ```bash
 ffmpeg -hide_banner -i /tmp/spotify-canvas.mp4 -frames:v 1 /tmp/canvas-cover.png
-BITCHORD_VIDEO_PROFILE_SCENARIO=canvas BITCHORD_CANVAS_FULLSCREEN_SECONDS=90 \
-  BITCHORD_CANVAS_PROFILE_COVER=/tmp/canvas-cover.png BITCHORD_MV_PROFILE_NO_SWAP=1 \
+BEATWAVE_VIDEO_PROFILE_SCENARIO=canvas BEATWAVE_CANVAS_FULLSCREEN_SECONDS=90 \
+  BEATWAVE_CANVAS_PROFILE_COVER=/tmp/canvas-cover.png BEATWAVE_MV_PROFILE_NO_SWAP=1 \
   bash scripts/profile-music-video.sh /tmp/spotify-canvas.mp4 /tmp/canvas-fullscreen
 ```
 
@@ -174,13 +174,13 @@ Home observations are tracked separately. Its resident footprint after returning
 The close probe opens the production Now Playing sheet in an otherwise empty Compose OpenGL window and returns it to windowed mode. Each run does three open/play/close cycles with the same cover and local motion fixture. Audio is simulated, and Home is absent. The test waits for the sheet content to leave composition and the motion session to finish, then checks both again at 15, 30 and 60 seconds. The Linux process ran with swap disabled in the profiling scope.
 
 ```bash
-BITCHORD_VIDEO_PROFILE_SCENARIO=canvas BITCHORD_CANVAS_FULLSCREEN_SECONDS=15 \
-  BITCHORD_CANVAS_CLOSE_MODE=canvas BITCHORD_CANVAS_PROFILE_COVER=/tmp/canvas-cover.png \
-  BITCHORD_MV_PROFILE_NO_SWAP=1 bash scripts/profile-music-video.sh \
+BEATWAVE_VIDEO_PROFILE_SCENARIO=canvas BEATWAVE_CANVAS_FULLSCREEN_SECONDS=15 \
+  BEATWAVE_CANVAS_CLOSE_MODE=canvas BEATWAVE_CANVAS_PROFILE_COVER=/tmp/canvas-cover.png \
+  BEATWAVE_MV_PROFILE_NO_SWAP=1 bash scripts/profile-music-video.sh \
   /tmp/spotify-canvas.mp4 /tmp/canvas-close
 ```
 
-Use `BITCHORD_CANVAS_CLOSE_MODE=static` in a separate run to open and close the same player with original cover art and Canvas disabled. The close-mode timing log captures Canvas draw-submission intervals and elapsed time from close until sheet disposal and session shutdown. Process CPU time includes warm-up, playback and close. These timings are a baseline for a future comparison, and draw submissions are distinct from compositor-presented frames.
+Use `BEATWAVE_CANVAS_CLOSE_MODE=static` in a separate run to open and close the same player with original cover art and Canvas disabled. The close-mode timing log captures Canvas draw-submission intervals and elapsed time from close until sheet disposal and session shutdown. Process CPU time includes warm-up, playback and close. These timings are a baseline for a future comparison, and draw submissions are distinct from compositor-presented frames.
 
 | Mode | Idle RSS / PSS / DRM (MiB) | Cycle 1 at 60 s | Cycle 2 at 60 s | Cycle 3 at 60 s |
 | --- | ---: | ---: | ---: | ---: |

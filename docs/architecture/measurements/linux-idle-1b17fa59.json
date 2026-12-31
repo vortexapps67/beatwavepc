@@ -218,7 +218,7 @@
     }
   ],
   "source": {
-    "workflow_run": "https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/42546036077",
+    "workflow_run": "https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/42546036077",
     "baseline_commit": "348b613a0c3db1a54de56483ea6f8748d6465211",
     "candidate_commit": "1b17fa59",
     "artifact": "compose-packaged-linux-idle",

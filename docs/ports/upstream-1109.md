@@ -1,6 +1,6 @@
 # Upstream #1109 desktop port
 
-Upstream: https://github.com/kushagrasinghx/BitChord/pull/1109
+Upstream: https://github.com/kushagrasinghx/BeatWave/pull/1109
 Pinned head: `1769e349f1bd9fd8786f28d19e4c2a7cf8b27fa2` (the PR is open and can change).
 Desktop base: `1.8.3-Perfboost-16085863910554356210`, initially `cfd782a8`, rebased onto `9552d4a4` to retain the newly added raster window icon.
 Working branch: `upstream-1109-port`.
@@ -44,7 +44,7 @@ DISPLAY=:99 XDG_CACHE_HOME=/workspace/.cache \
 python3 /workspace/.cloud-setup/gradle1109.py \
   -I /workspace/.cloud-setup/test-runtime.gradle \
   :shared:jvmTest :sharedUi:jvmTest :desktopApp:test \
-  :desktopApp:createDistributable -Pbitchord.version=test-visua --continue
+  :desktopApp:createDistributable -Pbeatwave.version=test-visua --continue
 ```
 
 The final local compatibility run passed 70 shared, 34 shared UI and 481 desktop tests (585 total), with no failures/skips, plus Linux packaging. CI status is recorded in the PR. Tests were retained: a Replay regression and missing Korean resources were fixed in production data/code, not hidden by altering assertions.

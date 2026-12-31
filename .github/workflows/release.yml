@@ -234,17 +234,17 @@ jobs:
       - run: chmod +x gradlew
 
       - name: Tests
-        run: ./gradlew :shared:jvmTest :desktopApp:test -Pbitchord.version=${{ steps.version.outputs.value }}
+        run: ./gradlew :shared:jvmTest :desktopApp:test -Pbeatwave.version=${{ steps.version.outputs.value }}
 
       - name: Build deb, rpm and the app image
         run: |
           ./gradlew :desktopApp:packageDeb :desktopApp:packageRpm :desktopApp:createDistributable \
-            -Pbitchord.version=${{ steps.version.outputs.value }}
+            -Pbeatwave.version=${{ steps.version.outputs.value }}
 
       - name: The analyser is in the jar and models are on demand
         run: |
-          jar=$(ls desktopApp/build/compose/binaries/main/app/BitChord/lib/app/desktopApp*.jar)
-          jar tf "$jar" | grep -q 'native/libbitchord_analysis.so'
+          jar=$(ls desktopApp/build/compose/binaries/main/app/BeatWave/lib/app/desktopApp*.jar)
+          jar tf "$jar" | grep -q 'native/libbeatwave_analysis.so'
           if jar tf "$jar" | grep -E '^models/.*\.onnx$'; then
             exit 1
           fi
@@ -255,9 +255,9 @@ jobs:
           APPIMAGETOOL_RUNTIME_FILE: ${{ github.workspace }}/runtime-x86_64
         run: |
           set -euo pipefail
-          appimage="dist/BitChord-${{ steps.version.outputs.value }}-linux-x86_64.AppImage"
+          appimage="dist/BeatWave-${{ steps.version.outputs.value }}-linux-x86_64.AppImage"
           desktopApp/packaging/appimage.sh \
-            desktopApp/build/compose/binaries/main/app/BitChord \
+            desktopApp/build/compose/binaries/main/app/BeatWave \
             "$appimage" \
             "$PWD/appimagetool.AppImage" \
             "$PWD/runtime-x86_64"
@@ -268,7 +268,7 @@ jobs:
           chmod +x "$appimage"
           "$appimage" --appimage-extract >/dev/null
           test -x squashfs-root/AppRun
-          test -x squashfs-root/usr/bin/BitChord
+          test -x squashfs-root/usr/bin/BeatWave
           sha256sum "$appimage"
 
       - name: Real AppImage GUI relaunch and recovery
@@ -276,14 +276,14 @@ jobs:
           BUILD_VERSION: ${{ steps.version.outputs.value }}
         run: |
           xvfb-run -a python3 desktopApp/packaging/tests/appimage-relaunch.py \
-            "dist/BitChord-$BUILD_VERSION-linux-x86_64.AppImage" --output "$RUNNER_TEMP/updater-appimage"
+            "dist/BeatWave-$BUILD_VERSION-linux-x86_64.AppImage" --output "$RUNNER_TEMP/updater-appimage"
 
       - name: Collect
         run: |
           v=${{ steps.version.outputs.value }}
           mkdir -p dist
-          cp desktopApp/build/compose/binaries/main/deb/*.deb "dist/BitChord-$v-linux-amd64.deb"
-          cp desktopApp/build/compose/binaries/main/rpm/*.rpm "dist/BitChord-$v-linux-x86_64.rpm"
+          cp desktopApp/build/compose/binaries/main/deb/*.deb "dist/BeatWave-$v-linux-amd64.deb"
+          cp desktopApp/build/compose/binaries/main/rpm/*.rpm "dist/BeatWave-$v-linux-x86_64.rpm"
           ls -lh dist
 
       - uses: actions/upload-artifact@v4
@@ -327,9 +327,9 @@ jobs:
           set -euo pipefail
           version="${INPUT_VERSION:-${REF_NAME#v}}"
           [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-[Hh][Oo][Tt][Ff][Ii][Xx](\.?[1-9][0-9]*)?)?$ ]] || exit 1
-          test -f "dist/BitChord-$version-linux-amd64.deb"
+          test -f "dist/BeatWave-$version-linux-amd64.deb"
           python packaging/aur/prepare_release.py \
-            --version "$version" --deb "dist/BitChord-$version-linux-amd64.deb"
+            --version "$version" --deb "dist/BeatWave-$version-linux-amd64.deb"
 
       - name: Build and verify pacman package (no root builds)
         run: |
@@ -352,9 +352,9 @@ jobs:
           pkg=$(find packaging/aur -maxdepth 1 -name "*.pkg.tar.zst" -print -quit)
           test -n "$pkg"
           bsdtar -tf "$pkg" > /tmp/arch-files.txt
-          grep -Fxq "opt/bitchord-desktop-revived/bin/BitChord" /tmp/arch-files.txt
-          grep -Fxq "usr/bin/bitchord-desktop-revived" /tmp/arch-files.txt
-          grep -Fxq "usr/share/applications/bitchord-desktop-revived.desktop" /tmp/arch-files.txt
+          grep -Fxq "opt/beatwave-desktop-revived/bin/BeatWave" /tmp/arch-files.txt
+          grep -Fxq "usr/bin/beatwave-desktop-revived" /tmp/arch-files.txt
+          grep -Fxq "usr/share/applications/beatwave-desktop-revived.desktop" /tmp/arch-files.txt
           cp "$pkg" dist/
           sha256sum dist/*.pkg.tar.zst
 
@@ -407,11 +407,11 @@ jobs:
           echo "DRIVE_CLIENT_SECRET=${{ secrets.DRIVE_CLIENT_SECRET }}" >> local.properties
 
       - name: Tests
-        run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Pbitchord.version=${{ steps.version.outputs.value }}"
+        run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Pbeatwave.version=${{ steps.version.outputs.value }}"
 
       - name: Build MSI and application image
         run: |
-          .\gradlew.bat :desktopApp:packageMsi :desktopApp:createDistributable "-Pbitchord.version=${{ steps.version.outputs.value }}"
+          .\gradlew.bat :desktopApp:packageMsi :desktopApp:createDistributable "-Pbeatwave.version=${{ steps.version.outputs.value }}"
 
       - name: Verify Automix native runtime and on-demand model packaging
         shell: pwsh
@@ -424,32 +424,32 @@ jobs:
       - name: The analyser and audio natives are in the jar and models are on demand
         shell: bash
         run: |
-          jar=$(ls desktopApp/build/compose/binaries/main/app/BitChord/app/desktopApp*.jar)
-          jar tf "$jar" | grep -q 'native/bitchord_analysis.dll'
-          jar tf "$jar" | grep -q 'native/bitchord_audio.dll'
+          jar=$(ls desktopApp/build/compose/binaries/main/app/BeatWave/app/desktopApp*.jar)
+          jar tf "$jar" | grep -q 'native/beatwave_analysis.dll'
+          jar tf "$jar" | grep -q 'native/beatwave_audio.dll'
           if jar tf "$jar" | grep -E '^models/.*\.onnx$'; then
             exit 1
           fi
           # WinRT, so only MSVC can build it and only this job ever does.
-          jar tf "$jar" | grep -q 'native/bitchord_smtc.dll'
+          jar tf "$jar" | grep -q 'native/beatwave_smtc.dll'
 
       - name: Collect
         shell: pwsh
         run: |
           $v = "${{ steps.version.outputs.value }}"
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item desktopApp/build/compose/binaries/main/msi/*.msi "dist/BitChord-$v-windows-x64.msi"
-          ./desktopApp/packaging/windows/create-setup.ps1 -Msi "dist/BitChord-$v-windows-x64.msi" -Output "dist/BitChord-$v-windows-x64-setup.exe"
+          Copy-Item desktopApp/build/compose/binaries/main/msi/*.msi "dist/BeatWave-$v-windows-x64.msi"
+          ./desktopApp/packaging/windows/create-setup.ps1 -Msi "dist/BeatWave-$v-windows-x64.msi" -Output "dist/BeatWave-$v-windows-x64-setup.exe"
           $appRoot = (Resolve-Path "desktopApp/build/compose/binaries/main/app").Path
-          $portableRoot = Join-Path $appRoot "BitChord"
-          if (-not (Test-Path -LiteralPath (Join-Path $portableRoot "BitChord.exe"))) {
+          $portableRoot = Join-Path $appRoot "BeatWave"
+          if (-not (Test-Path -LiteralPath (Join-Path $portableRoot "BeatWave.exe"))) {
             throw "Portable launcher is missing"
           }
-          New-Item -ItemType File -Force (Join-Path $portableRoot ".bitchord-portable") | Out-Null
-          $zipPath = Join-Path (Resolve-Path "dist").Path "BitChord-$v-windows-x64-portable.zip"
+          New-Item -ItemType File -Force (Join-Path $portableRoot ".beatwave-portable") | Out-Null
+          $zipPath = Join-Path (Resolve-Path "dist").Path "BeatWave-$v-windows-x64-portable.zip"
           Push-Location $appRoot
           try {
-            & 7z a -tzip -mx=5 $zipPath "BitChord"
+            & 7z a -tzip -mx=5 $zipPath "BeatWave"
             if ($LASTEXITCODE -ne 0) { throw "Portable ZIP creation failed" }
           } finally { Pop-Location }
           # Test the exact archive being published, not a synthetic ZIP.
@@ -505,7 +505,7 @@ jobs:
           set -euo pipefail
           v="${RELEASE_TAG#v}"
           for suffix in windows-x64-setup.exe windows-x64.msi windows-x64-portable.zip linux-x86_64.AppImage linux-amd64.deb linux-x86_64.rpm; do
-            test -s "dist/BitChord-$v-$suffix"
+            test -s "dist/BeatWave-$v-$suffix"
           done
           (cd dist && rm -f SHA256SUMS && sha256sum -- * > SHA256SUMS && sha256sum --check SHA256SUMS)
           if [[ "$v" == *-* ]] && [[ ! "$v" =~ -[Hh][Oo][Tt][Ff][Ii][Xx](\.?[1-9][0-9]*)?$ ]]; then echo 'IS_PRERELEASE=true' >> "$GITHUB_ENV"; else echo 'IS_PRERELEASE=false' >> "$GITHUB_ENV"; fi
@@ -538,7 +538,7 @@ jobs:
           if [ -f "$notes" ]; then
             cp "$notes" "$RUNNER_TEMP/release-notes.md"
           else
-            printf '# BitChord %s\n\nDownload the Windows, Linux, and Arch packages below.\n' "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
+            printf '# BeatWave %s\n\nDownload the Windows, Linux, and Arch packages below.\n' "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
           fi
           echo "RELEASE_NOTES_PATH=$RUNNER_TEMP/release-notes.md" >> "$GITHUB_ENV"
 
@@ -548,7 +548,7 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           target_commitish: ${{ github.sha }}
-          name: Bitchord-Dekstop ${{ env.RELEASE_TAG }}
+          name: Beatwave-Dekstop ${{ env.RELEASE_TAG }}
           draft: true
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
           body_path: ${{ env.RELEASE_NOTES_PATH }}

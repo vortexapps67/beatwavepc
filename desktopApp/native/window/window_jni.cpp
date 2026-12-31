@@ -88,7 +88,7 @@ void notify_devices_changed() {
         if (vm->AttachCurrentThreadAsDaemon(reinterpret_cast<void**>(&env), nullptr) != JNI_OK) return;
         attached = true;
     }
-    jclass type = env->FindClass("com/music/bitchord/desktop/DesktopWindowsAudio");
+    jclass type = env->FindClass("com/music/beatwave/desktop/DesktopWindowsAudio");
     if (type != nullptr) {
         jmethodID method = env->GetStaticMethodID(type, "onDevicesChanged", "()V");
         if (method != nullptr) env->CallStaticVoidMethod(type, method);
@@ -516,7 +516,7 @@ jobjectArray list_devices(JNIEnv* env) {
 extern "C" {
 
 JNIEXPORT jint JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeOpen(
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeOpen(
     JNIEnv* env,
     jclass,
     jstring device,
@@ -538,13 +538,13 @@ Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeOpen(
 }
 
 JNIEXPORT jobjectArray JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeDevices(JNIEnv* env, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeDevices(JNIEnv* env, jclass) {
     if (g_vm == nullptr) env->GetJavaVM(&g_vm);
     return list_devices(env);
 }
 
 JNIEXPORT jint JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeWrite(
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeWrite(
     JNIEnv* env, jclass, jfloatArray samples, jint count, jfloat gain) {
     if (samples == nullptr || count <= 0) return 0;
     const jsize available = env->GetArrayLength(samples);
@@ -558,14 +558,14 @@ Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeWrite(
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeFramesPlayed(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeFramesPlayed(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> guard(g_audio_mutex);
     ComScope com;
     return static_cast<jlong>(played_frames_locked());
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativePause(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativePause(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> guard(g_audio_mutex);
     ComScope com;
     if (!g_audio_started) return;
@@ -574,7 +574,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativePause(JNIEnv*, jclass)
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeResume(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeResume(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> guard(g_audio_mutex);
     if (g_audio_started && !g_audio_reroute) return;
     ComScope com;
@@ -587,7 +587,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeResume(JNIEnv*, jclass
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeFlush(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeFlush(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> guard(g_audio_mutex);
     ComScope com;
     if (g_audio_client == nullptr) return;
@@ -598,7 +598,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeFlush(JNIEnv*, jclass)
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeDrain(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeDrain(JNIEnv*, jclass) {
     while (true) {
         {
             std::lock_guard<std::mutex> guard(g_audio_mutex);
@@ -612,14 +612,14 @@ Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeDrain(JNIEnv*, jclass)
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeClose(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeClose(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> guard(g_audio_mutex);
     ComScope com;
     release_audio_locked();
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeDeviceName(JNIEnv* env, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeDeviceName(JNIEnv* env, jclass) {
     std::lock_guard<std::mutex> guard(g_audio_mutex);
     return env->NewString(
         reinterpret_cast<const jchar*>(g_audio_device_name.c_str()),
@@ -627,7 +627,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeDeviceName(JNIEnv* env
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeLastError(JNIEnv* env, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsAudio_nativeLastError(JNIEnv* env, jclass) {
     std::lock_guard<std::mutex> guard(g_audio_mutex);
     return env->NewString(
         reinterpret_cast<const jchar*>(g_audio_error.c_str()),

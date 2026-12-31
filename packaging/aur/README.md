@@ -1,12 +1,12 @@
-# BitChord Desktop Revived for Arch Linux / CachyOS
+# BeatWave Desktop Revived for Arch Linux / CachyOS
 
 This directory contains the **binary AUR package recipe**
-`bitchord-desktop-revived-bin`. It targets Arch Linux and derivatives including
+`beatwave-desktop-revived-bin`. It targets Arch Linux and derivatives including
 CachyOS, EndeavourOS, and other x86_64 systems.
 
 **Status:** The package files are maintained in this GitHub repository.
 They are **not automatically registered or published on aur.archlinux.org**.
-The `paru -S bitchord-desktop-revived-bin` command works only *after* an
+The `paru -S beatwave-desktop-revived-bin` command works only *after* an
 AUR maintainer has published the package under that name.
 
 ## Install directly from GitHub (before AUR publication)
@@ -14,8 +14,8 @@ AUR maintainer has published the package under that name.
 Once this change is merged into `main`:
 
 ```bash
-git clone https://github.com/Bntagaaa/BitChord-Desktop-Revived.git
-cd BitChord-Desktop-Revived/packaging/aur
+git clone https://github.com/Bntagaaa/BeatWave-Desktop-Revived.git
+cd BeatWave-Desktop-Revived/packaging/aur
 makepkg -si
 ```
 
@@ -29,12 +29,12 @@ sudo pacman -S --needed base-devel git
 
 After installation:
 
-- Open **BitChord Desktop Revived** in KDE's Application Launcher.
-- Or run `bitchord-desktop-revived` from a terminal.
-- Uninstall with `sudo pacman -Rns bitchord-desktop-revived-bin`.
+- Open **BeatWave Desktop Revived** in KDE's Application Launcher.
+- Or run `beatwave-desktop-revived` from a terminal.
+- Uninstall with `sudo pacman -Rns beatwave-desktop-revived-bin`.
 
 The package installs the original app binaries and bundled Java runtime under
-`/opt/bitchord-desktop-revived`. The PKGBUILD extracts the Debian archive's
+`/opt/beatwave-desktop-revived`. The PKGBUILD extracts the Debian archive's
 `data.tar.*` payload **without running Debian maintainer scripts**, preserving
 the bundled runtime and adding a native Arch launcher. There is no AppImage
 mount, no runtime FUSE dependency, and no second Java/Gradle build.
@@ -43,10 +43,10 @@ or GNOME behavior.
 
 User preferences, accounts, and saved sessions are **not** deleted or migrated
 by package install/uninstall. As with standalone AppImage or installer builds,
-a newly replaced executable may prompt onboarding once, under BitChord's
+a newly replaced executable may prompt onboarding once, under BeatWave's
 per-install welcome policy.
 
-If you previously created `~/.local/share/applications/Bitchord.desktop`
+If you previously created `~/.local/share/applications/Beatwave.desktop`
 manually, it is independent of this package and may remain as a **second**
 launcher. Remove or update that personal shortcut manually if desired;
 the package intentionally never edits user-owned shortcut files.
@@ -56,13 +56,13 @@ the package intentionally never edits user-owned shortcut files.
 Users can install and update normally:
 
 ```bash
-paru -S bitchord-desktop-revived-bin
+paru -S beatwave-desktop-revived-bin
 paru -Syu
 ```
 
-This is the same BitChord Linux binary released on GitHub; it is not specially
+This is the same BeatWave Linux binary released on GitHub; it is not specially
 compiled for CachyOS's x86-64-v3/v4 repositories. The AUR helper converts the
-published Debian payload into a native pacman package without recompiling BitChord.
+published Debian payload into a native pacman package without recompiling BeatWave.
 
 ## Update and release maintenance
 
@@ -70,7 +70,7 @@ published Debian payload into a native pacman package without recompiling BitCho
    **same Linux job artifact**, computes its SHA-256, and converts it into a
    `.pkg.tar.zst` pacman package. The draft GitHub Release attaches both.
 2. Publish the stable GitHub release (for example `v1.8.3`) with its
-   `BitChord-1.8.3-linux-amd64.deb` and SHA-256 digest.
+   `BeatWave-1.8.3-linux-amd64.deb` and SHA-256 digest.
 3. `.github/workflows/aur-update.yml` checks the release, updates `PKGBUILD`,
    regenerates `.SRCINFO`, and opens a reviewable GitHub PR.
 4. `.github/workflows/aur-package-check.yml` verifies the source checksum,
@@ -83,11 +83,11 @@ First AUR publication requires an [AUR account](https://aur.archlinux.org/)
 with an SSH public key and an available package name. Example (from this repo):
 
 ```bash
-git clone ssh://aur@aur.archlinux.org/bitchord-desktop-revived-bin.git /tmp/bitchord-aur
-cp packaging/aur/PKGBUILD packaging/aur/.SRCINFO /tmp/bitchord-aur/
-cd /tmp/bitchord-aur
+git clone ssh://aur@aur.archlinux.org/beatwave-desktop-revived-bin.git /tmp/beatwave-aur
+cp packaging/aur/PKGBUILD packaging/aur/.SRCINFO /tmp/beatwave-aur/
+cd /tmp/beatwave-aur
 git add PKGBUILD .SRCINFO
-git commit -m "Initial BitChord Desktop Revived package"
+git commit -m "Initial BeatWave Desktop Revived package"
 git push
 ```
 

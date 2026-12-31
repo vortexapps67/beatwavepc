@@ -21,7 +21,7 @@
 #endif
 #include <windows.h>
 
-namespace bitchord::audio {
+namespace beatwave::audio {
 
 std::vector<AudioDeviceInfo> list_wasapi_devices();
 std::string default_wasapi_device_id();
@@ -112,4 +112,4 @@ private:
     std::atomic<bool> flush_requested_{false};
 };
 
-}  // namespace bitchord::audio
+}  // namespace beatwave::audio

@@ -15,8 +15,8 @@
 
 namespace {
 
-constexpr wchar_t CAPTION_PROPERTY[] = L"BitChord.IntegratedCaption.v1";
-constexpr wchar_t CHILD_CAPTION_PROPERTY[] = L"BitChord.IntegratedCaptionChild.v1";
+constexpr wchar_t CAPTION_PROPERTY[] = L"BeatWave.IntegratedCaption.v1";
+constexpr wchar_t CHILD_CAPTION_PROPERTY[] = L"BeatWave.IntegratedCaptionChild.v1";
 
 constexpr DWORD kDwmwaUseImmersiveDarkMode = 20;
 constexpr DWORD kDwmwaUseImmersiveDarkModeBefore20H1 = 19;
@@ -587,7 +587,7 @@ LRESULT CALLBACK caption_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPa
 extern "C" {
 
 JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeAttach(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeCaption_nativeAttach(
     JNIEnv* env, jclass clazz, jlong hwndPtr, jint titleBarHeightPx
 ) {
     if (g_caption_vm == nullptr) {
@@ -630,7 +630,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeAttach(
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeDetach(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeCaption_nativeDetach(
     JNIEnv*, jclass, jlong hwndPtr
 ) {
     HWND hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(hwndPtr));
@@ -669,7 +669,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeDetach(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetMicaBackdrop(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeCaption_nativeSetMicaBackdrop(
     JNIEnv*, jclass, jlong hwndPtr, jboolean enabled, jboolean darkMode
 ) {
     HWND hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(hwndPtr));
@@ -768,7 +768,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetMicaBackdro
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetTitleBarHeight(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeCaption_nativeSetTitleBarHeight(
     JNIEnv*, jclass, jlong hwndPtr, jint titleBarHeightPx
 ) {
     HWND hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(hwndPtr));
@@ -780,7 +780,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetTitleBarHei
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetFullscreen(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeCaption_nativeSetFullscreen(
     JNIEnv*, jclass, jlong hwndPtr, jboolean fullscreen
 ) {
     HWND hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(hwndPtr));
@@ -793,7 +793,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetFullscreen(
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetOverlayBlocked(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeCaption_nativeSetOverlayBlocked(
     JNIEnv*, jclass, jlong hwndPtr, jboolean blocked
 ) {
     HWND hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(hwndPtr));
@@ -805,7 +805,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetOverlayBloc
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeCaption_nativeSetHitTestRects(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeCaption_nativeSetHitTestRects(
     JNIEnv* env,
     jclass,
     jlong hwndPtr,

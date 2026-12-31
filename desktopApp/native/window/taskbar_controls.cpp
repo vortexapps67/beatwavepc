@@ -17,7 +17,7 @@
 
 namespace {
 
-constexpr wchar_t TASKBAR_PROPERTY[] = L"BitChord.TaskbarControls.v1";
+constexpr wchar_t TASKBAR_PROPERTY[] = L"BeatWave.TaskbarControls.v1";
 
 // Non-zero Win32 THUMBBUTTON IDs mapped back to Kotlin's 0/1/2 indices.
 constexpr UINT CMD_PREVIOUS = 1001;
@@ -43,12 +43,12 @@ UINT wm_taskbar_created() {
 }
 
 UINT wm_taskbar_sync() {
-    static const UINT msg = RegisterWindowMessageW(L"BitChord.TaskbarControls.Sync.v1");
+    static const UINT msg = RegisterWindowMessageW(L"BeatWave.TaskbarControls.Sync.v1");
     return msg;
 }
 
 UINT wm_taskbar_teardown() {
-    static const UINT msg = RegisterWindowMessageW(L"BitChord.TaskbarControls.Teardown.v1");
+    static const UINT msg = RegisterWindowMessageW(L"BeatWave.TaskbarControls.Teardown.v1");
     return msg;
 }
 
@@ -527,7 +527,7 @@ LRESULT CALLBACK TaskbarWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 extern "C" {
 
 JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsTaskbarControls_nativeAttach(
+Java_com_music_beatwave_desktop_DesktopWindowsTaskbarControls_nativeAttach(
     JNIEnv* env, jclass cls, jlong hwndPtr
 ) {
     HWND hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(hwndPtr));
@@ -579,7 +579,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsTaskbarControls_nativeAttach(
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsTaskbarControls_nativeDetach(
+Java_com_music_beatwave_desktop_DesktopWindowsTaskbarControls_nativeDetach(
     JNIEnv*, jclass, jlong hwndPtr
 ) {
     HWND hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(hwndPtr));
@@ -597,7 +597,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsTaskbarControls_nativeDetach(
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsTaskbarControls_nativeUpdate(
+Java_com_music_beatwave_desktop_DesktopWindowsTaskbarControls_nativeUpdate(
     JNIEnv*,
     jclass,
     jlong hwndPtr,

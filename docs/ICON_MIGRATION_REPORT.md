@@ -1,8 +1,8 @@
-# BitChord Desktop Revived — Icon Migration Report
+# BeatWave Desktop Revived — Icon Migration Report
 
 - **Base branch**: `1.10-fix`
 - **Implementation branch**: `agy/1.10-unified-icon-system`
-- **Upstream reference**: `kushagrasinghx/BitChord` @ `21356206de5594ca0bdaf4680ca2db68a2287729` (2026-11-21)
+- **Upstream reference**: `kushagrasinghx/BeatWave` @ `21356206de5594ca0bdaf4680ca2db68a2287729` (2026-11-21)
 
 ## 1. Migration Statistics
 
@@ -17,11 +17,11 @@
 
 ## 2. Key Architectural & Visual Changes
 
-- Created [`SfStyleIcons.kt`](../sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/icons/SfStyleIcons.kt) in `sharedUi/src/jvmSharedMain` with 56 lazy-cached, 24×24 SF-style & Lucide-derived Compose `ImageVector`s (`StrokeCap.Round`, `StrokeJoin.Round`, `2.0f` stroke, RTL `autoMirror` support).
-- Updated [`BitChordIcons.kt`](../sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/icons/BitChordIcons.kt) with upstream `AirPlay` and consistent `RepeatOne` matching `BitChordIcons.Repeat`.
-- Created [`DesktopIcons.kt`](../desktopApp/src/main/kotlin/com/music/bitchord/desktop/icons/DesktopIcons.kt) with semantic namespaces (`Navigation`, `Player`, `Actions`, `Audio`, `Window`, `Settings`, `Status`), optical `Size` tokens, and `DesktopIcon` composables.
-- Unified `Shuffle`, `Repeat`, `RepeatOne`, `Lyrics`, and `Queue` across `DesktopApp.kt`, `DesktopMiniPlayer.kt`, `PlayerControls.kt`, `NowPlayingScreen.kt`, `LandscapePlayer.kt`, and `DesktopSongMenuUi.kt` on canonical `BitChordIcons` geometry, while preserving the Apple Music–style solid `player_transport_play/pause/previous/next` SVG buttons.
-- Added CI enforcement via [`.github/scripts/check-icon-system.py`](../.github/scripts/check-icon-system.py) wired into [`.github/workflows/check.yml`](../.github/workflows/check.yml), plus unit tests in [`DesktopIconsTest.kt`](../desktopApp/src/test/kotlin/com/music/bitchord/desktop/DesktopIconsTest.kt).
+- Created [`SfStyleIcons.kt`](../sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/icons/SfStyleIcons.kt) in `sharedUi/src/jvmSharedMain` with 56 lazy-cached, 24×24 SF-style & Lucide-derived Compose `ImageVector`s (`StrokeCap.Round`, `StrokeJoin.Round`, `2.0f` stroke, RTL `autoMirror` support).
+- Updated [`BeatWaveIcons.kt`](../sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/icons/BeatWaveIcons.kt) with upstream `AirPlay` and consistent `RepeatOne` matching `BeatWaveIcons.Repeat`.
+- Created [`DesktopIcons.kt`](../desktopApp/src/main/kotlin/com/music/beatwave/desktop/icons/DesktopIcons.kt) with semantic namespaces (`Navigation`, `Player`, `Actions`, `Audio`, `Window`, `Settings`, `Status`), optical `Size` tokens, and `DesktopIcon` composables.
+- Unified `Shuffle`, `Repeat`, `RepeatOne`, `Lyrics`, and `Queue` across `DesktopApp.kt`, `DesktopMiniPlayer.kt`, `PlayerControls.kt`, `NowPlayingScreen.kt`, `LandscapePlayer.kt`, and `DesktopSongMenuUi.kt` on canonical `BeatWaveIcons` geometry, while preserving the Apple Music–style solid `player_transport_play/pause/previous/next` SVG buttons.
+- Added CI enforcement via [`.github/scripts/check-icon-system.py`](../.github/scripts/check-icon-system.py) wired into [`.github/workflows/check.yml`](../.github/workflows/check.yml), plus unit tests in [`DesktopIconsTest.kt`](../desktopApp/src/test/kotlin/com/music/beatwave/desktop/DesktopIconsTest.kt).
 
 ## 3. Screens & Components Migrated
 

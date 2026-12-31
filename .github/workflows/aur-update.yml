@@ -59,7 +59,7 @@ jobs:
           add-paths: |
             packaging/aur/PKGBUILD
             packaging/aur/.SRCINFO
-          title: 'build(aur): update BitChord to v${{ steps.update.outputs.version }}'
+          title: 'build(aur): update BeatWave to v${{ steps.update.outputs.version }}'
           commit-message: 'build(aur): update to v${{ steps.update.outputs.version }}'
           body: |
             Automatically prepared from a **published stable GitHub Release**.

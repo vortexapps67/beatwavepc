@@ -31,20 +31,20 @@ read_state() {
         IFS= read -r state < "$operation/status" || :
     fi
     case "$state" in
-        waiting-for-app-exit*) percent=10; text='Waiting for BitChord to save and close...' ;;
+        waiting-for-app-exit*) percent=10; text='Waiting for BeatWave to save and close...' ;;
         verifying-package*) percent=25; text='Verifying the AppImage update...' ;;
         replacing-appimage*) percent=45; text='Installing the new AppImage...' ;;
-        waiting-for-updated-window*) percent=65; text='Opening BitChord and confirming its window...' ;;
-        cleaning-up-previous-version*) percent=90; text='BitChord is running; cleaning the old AppImage backup...' ;;
+        waiting-for-updated-window*) percent=65; text='Opening BeatWave and confirming its window...' ;;
+        cleaning-up-previous-version*) percent=90; text='BeatWave is running; cleaning the old AppImage backup...' ;;
         recovering-previous-version*) percent=50; text='Restoring the previous AppImage...' ;;
-        success-gui-confirmed*) percent=100; text='BitChord is updated and running.' ;;
+        success-gui-confirmed*) percent=100; text='BeatWave is updated and running.' ;;
         gui-confirmation-pending*|recovery-pending*) percent=95; text='Startup is not confirmed. Backup retained; check updater logs.' ;;
-        preparing) percent=5; text='Preparing BitChord update...' ;;
+        preparing) percent=5; text='Preparing BeatWave update...' ;;
         *) percent=95; text='Update stopped. Check updater logs before retrying.' ;;
     esac
 }
 finished() { [ -f "$operation/completed" ] && [ ! -L "$operation/completed" ]; }
-# Finite observation; an interrupted UI never kills or rolls back BitChord.
+# Finite observation; an interrupted UI never kills or rolls back BeatWave.
 emit_progress() {
     count=0
     while [ "$count" -lt 720 ]; do
@@ -71,12 +71,12 @@ case "$backend" in
     zenity)
         printf '%s\n' 'progress-ui=zenity'
         # No --auto-kill: closing the UI must NEVER terminate the updater.
-        emit_progress | zenity --progress --title='BitChord Updater' \
-            --text='Preparing BitChord update...' --percentage=0 --auto-close --no-cancel --width=480 || :
+        emit_progress | zenity --progress --title='BeatWave Updater' \
+            --text='Preparing BeatWave update...' --percentage=0 --auto-close --no-cancel --width=480 || :
         ;;
     kdialog)
         printf '%s\n' 'progress-ui=kdialog'
-        ref=$(kdialog --title 'BitChord Updater' --progressbar 'Preparing BitChord update...' 100) || exit 0
+        ref=$(kdialog --title 'BeatWave Updater' --progressbar 'Preparing BeatWave update...' 100) || exit 0
         # kdialog returns a service + object path, not executable shell code.
         set -- $ref
         [ "$#" -eq 2 ] || exit 0

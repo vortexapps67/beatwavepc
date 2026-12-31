@@ -76,7 +76,7 @@ jobs:
               return "$code"
             fi
           }
-          test "$GITHUB_REPOSITORY" = "Bntagaaa/BitChord-Desktop-Revived"
+          test "$GITHUB_REPOSITORY" = "Bntagaaa/BeatWave-Desktop-Revived"
           test "$GITHUB_REF_NAME" = "1.9.2-Compose-Dekstop"
           number=$(run_gh pr list --state open --base 1.9.2 --head 1.9.2-Compose-Dekstop --json number --jq '.[0].number // empty')
           if [[ -n "$number" ]]; then

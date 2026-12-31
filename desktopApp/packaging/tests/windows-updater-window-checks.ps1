@@ -21,7 +21,7 @@ public static class UpdaterWindowProbe {
             if (id != process || !IsWindowVisible(handle)) return true;
             StringBuilder text = new StringBuilder(256);
             GetWindowText(handle, text, text.Capacity);
-            if (text.ToString() != "BitChord Updater") return true;
+            if (text.ToString() != "BeatWave Updater") return true;
             result = handle;
             return false;
         }, IntPtr.Zero);
@@ -44,21 +44,21 @@ public static class UpdaterWindowProbe {
 '@
 $hostFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../src/main/resources/updater/windows-updater-host.ps1'))
 $workerFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../src/main/resources/updater/windows-portable-update.ps1'))
-$root = Join-Path $env:RUNNER_TEMP ('BitChord updater UI ' + [guid]::NewGuid().ToString('N'))
+$root = Join-Path $env:RUNNER_TEMP ('BeatWave updater UI ' + [guid]::NewGuid().ToString('N'))
 $app = Join-Path $root 'app'
 $op = Join-Path $root 'operation-window'
 $payload = Join-Path $op 'payload'
 New-Item -ItemType Directory -Force -Path (Join-Path $app 'app'), $payload | Out-Null
-[IO.File]::WriteAllText((Join-Path $app 'BitChord.exe'), 'not executed')
-[IO.File]::WriteAllText((Join-Path $app '.bitchord-portable'), '')
-[IO.File]::WriteAllText((Join-Path $app 'app/BitChord.cfg'), 'java-options=-Dbitchord.version=1.8.7')
+[IO.File]::WriteAllText((Join-Path $app 'BeatWave.exe'), 'not executed')
+[IO.File]::WriteAllText((Join-Path $app '.beatwave-portable'), '')
+[IO.File]::WriteAllText((Join-Path $app 'app/BeatWave.cfg'), 'java-options=-Dbeatwave.version=1.8.7')
 $package = Join-Path $payload 'verified-portable.zip'
 [IO.File]::WriteAllText($package, 'invalid payload; must never install')
 Copy-Item -LiteralPath $workerFile -Destination (Join-Path $payload 'worker.ps1')
 $self = Get-Process -Id $PID
 $request = Join-Path $op 'request.json'
 @{
-    schema = 1; mode = 'portable'; application = (Join-Path $app 'BitChord.exe'); version = '1.9.1'
+    schema = 1; mode = 'portable'; application = (Join-Path $app 'BeatWave.exe'); version = '1.9.1'
     expected = '0' * 64; token = [guid]::NewGuid().ToString('N')
     workerSha256 = (Get-FileHash $workerFile -Algorithm SHA256).Hash.ToLowerInvariant()
     parentPid = $PID; parentStartMillis = ([DateTimeOffset]$self.StartTime.ToUniversalTime()).ToUnixTimeMilliseconds()
@@ -84,8 +84,8 @@ try {
     if (-not [UpdaterWindowProbe]::PostMessage($handle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)) { throw 'Unable to send Close to terminal updater window' }
     if (-not $process.WaitForExit(10000)) { throw 'Updater GUI did not terminate after Close' }
     if ($process.ExitCode -ne 1) { throw "Unexpected GUI failure exit code: $($process.ExitCode)" }
-    if ((Get-Content -LiteralPath (Join-Path $app 'BitChord.exe') -Raw) -ne 'not executed') { throw 'UI test modified the original launcher' }
-    Write-Output 'PASS: separate native BitChord Updater window stays visible on failure, closes normally, and does not start an app on invalid package.'
+    if ((Get-Content -LiteralPath (Join-Path $app 'BeatWave.exe') -Raw) -ne 'not executed') { throw 'UI test modified the original launcher' }
+    Write-Output 'PASS: separate native BeatWave Updater window stays visible on failure, closes normally, and does not start an app on invalid package.'
 } catch {
     foreach ($name in @('host.log', 'host-error.log', 'failure.detail')) {
         $file = Join-Path $op $name
@@ -94,7 +94,7 @@ try {
     throw
 } finally {
     if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
-    $diagnostics = Join-Path $env:RUNNER_TEMP 'bitchord-windows-host-results/native-window'
+    $diagnostics = Join-Path $env:RUNNER_TEMP 'beatwave-windows-host-results/native-window'
     New-Item -ItemType Directory -Force -Path $diagnostics | Out-Null
     Get-ChildItem -LiteralPath $op -File | Where-Object { $_.Name -match '\.log$|status$|completed$|failure.detail$' } | Copy-Item -Destination $diagnostics
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue

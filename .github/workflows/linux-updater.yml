@@ -6,7 +6,7 @@ on:
     paths:
       - 'desktopApp/src/main/resources/updater/appimage-update.sh'
       - 'desktopApp/src/main/resources/updater/linux-updater-ui.sh'
-      - 'desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopUpdate*.kt'
+      - 'desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopUpdate*.kt'
       - 'desktopApp/packaging/tests/linux-updater-checks.py'
       - '.github/workflows/linux-updater.yml'
   workflow_dispatch:

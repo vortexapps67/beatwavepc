@@ -53,7 +53,7 @@ function Is-Reparse([string]$path) {
 }
 function Move-DirectoryWithRetry([string]$from, [string]$to, [string]$label) {
     # On real machines Explorer, Defender or audio/native subprocesses can
-    # briefly keep an old path open AFTER the parent BitChord PID exits.
+    # briefly keep an old path open AFTER the parent BeatWave PID exits.
     # CI's synthetic folder swap does not reproduce these transient locks.
     for ($attempt = 1; $attempt -le 30; $attempt++) {
         if (Test-Path -LiteralPath $to) { throw "Directory target already exists: $label" }
@@ -101,9 +101,9 @@ try {
         throw 'Updater logs must not be inside the portable installation'
     }
     if ((Is-Reparse $root) -or (Is-Reparse $parent)) { throw 'Portable folder must not use a junction or symbolic link' }
-    if (-not (Test-Path -LiteralPath (Join-Path $root '.bitchord-portable') -PathType Leaf) -or
-        -not (Test-Path -LiteralPath (Join-Path $root 'BitChord.exe') -PathType Leaf)) {
-        throw 'Missing portable marker or BitChord executable; installation was not changed'
+    if (-not (Test-Path -LiteralPath (Join-Path $root '.beatwave-portable') -PathType Leaf) -or
+        -not (Test-Path -LiteralPath (Join-Path $root 'BeatWave.exe') -PathType Leaf)) {
+        throw 'Missing portable marker or BeatWave executable; installation was not changed'
     }
     $file = Get-Item -LiteralPath $archivePath -ErrorAction Stop
     if ($file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
@@ -163,15 +163,15 @@ try {
     # directories. Locate the unique launcher, plus its marker and config.
     # Do not trust the outermost ZIP folder name.
     $roots = @(
-        $found | Where-Object { $_ -match '(^|/)BitChord\.exe$' } |
-            ForEach-Object { $_.Substring(0, $_.Length - 'BitChord.exe'.Length) } |
+        $found | Where-Object { $_ -match '(^|/)BeatWave\.exe$' } |
+            ForEach-Object { $_.Substring(0, $_.Length - 'BeatWave.exe'.Length) } |
             Where-Object {
-                $found.Contains($_ + '.bitchord-portable') -and
-                $found.Contains($_ + 'app/BitChord.cfg')
+                $found.Contains($_ + '.beatwave-portable') -and
+                $found.Contains($_ + 'app/BeatWave.cfg')
             } | Select-Object -Unique
     )
     if ($roots.Count -ne 1) {
-        throw 'Portable ZIP must contain exactly one BitChord.exe with marker and app config'
+        throw 'Portable ZIP must contain exactly one BeatWave.exe with marker and app config'
     }
     $archiveRoot = [string]$roots[0]
     foreach ($entryName in $found) {
@@ -197,7 +197,7 @@ try {
     [void][IO.Directory]::CreateDirectory($staging)
     [IO.Compression.ZipFile]::ExtractToDirectory($archivePath, $staging)
     $candidate = Join-Path $staging ($archiveRoot.Replace('/', [IO.Path]::DirectorySeparatorChar))
-    foreach ($required in @('BitChord.exe', '.bitchord-portable', 'app\BitChord.cfg')) {
+    foreach ($required in @('BeatWave.exe', '.beatwave-portable', 'app\BeatWave.cfg')) {
         if (-not (Test-Path -LiteralPath (Join-Path $candidate $required) -PathType Leaf)) {
             throw "Extracted portable ZIP lacks $required"
         }
@@ -216,10 +216,10 @@ try {
     Log "portable-replaced in-place root=$root backup=$backup"
     if ($SkipLaunch) { Finish 'success-portable-replaced; backup retained' 0 }
     try {
-        Start-Process -FilePath (Join-Path $root 'BitChord.exe') -WorkingDirectory $root
+        Start-Process -FilePath (Join-Path $root 'BeatWave.exe') -WorkingDirectory $root
         Finish 'success-portable-replaced; relaunch requested; backup retained' 0
     } catch {
-        Finish 'portable-replaced; relaunch failed; manually open BitChord.exe; backup retained' 1
+        Finish 'portable-replaced; relaunch failed; manually open BeatWave.exe; backup retained' 1
     }
 } catch {
     $reason = $_.Exception.Message

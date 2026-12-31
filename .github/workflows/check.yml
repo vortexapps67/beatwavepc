@@ -15,7 +15,7 @@ jobs:
     name: Desktop · Linux
     runs-on: ubuntu-22.04
     env:
-      BITCHORD_DESKTOP_ONLY: "true"
+      BEATWAVE_DESKTOP_ONLY: "true"
     steps:
       - uses: actions/checkout@v4
 
@@ -39,7 +39,7 @@ jobs:
       # A single-component label used by Build tes Appimage must not become
       # the invalid Windows installer version "1.29" during Gradle configuration.
       - name: Validate short numeric test label
-        run: ./gradlew :desktopApp:help "-Pbitchord.version=1"
+        run: ./gradlew :desktopApp:help "-Pbeatwave.version=1"
 
       - name: Set up X11 for native PiP validation
         run: |
@@ -56,18 +56,18 @@ jobs:
       # test label, but native installer metadata must remain a valid numeric version.
       - name: Tests
         env:
-          BITCHORD_PIP_NATIVE_TEST: '1'
+          BEATWAVE_PIP_NATIVE_TEST: '1'
         shell: bash
         run: |
           xvfb-run -a bash -e -c '
             settings_dir=$(mktemp -d)
-            export BITCHORD_XSETTINGSD_CONFIG="$settings_dir/xsettings.conf"
-            printf "Gdk/WindowScalingFactor 1\n" > "$BITCHORD_XSETTINGSD_CONFIG"
-            xsettingsd -c "$BITCHORD_XSETTINGSD_CONFIG" &
-            export BITCHORD_XSETTINGSD_PID=$!
-            trap "kill $BITCHORD_XSETTINGSD_PID 2>/dev/null || true; rm -rf \"$settings_dir\"" EXIT
+            export BEATWAVE_XSETTINGSD_CONFIG="$settings_dir/xsettings.conf"
+            printf "Gdk/WindowScalingFactor 1\n" > "$BEATWAVE_XSETTINGSD_CONFIG"
+            xsettingsd -c "$BEATWAVE_XSETTINGSD_CONFIG" &
+            export BEATWAVE_XSETTINGSD_PID=$!
+            trap "kill $BEATWAVE_XSETTINGSD_PID 2>/dev/null || true; rm -rf \"$settings_dir\"" EXIT
             timeout 10s bash -c "until dump_xsettings >/dev/null 2>&1; do sleep 0.1; done"
-            ./gradlew :shared:jvmTest :desktopRuntime:test :desktopUi:jvmTest :desktopApp:test "-Pbitchord.version=test-visua" --console=plain
+            ./gradlew :shared:jvmTest :desktopRuntime:test :desktopUi:jvmTest :desktopApp:test "-Pbeatwave.version=test-visua" --console=plain
           ' 2>&1 | tee desktop-tests.log
 
       - name: Report test failures
@@ -75,18 +75,18 @@ jobs:
         run: python .github/scripts/report-desktop-test-failures.py
 
       - name: Build the distributable
-        run: ./gradlew :desktopApp:createDistributable "-Pbitchord.version=test-visua"
+        run: ./gradlew :desktopApp:createDistributable "-Pbeatwave.version=test-visua"
 
       - name: Verify packaged player matches compiled UI
-        run: python3 .github/scripts/check-packaged-player-ui.py desktopApp/build/compose/binaries/main/app/BitChord
+        run: python3 .github/scripts/check-packaged-player-ui.py desktopApp/build/compose/binaries/main/app/BeatWave
 
       - name: Linux packaged AutoMix JNI and model regression
         run: bash desktopApp/packaging/tests/linux-automix-check.sh
 
       - name: The analyser is in the jar
         run: |
-          jar=$(ls desktopApp/build/compose/binaries/main/app/BitChord/lib/app/desktopApp*.jar)
-          jar tf "$jar" | grep -q 'native/libbitchord_analysis.so'
+          jar=$(ls desktopApp/build/compose/binaries/main/app/BeatWave/lib/app/desktopApp*.jar)
+          jar tf "$jar" | grep -q 'native/libbeatwave_analysis.so'
           if jar tf "$jar" | grep -E '^models/.*\.onnx$'; then
             exit 1
           fi
@@ -124,7 +124,7 @@ jobs:
     name: Desktop · Windows
     runs-on: windows-latest
     env:
-      BITCHORD_DESKTOP_ONLY: "true"
+      BEATWAVE_DESKTOP_ONLY: "true"
     steps:
       - uses: actions/checkout@v4
 
@@ -178,7 +178,7 @@ jobs:
       # Keep Windows' EXE/MSI metadata valid for the same descriptive build labels.
       - name: Tests
         run: |
-          .\gradlew.bat :shared:jvmTest :desktopRuntime:test :desktopUi:jvmTest :desktopApp:test "-Pbitchord.version=test-visua" --console=plain 2>&1 | Tee-Object -FilePath desktop-tests.log
+          .\gradlew.bat :shared:jvmTest :desktopRuntime:test :desktopUi:jvmTest :desktopApp:test "-Pbeatwave.version=test-visua" --console=plain 2>&1 | Tee-Object -FilePath desktop-tests.log
           exit $LASTEXITCODE
 
       - name: Report test failures
@@ -186,10 +186,10 @@ jobs:
         run: python .github/scripts/report-desktop-test-failures.py
 
       - name: Build the distributable
-        run: .\gradlew.bat :desktopApp:createDistributable "-Pbitchord.version=test-visua"
+        run: .\gradlew.bat :desktopApp:createDistributable "-Pbeatwave.version=test-visua"
 
       - name: Verify packaged player matches compiled UI
-        run: python .github/scripts/check-packaged-player-ui.py desktopApp/build/compose/binaries/main/app/BitChord
+        run: python .github/scripts/check-packaged-player-ui.py desktopApp/build/compose/binaries/main/app/BeatWave
 
       - name: Windows packaged AutoMix JNI and dependency regression
         shell: pwsh
@@ -202,14 +202,14 @@ jobs:
       - name: The analyser and audio natives are in the jar
         shell: bash
         run: |
-          jar=$(ls desktopApp/build/compose/binaries/main/app/BitChord/app/desktopApp*.jar)
-          jar tf "$jar" | grep -q 'native/bitchord_analysis.dll'
-          jar tf "$jar" | grep -q 'native/bitchord_audio.dll'
+          jar=$(ls desktopApp/build/compose/binaries/main/app/BeatWave/app/desktopApp*.jar)
+          jar tf "$jar" | grep -q 'native/beatwave_analysis.dll'
+          jar tf "$jar" | grep -q 'native/beatwave_audio.dll'
           if jar tf "$jar" | grep -E '^models/.*\.onnx$'; then
             exit 1
           fi
           # WinRT, so only MSVC can build it and only this job ever does.
-          jar tf "$jar" | grep -q 'native/bitchord_smtc.dll'
+          jar tf "$jar" | grep -q 'native/beatwave_smtc.dll'
 
       - name: Upload PiP render evidence
         if: always()
@@ -266,13 +266,13 @@ jobs:
       - name: Tests
         run: |
           set +e
-          ./gradlew testDevDebugUnitTest --console=plain 2>&1 | tee /tmp/bitchord-android-tests.log
+          ./gradlew testDevDebugUnitTest --console=plain 2>&1 | tee /tmp/beatwave-android-tests.log
           test_status=${PIPESTATUS[0]}
           if [ "$test_status" -ne 0 ]; then
             python3 - <<'PYERRORS'
           import re
           from pathlib import Path
-          lines = Path('/tmp/bitchord-android-tests.log').read_text(errors='replace').splitlines()
+          lines = Path('/tmp/beatwave-android-tests.log').read_text(errors='replace').splitlines()
           errors = [line for line in lines if re.search(r'(^e: |error:|Execution failed for task|^> .*[Ff]ail)', line)]
           for line in errors[:80]:
               print('::error::' + line.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
@@ -286,7 +286,7 @@ jobs:
       - name: Upload the dev APK
         uses: actions/upload-artifact@v4
         with:
-          name: bitchord-dev-debug
+          name: beatwave-dev-debug
           path: app/build/outputs/apk/dev/debug/*.apk
 
       - name: Upload test reports

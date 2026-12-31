@@ -99,12 +99,12 @@ jobs:
         shell: pwsh
         env:
           BUILD_VERSION: ${{ steps.meta.outputs.version }}
-        run: .\gradlew.bat :shared:jvmTest :desktopRuntime:test :desktopUi:jvmTest :desktopApp:test "-Pbitchord.version=$env:BUILD_VERSION"
+        run: .\gradlew.bat :shared:jvmTest :desktopRuntime:test :desktopUi:jvmTest :desktopApp:test "-Pbeatwave.version=$env:BUILD_VERSION"
 
       - name: Build portable application only
         shell: pwsh
         run: |
-          .\gradlew.bat :desktopApp:createDistributable "-Pbitchord.version=${{ steps.meta.outputs.version }}" --build-cache
+          .\gradlew.bat :desktopApp:createDistributable "-Pbeatwave.version=${{ steps.meta.outputs.version }}" --build-cache
 
       - name: Verify Automix native runtime and on-demand model packaging
         shell: pwsh
@@ -123,8 +123,8 @@ jobs:
           }
           New-Item -ItemType Directory -Force dist | Out-Null
           $version = "${{ steps.meta.outputs.version }}" -replace '[^a-zA-Z0-9._-]', '-'
-          $zipPath = Join-Path $env:GITHUB_WORKSPACE "dist/BitChord-$version-windows-x64-portable.zip"
-          New-Item -ItemType File -Force (Join-Path $appDirs[0].FullName ".bitchord-portable") | Out-Null
+          $zipPath = Join-Path $env:GITHUB_WORKSPACE "dist/BeatWave-$version-windows-x64-portable.zip"
+          New-Item -ItemType File -Force (Join-Path $appDirs[0].FullName ".beatwave-portable") | Out-Null
           Push-Location $appRoot
           try {
             & 7z a -tzip -mx=3 $zipPath $appDirs[0].Name
@@ -132,7 +132,7 @@ jobs:
           } finally {
             Pop-Location
             # A later EXE/MSI audit must not package the portable-only marker.
-            Remove-Item -LiteralPath (Join-Path $appDirs[0].FullName ".bitchord-portable") -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath (Join-Path $appDirs[0].FullName ".beatwave-portable") -ErrorAction SilentlyContinue
           }
           if (-not (Test-Path $zipPath)) { throw "Portable ZIP not created" }
           Get-Item $zipPath | Select-Object Name, Length
@@ -140,7 +140,7 @@ jobs:
       - name: Exercise real portable ZIP in-place update helper
         shell: pwsh
         run: |
-          $artifact = @(Get-ChildItem dist/BitChord-*-windows-x64-portable.zip | Select-Object -First 1)
+          $artifact = @(Get-ChildItem dist/BeatWave-*-windows-x64-portable.zip | Select-Object -First 1)
           if ($artifact.Count -ne 1) { throw 'Portable ZIP artifact was not produced' }
           ./desktopApp/packaging/tests/windows-portable-inplace-checks.ps1 -RealArchive $artifact[0].FullName
 
@@ -150,10 +150,10 @@ jobs:
         env:
           BUILD_VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          .\gradlew.bat :desktopApp:packageMsi "-Pbitchord.version=$env:BUILD_VERSION"
+          .\gradlew.bat :desktopApp:packageMsi "-Pbeatwave.version=$env:BUILD_VERSION"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Copy-Item desktopApp/build/compose/binaries/main/msi/*.msi "dist/BitChord-$env:BUILD_VERSION-windows-x64.msi"
-          ./desktopApp/packaging/windows/create-setup.ps1 -Msi "dist/BitChord-$env:BUILD_VERSION-windows-x64.msi" -Output "dist/BitChord-$env:BUILD_VERSION-windows-x64-setup.exe"
+          Copy-Item desktopApp/build/compose/binaries/main/msi/*.msi "dist/BeatWave-$env:BUILD_VERSION-windows-x64.msi"
+          ./desktopApp/packaging/windows/create-setup.ps1 -Msi "dist/BeatWave-$env:BUILD_VERSION-windows-x64.msi" -Output "dist/BeatWave-$env:BUILD_VERSION-windows-x64-setup.exe"
           ./desktopApp/packaging/tests/windows-updater-checks.ps1 -Artifacts dist -Version $env:BUILD_VERSION
           "Updater helper and published MSI vs setup EXE payload consistency passed; real upgrade tested in separate workflow." >> $env:GITHUB_STEP_SUMMARY
 
@@ -163,14 +163,14 @@ jobs:
         with:
           name: windows-updater-checks
           path: |
-            ${{ runner.temp }}/bitchord-updater-checks/**/*.log
-            ${{ runner.temp }}/bitchord-updater-checks/results.json
+            ${{ runner.temp }}/beatwave-updater-checks/**/*.log
+            ${{ runner.temp }}/beatwave-updater-checks/results.json
             desktopApp/build/reports/tests/
 
       - name: Upload portable ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: BitChord-Portable-${{ inputs.version }}
+          name: BeatWave-Portable-${{ inputs.version }}
           path: dist/*-portable.zip
           if-no-files-found: error
           retention-days: 7
@@ -180,7 +180,7 @@ jobs:
         if: ${{ inputs.installers }}
         uses: actions/upload-artifact@v4
         with:
-          name: BitChord-Installers-${{ inputs.version }}
+          name: BeatWave-Installers-${{ inputs.version }}
           path: |
             dist/*.msi
             dist/*-setup.exe

@@ -43,7 +43,7 @@ std::wstring to_wstring(JNIEnv* env, jstring value) {
 extern "C" {
 
 JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsWindowIcon_nativeSetWindowIcon(
+Java_com_music_beatwave_desktop_DesktopWindowsWindowIcon_nativeSetWindowIcon(
     JNIEnv* env,
     jclass,
     jlong hwndPtr,
@@ -132,7 +132,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsWindowIcon_nativeSetWindowIcon(
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsWindowIcon_nativeReleaseWindowIcon(
+Java_com_music_beatwave_desktop_DesktopWindowsWindowIcon_nativeReleaseWindowIcon(
     JNIEnv*,
     jclass,
     jlong hwndPtr
@@ -150,7 +150,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsWindowIcon_nativeReleaseWindowIcon
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsWindowIcon_nativeNotifyShellIconChange(
+Java_com_music_beatwave_desktop_DesktopWindowsWindowIcon_nativeNotifyShellIconChange(
     JNIEnv*,
     jclass
 ) {

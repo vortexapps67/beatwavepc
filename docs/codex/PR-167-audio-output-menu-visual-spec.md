@@ -1,12 +1,12 @@
 # PR #167 — Audio Output Context Menu Visual Specification
 
 **Target branch:** `feat/1.9.3-phase1-compact-audio-output-menu`  
-**PR:** [#167](https://github.com/Bntagaaa/BitChord-Desktop-Revived/pull/167) → `1.9.3-phase-1`  
+**PR:** [#167](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/pull/167) → `1.9.3-phase-1`  
 **Task:** Codex must fix both desktop Audio Output entry paths and update this existing PR. Do not merge.
 
 ## Goal
 
-Make Audio Output look and behave like BitChord's existing song context menu/account picker:
+Make Audio Output look and behave like BeatWave's existing song context menu/account picker:
 
 - compact, dark, rounded context-menu card;
 - real frosted backdrop blur (not just a translucent black background);
@@ -31,16 +31,16 @@ There are two independent desktop paths in the current branch:
 
 ### Expanded/fullscreen player
 
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AudioOutputSheet.kt`
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/DesktopCompactAudioOutputMenu.kt`
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerControls.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/player/AudioOutputSheet.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/player/DesktopCompactAudioOutputMenu.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/player/PlayerControls.kt`
 
 The desktop branch of `AudioOutputSheet` currently renders `DesktopCompactAudioOutputMenu`, which uses Compose `Popup` and a hard-coded dark background. That is not the desktop main-window menu portal/Haze path, so the background behind the separate popup cannot be sampled in the same way as the in-window context menu. Its row currently uses a plain clickable/background and lacks the context menu's animated hover state.
 
 ### Normal floating/top player
 
-- `desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopApp.kt`
-- `desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopAudioOutputUi.kt`
+- `desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopApp.kt`
+- `desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopAudioOutputUi.kt`
 
 The floating/top player sets `overlays.audioOutput = true`, then mounts `DesktopAudioOutputDialog`. The branch has been edited to call `DesktopMenuSurface`, but the supplied runtime screenshot still shows the old centered modal. Verify the exact binary/commit used and prove the actual normal-player route reaches the portal. If the latest branch build still shows a modal, trace and fix the live call site/provider rather than assuming the source edit is active.
 
@@ -149,11 +149,11 @@ Apply this to every enabled output row and the advanced-device action. Keep sele
 
 ## Files to inspect first
 
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AudioOutputSheet.kt`
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerHost.kt`
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerControls.kt`
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/DesktopCompactAudioOutputMenu.kt`
-- `desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopAudioOutputUi.kt`
-- `desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopSongMenuUi.kt`
-- `desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopMenuPortal.kt`
-- `desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopApp.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/player/AudioOutputSheet.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/player/PlayerHost.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/player/PlayerControls.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/beatwave/ui/player/DesktopCompactAudioOutputMenu.kt`
+- `desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopAudioOutputUi.kt`
+- `desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopSongMenuUi.kt`
+- `desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopMenuPortal.kt`
+- `desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopApp.kt`

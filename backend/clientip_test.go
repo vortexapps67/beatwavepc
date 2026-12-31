@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/KabirSinghBhatia/BitChord/backend/config"
+	"github.com/KabirSinghBhatia/BeatWave/backend/config"
 )
 
 // A forwarded chain is append-only, so only the last entry was written by the

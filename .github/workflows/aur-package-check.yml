@@ -58,8 +58,8 @@ jobs:
             cd packaging/aur
             version=$(sed -n "s/^pkgver=//p" PKGBUILD)
             test -n "$version"
-            cp "bitchord-desktop-revived-bin-$version.deb" "BitChord-$version-linux-amd64.deb"
-            python prepare_release.py --version "$version" --deb "BitChord-$version-linux-amd64.deb"
+            cp "beatwave-desktop-revived-bin-$version.deb" "BeatWave-$version-linux-amd64.deb"
+            python prepare_release.py --version "$version" --deb "BeatWave-$version-linux-amd64.deb"
             makepkg --verifysource
           '
       - name: Build Arch package without root privileges
@@ -74,17 +74,17 @@ jobs:
         run: |
           pkg=$(find packaging/aur -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)
           test -n "$pkg"
-          bsdtar -tf "$pkg" > /tmp/bitchord-package-files.txt
-          grep -Fxq 'usr/bin/bitchord-desktop-revived' /tmp/bitchord-package-files.txt
-          grep -Fxq 'opt/bitchord-desktop-revived/bin/BitChord' /tmp/bitchord-package-files.txt
-          grep -Fxq 'usr/share/applications/bitchord-desktop-revived.desktop' /tmp/bitchord-package-files.txt
-          grep -Fxq 'usr/share/pixmaps/bitchord-desktop-revived.png' /tmp/bitchord-package-files.txt
+          bsdtar -tf "$pkg" > /tmp/beatwave-package-files.txt
+          grep -Fxq 'usr/bin/beatwave-desktop-revived' /tmp/beatwave-package-files.txt
+          grep -Fxq 'opt/beatwave-desktop-revived/bin/BeatWave' /tmp/beatwave-package-files.txt
+          grep -Fxq 'usr/share/applications/beatwave-desktop-revived.desktop' /tmp/beatwave-package-files.txt
+          grep -Fxq 'usr/share/pixmaps/beatwave-desktop-revived.png' /tmp/beatwave-package-files.txt
           pacman -Qip "$pkg"
 
       - name: Upload installable Arch package for testers
         uses: actions/upload-artifact@v4
         with:
-          name: bitchord-arch-package-preview
+          name: beatwave-arch-package-preview
           path: packaging/aur/*.pkg.tar.zst
           if-no-files-found: error
           retention-days: 7

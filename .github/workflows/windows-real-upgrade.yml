@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: ["1.9.1", "1.10.2-connect"]
     paths:
-      - "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopUpdate*.kt"
+      - "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopUpdate*.kt"
       - "desktopApp/src/main/resources/updater/**"
       - "desktopApp/packaging/windows/**"
       - "desktopApp/packaging/tests/windows-real-upgrade.ps1"
@@ -46,24 +46,24 @@ jobs:
 
       - name: Test updater Kotlin code
         shell: pwsh
-        run: .\gradlew.bat :desktopApp:test "-Pbitchord.version=1.10.2" "-Pbitchord.packageBuild=2000"
+        run: .\gradlew.bat :desktopApp:test "-Pbeatwave.version=1.10.2" "-Pbeatwave.packageBuild=2000"
 
       - name: Build native MSI and wrap exact bytes in WiX Burn EXE
         shell: pwsh
         run: |
-          .\gradlew.bat :desktopApp:packageMsi "-Pbitchord.version=1.10.2" "-Pbitchord.packageBuild=2000"
+          .\gradlew.bat :desktopApp:packageMsi "-Pbeatwave.version=1.10.2" "-Pbeatwave.packageBuild=2000"
           $msi = (Get-ChildItem desktopApp/build/compose/binaries/main/msi/*.msi | Select-Object -First 1).FullName
           ./desktopApp/packaging/windows/create-setup.ps1 -Msi $msi -Output "$env:RUNNER_TEMP\current-setup.exe"
 
       - name: Download published v1.10.1 setup EXE and verify official asset digest
         shell: pwsh
         run: |
-          $file = "BitChord-1.10.1-windows-x64-setup.exe"
-          $url = "https://api.github.com/repos/Bntagaaa/BitChord-Desktop-Revived/releases/tags/v1.10.1"
-          $headers = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'BitChord-Upgrade-Test' }
+          $file = "BeatWave-1.10.1-windows-x64-setup.exe"
+          $url = "https://api.github.com/repos/Bntagaaa/BeatWave-Desktop-Revived/releases/tags/v1.10.1"
+          $headers = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'BeatWave-Upgrade-Test' }
           $release = Invoke-RestMethod -Uri $url -Headers $headers
           $assets = @($release.assets | Where-Object { $_.name -eq $file -and $_.state -eq 'uploaded' })
-          if ($assets.Count -ne 1) { throw 'Expected exactly one v1.10.1 BitChord setup EXE' }
+          if ($assets.Count -ne 1) { throw 'Expected exactly one v1.10.1 BeatWave setup EXE' }
           $digestText = [string]$assets[0].digest
           if (-not ($digestText -match '^sha256:([A-Fa-f0-9]{64})$')) {
             throw 'Official v1.10.1 EXE digest unavailable'
@@ -89,5 +89,5 @@ jobs:
         if: failure()
         with:
           name: real-exe-upgrade-logs
-          path: ${{ runner.temp }}/bitChord-*-msi.log
+          path: ${{ runner.temp }}/beatWave-*-msi.log
           if-no-files-found: ignore

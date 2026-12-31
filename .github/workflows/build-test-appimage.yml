@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     env:
-      BITCHORD_DESKTOP_ONLY: "true"
+      BEATWAVE_DESKTOP_ONLY: "true"
 
     steps:
       - name: Checkout selected branch
@@ -77,7 +77,7 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Building portable BitChord $version from $GITHUB_REF_NAME"
+          echo "Building portable BeatWave $version from $GITHUB_REF_NAME"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -287,14 +287,14 @@ jobs:
 
       - name: Run tests
         if: ${{ github.event_name == 'push' || inputs.run_tests }}
-        run: xvfb-run -a ./gradlew :shared:jvmTest :desktopRuntime:test :desktopUi:jvmTest :desktopApp:test "-Pbitchord.version=${{ steps.meta.outputs.version }}"
+        run: xvfb-run -a ./gradlew :shared:jvmTest :desktopRuntime:test :desktopUi:jvmTest :desktopApp:test "-Pbeatwave.version=${{ steps.meta.outputs.version }}"
 
       # Manual quick builds wrap jpackage once; the reusable audit also checks native packages.
       - name: Build portable Linux application
-        run: ./gradlew :desktopApp:createDistributable "-Pbitchord.version=${{ steps.meta.outputs.version }}" --build-cache
+        run: ./gradlew :desktopApp:createDistributable "-Pbeatwave.version=${{ steps.meta.outputs.version }}" --build-cache
 
       - name: Verify packaged player matches compiled UI
-        run: python3 .github/scripts/check-packaged-player-ui.py desktopApp/build/compose/binaries/main/app/BitChord
+        run: python3 .github/scripts/check-packaged-player-ui.py desktopApp/build/compose/binaries/main/app/BeatWave
 
       - name: Build and inspect DEB/RPM for updater audit
         if: ${{ inputs.audit_packages }}
@@ -302,7 +302,7 @@ jobs:
         env:
           BUILD_VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          ./gradlew :desktopApp:packageDeb :desktopApp:packageRpm "-Pbitchord.version=$BUILD_VERSION"
+          ./gradlew :desktopApp:packageDeb :desktopApp:packageRpm "-Pbeatwave.version=$BUILD_VERSION"
           dpkg-deb -f desktopApp/build/compose/binaries/main/deb/*.deb Package Version Architecture
           rpm -qp --queryformat '%{NAME} %{VERSION} %{ARCH}\n' desktopApp/build/compose/binaries/main/rpm/*.rpm
 
@@ -310,11 +310,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jar_file=$(find desktopApp/build/compose/binaries/main/app/BitChord/lib/app \
+          jar_file=$(find desktopApp/build/compose/binaries/main/app/BeatWave/lib/app \
             -maxdepth 1 -type f -name 'desktopApp*.jar' -print -quit)
           test -n "$jar_file"
           jar tf "$jar_file" > "$RUNNER_TEMP/desktop-jar-contents.txt"
-          grep -Fq 'native/libbitchord_analysis.so' "$RUNNER_TEMP/desktop-jar-contents.txt"
+          grep -Fq 'native/libbeatwave_analysis.so' "$RUNNER_TEMP/desktop-jar-contents.txt"
           if grep -E '^models/.*\.onnx$' "$RUNNER_TEMP/desktop-jar-contents.txt"; then
             exit 1
           fi
@@ -330,8 +330,8 @@ jobs:
         run: |
           set -euo pipefail
           desktopApp/packaging/appimage.sh \
-            desktopApp/build/compose/binaries/main/app/BitChord \
-            "dist/BitChord-${{ steps.meta.outputs.version }}-linux-x86_64.AppImage" \
+            desktopApp/build/compose/binaries/main/app/BeatWave \
+            "dist/BeatWave-${{ steps.meta.outputs.version }}-linux-x86_64.AppImage" \
             "$PWD/appimagetool.AppImage" \
             "$PWD/runtime-x86_64"
 
@@ -339,14 +339,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          appimage="dist/BitChord-${{ steps.meta.outputs.version }}-linux-x86_64.AppImage"
+          appimage="dist/BeatWave-${{ steps.meta.outputs.version }}-linux-x86_64.AppImage"
           test -s "$appimage"
           chmod +x "$appimage"
           "$appimage" --appimage-extract > /dev/null
           test -x squashfs-root/AppRun
-          test -x squashfs-root/usr/bin/BitChord
-          test -f squashfs-root/bitchord.desktop
-          test -f squashfs-root/bitchord.png
+          test -x squashfs-root/usr/bin/BeatWave
+          test -f squashfs-root/beatwave.desktop
+          test -f squashfs-root/beatwave.png
           python3 .github/scripts/check-packaged-player-ui.py squashfs-root/usr
           bash desktopApp/packaging/tests/linux-automix-check.sh squashfs-root/usr
           sha256sum "$appimage"
@@ -358,13 +358,13 @@ jobs:
           BUILD_VERSION: ${{ steps.meta.outputs.version }}
         run: |
           xvfb-run -a python3 desktopApp/packaging/tests/appimage-relaunch.py \
-            "dist/BitChord-$BUILD_VERSION-linux-x86_64.AppImage" --output "$RUNNER_TEMP/updater-appimage"
+            "dist/BeatWave-$BUILD_VERSION-linux-x86_64.AppImage" --output "$RUNNER_TEMP/updater-appimage"
           echo "AppImage replacement/relaunch/recovery GUI tests passed (extract-and-run); inspect results.json for FUSE runtime coverage." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload CachyOS portable AppImage
         uses: actions/upload-artifact@v4
         with:
-          name: BitChord-CachyOS-AppImage-${{ steps.meta.outputs.version }}
+          name: BeatWave-CachyOS-AppImage-${{ steps.meta.outputs.version }}
           path: dist/*.AppImage
           if-no-files-found: error
           retention-days: 14

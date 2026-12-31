@@ -35,7 +35,7 @@
 #define AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED static_cast<HRESULT>(0x88890019L)
 #endif
 
-namespace bitchord::audio {
+namespace beatwave::audio {
 
 namespace {
 
@@ -944,4 +944,4 @@ void WasapiExclusiveEngine::close() {
     paused_.store(false, std::memory_order_relaxed);
 }
 
-}  // namespace bitchord::audio
+}  // namespace beatwave::audio

@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <cstring>
 
-namespace bitchord::audio {
+namespace beatwave::audio {
 
 enum class SampleFormat {
     I16,
@@ -341,4 +341,4 @@ inline void write_planar_channel(
     }
 }
 
-}  // namespace bitchord::audio
+}  // namespace beatwave::audio

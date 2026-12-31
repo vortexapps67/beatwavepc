@@ -10,7 +10,7 @@
 
 #include <string>
 
-namespace bitchord::audio {
+namespace beatwave::audio {
 
 inline std::string wide_to_utf8_win(const wchar_t* wstr) {
     if (wstr == nullptr || *wstr == L'\0') return {};
@@ -36,4 +36,4 @@ inline std::string format_hresult(const char* op, HRESULT hr) {
     return std::string(buf);
 }
 
-}  // namespace bitchord::audio
+}  // namespace beatwave::audio

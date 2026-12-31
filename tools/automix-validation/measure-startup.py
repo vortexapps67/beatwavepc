@@ -1,4 +1,4 @@
-"""Measure packaged BitChord startup to a viewable X11 window."""
+"""Measure packaged BeatWave startup to a viewable X11 window."""
 import argparse
 import os
 from pathlib import Path
@@ -20,12 +20,12 @@ if args.runs < 1:
 
 def windows():
     root = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
-    return set(re.findall(r'^\s+(0x[0-9a-f]+) "BitChord[^"]*"', root, re.MULTILINE))
+    return set(re.findall(r'^\s+(0x[0-9a-f]+) "BeatWave[^"]*"', root, re.MULTILINE))
 
 
 def measure(launcher: Path):
     previous = windows()
-    with tempfile.TemporaryDirectory(prefix="bitchord-startup-") as workspace:
+    with tempfile.TemporaryDirectory(prefix="beatwave-startup-") as workspace:
         env = os.environ.copy()
         for name in ("XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME"):
             env[name] = workspace + "/" + name.lower()

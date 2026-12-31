@@ -1,4 +1,4 @@
-param([string]$Artifacts, [string]$Version, [string]$Output = "$env:RUNNER_TEMP\bitchord-updater-checks")
+param([string]$Artifacts, [string]$Version, [string]$Output = "$env:RUNNER_TEMP\beatwave-updater-checks")
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows -and $PSVersionTable.PSEdition -eq 'Core') { throw 'These execution checks require Windows' }
 New-Item -ItemType Directory -Force $Output | Out-Null
@@ -70,9 +70,9 @@ foreach ($case in @('parent-exit', 'checksum-mismatch', 'parent-timeout', 'insta
     } finally { if (-not $parent.HasExited) { Stop-Process -Id $parent.Id } }
 }
 if ($Artifacts) {
-    $msi = Join-Path $Artifacts "BitChord-$Version-windows-x64.msi"
-    $exe = Join-Path $Artifacts "BitChord-$Version-windows-x64-setup.exe"
-    $zip = Join-Path $Artifacts "BitChord-$Version-windows-x64-portable.zip"
+    $msi = Join-Path $Artifacts "BeatWave-$Version-windows-x64.msi"
+    $exe = Join-Path $Artifacts "BeatWave-$Version-windows-x64-setup.exe"
+    $zip = Join-Path $Artifacts "BeatWave-$Version-windows-x64-portable.zip"
     foreach ($path in @($msi, $exe, $zip)) { if (-not (Test-Path -LiteralPath $path)) { throw "Missing artifact: $path" } }
     $windowsInstaller = New-Object -ComObject WindowsInstaller.Installer
     $database = $windowsInstaller.OpenDatabase([IO.Path]::GetFullPath($msi), 0)
@@ -110,9 +110,9 @@ if ($Artifacts) {
     & $darkPath -nologo -x $extractRoot ([IO.Path]::GetFullPath($exe)) | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "WiX dark.exe failed to inspect setup EXE (exit $LASTEXITCODE)" }
     $digest = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash.ToLowerInvariant()
-    $extractedMsi = Join-Path $extractRoot 'AttachedContainer\BitChord.msi'
+    $extractedMsi = Join-Path $extractRoot 'AttachedContainer\BeatWave.msi'
     if (-not (Test-Path -LiteralPath $extractedMsi -PathType Leaf)) {
-        throw "Burn setup EXE did not contain expected AttachedContainer\\BitChord.msi"
+        throw "Burn setup EXE did not contain expected AttachedContainer\\BeatWave.msi"
     }
     if ((Get-FileHash -LiteralPath $extractedMsi -Algorithm SHA256).Hash.ToLowerInvariant() -ne $digest) {
         throw "Setup embedded MSI differs from published MSI"
@@ -121,17 +121,17 @@ if ($Artifacts) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::OpenRead([IO.Path]::GetFullPath($zip))
     try {
-        $launchers = @($archive.Entries | Where-Object { $_.FullName -match '(^|/)BitChord\.exe$' })
+        $launchers = @($archive.Entries | Where-Object { $_.FullName -match '(^|/)BeatWave\.exe$' })
         if ($launchers.Count -ne 1) { throw 'Portable ZIP must have exactly one launcher' }
-        $prefix = $launchers[0].FullName -replace 'BitChord\.exe$', ''
-        if (-not $archive.GetEntry("${prefix}.bitchord-portable")) { throw 'Portable format marker missing' }
-        $cfg = $archive.GetEntry("${prefix}app/BitChord.cfg")
+        $prefix = $launchers[0].FullName -replace 'BeatWave\.exe$', ''
+        if (-not $archive.GetEntry("${prefix}.beatwave-portable")) { throw 'Portable format marker missing' }
+        $cfg = $archive.GetEntry("${prefix}app/BeatWave.cfg")
         if (-not $cfg) { throw 'Portable launcher config missing' }
         $reader = New-Object IO.StreamReader($cfg.Open())
         try { $text = $reader.ReadToEnd() } finally { $reader.Dispose() }
-        if (-not $text.Contains("-Dbitchord.version=$Version")) { throw 'Portable app version was not injected' }
+        if (-not $text.Contains("-Dbeatwave.version=$Version")) { throw 'Portable app version was not injected' }
     } finally { $archive.Dispose() }
     $results += [pscustomobject]@{ case = 'actual-artifact-metadata'; nativeVersion = $nativeVersion; upgradeCode = $upgrade; productCode = $product; setupCache = $cached; setupPayloadSHA256 = $digest }
 }
 $results | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $Output 'results.json')
-Write-Output 'Windows helper fixtures and requested artifact inspections passed. No real BitChord installation/upgrade was performed.'
+Write-Output 'Windows helper fixtures and requested artifact inspections passed. No real BeatWave installation/upgrade was performed.'

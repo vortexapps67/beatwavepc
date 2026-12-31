@@ -1,6 +1,6 @@
 # AutoMix upstream parity and consecutive-track recovery
 
-Upstream reference: [kushagrasinghx/BitChord b690dc146009d4815825fa4a20815ef2e4ee8898](https://github.com/kushagrasinghx/BitChord/commit/b690dc146009d4815825fa4a20815ef2e4ee8898), the upstream HEAD inspected on 2026-11-02.
+Upstream reference: [kushagrasinghx/BeatWave b690dc146009d4815825fa4a20815ef2e4ee8898](https://github.com/kushagrasinghx/BeatWave/commit/b690dc146009d4815825fa4a20815ef2e4ee8898), the upstream HEAD inspected on 2026-11-02.
 
 This update supersedes the initial branch's custom musical-planner changes. It
 uses the upstream planner as-is, including its tempo/style decisions, duration
@@ -86,7 +86,7 @@ Observed locally: all 25 canonical-file hashes match, **71 focused tests passed*
 and the rebuilt native JNI probe passed (120 BPM input measured 120.003 BPM,
 ordered downbeats, valid resampled PCM).
 
-The full [CI run 41447022620](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/41447022620)
+The full [CI run 41447022620](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/41447022620)
 for implementation commit `d77475ba` passed all four jobs:
 
 | Platform | Focused/core and JNI | Full application regressions | Packaging |
@@ -94,9 +94,9 @@ for implementation commit `d77475ba` passed all four jobs:
 | Windows | Passed, including source/model hash identity and MinGW dependency audit | Passed, including unchanged queue updates, six consecutive tracks, and persistence/observer failures | EXE/MSI and portable built; packaged DLL/model/JNI and metadata/helper audits passed |
 | Linux | Passed, including source/model hash identity and real JNI analysis | Passed, including the same new multi-track and failure regressions | AppImage built; packaged/extracted `.so` JNI and relaunch/recovery checks passed |
 
-The [Windows package job](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/41447022620/job/125282572667)
+The [Windows package job](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/41447022620/job/125282572667)
 succeeded in 10m51s and the
-[Linux package job](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/41447022620/job/125282572505)
+[Linux package job](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/41447022620/job/125282572505)
 in 6m35s. These are CI durations, not comparative performance benchmarks.
 Windows uploads its portable ZIP; EXE/MSI are built and audited by that workflow
 but not uploaded. Linux uploads the AppImage. No release was published.

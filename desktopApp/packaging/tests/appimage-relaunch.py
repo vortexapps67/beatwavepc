@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real packaged BitChord GUI/helper test on a private X11/Xvfb display; no accounts or install privileges."""
+"""Real packaged BeatWave GUI/helper test on a private X11/Xvfb display; no accounts or install privileges."""
 import argparse
 import ctypes as C
 import ctypes.util
@@ -23,14 +23,14 @@ args = parser.parse_args()
 image = args.appimage.resolve(); old_image = (args.old or image).resolve()
 output = args.output.resolve(); output.mkdir(parents=True, exist_ok=False)
 extract = output / 'metadata'; extract.mkdir()
-for pattern in ['usr/lib/app/desktopApp*.jar', 'usr/lib/app/BitChord.cfg']:
+for pattern in ['usr/lib/app/desktopApp*.jar', 'usr/lib/app/BeatWave.cfg']:
     subprocess.run([str(image), '--appimage-extract', pattern], cwd=extract, stdout=subprocess.DEVNULL, check=True)
 jar, = (extract / 'squashfs-root/usr/lib/app').glob('desktopApp*.jar')
 with zipfile.ZipFile(jar) as archive:
     helper_bytes = archive.read('updater/appimage-update.sh')
     ui_bytes = archive.read('updater/linux-updater-ui.sh')
-config = (extract / 'squashfs-root/usr/lib/app/BitChord.cfg').read_text()
-version, = [line.split('=', 2)[-1] for line in config.splitlines() if line.startswith('java-options=-Dbitchord.version=')]
+config = (extract / 'squashfs-root/usr/lib/app/BeatWave.cfg').read_text()
+version, = [line.split('=', 2)[-1] for line in config.splitlines() if line.startswith('java-options=-Dbeatwave.version=')]
 
 class Attributes(C.Structure):
     _fields_ = [('x', C.c_int), ('y', C.c_int), ('width', C.c_int), ('height', C.c_int), ('border_width', C.c_int), ('depth', C.c_int),
@@ -65,7 +65,7 @@ def windows(case):
             name = C.c_char_p()
             if not x.XFetchName(display, window, C.byref(name)): continue
             title = name.value.decode(errors='replace') if name.value else ''; x.XFree(name)
-            if title != 'BitChord': continue
+            if title != 'BeatWave': continue
             attributes = Attributes()
             if not x.XGetWindowAttributes(display, window, C.byref(attributes)) or attributes.map_state != 2 or attributes.width <= 0 or attributes.height <= 0: continue
             kind = C.c_ulong(); fmt = C.c_int(); n = C.c_ulong(); remaining = C.c_ulong(); data = C.POINTER(C.c_ubyte)()
@@ -132,10 +132,10 @@ results = {'target_version': version, 'normal_runtime': normal, 'extract_and_run
 for mode in args.cases:
     case = output / mode; case.mkdir(); installation = case / 'installation with spaces'; installation.mkdir()
     (case / 'home').mkdir()
-    operation = case / ('bitchord-update-helper-fixture' if mode == 'legacy' else 'state-operation'); operation.mkdir(mode=0o700)
+    operation = case / ('beatwave-update-helper-fixture' if mode == 'legacy' else 'state-operation'); operation.mkdir(mode=0o700)
     ready = operation / ('window-ready-00000000-0000-4000-8000-000000000000' if mode == 'legacy' else 'window-ready')
     token = os.urandom(16).hex()
-    current = installation / 'BitChord Test.AppImage'; staged = installation / 'staged.AppImage'
+    current = installation / 'BeatWave Test.AppImage'; staged = installation / 'staged.AppImage'
     backup = installation / ('previous.AppImage' if mode == 'legacy' else current.name + '.previous-' + token)
     shutil.copy2(old_image, current); shutil.copy2(image, staged)
     if mode == 'crash':

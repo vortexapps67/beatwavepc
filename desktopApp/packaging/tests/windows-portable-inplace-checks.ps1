@@ -1,8 +1,8 @@
 param([string]$RealArchive = '')
 $ErrorActionPreference = 'Stop'
 # Real filesystem integration test on Windows, using a synthetic package with
-# the same BitChord/ launcher, marker and app-config layout as the release ZIP.
-# No actual BitChord process is installed or launched.
+# the same BeatWave/ launcher, marker and app-config layout as the release ZIP.
+# No actual BeatWave process is installed or launched.
 $helper = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../src/main/resources/updater/windows-portable-update.ps1'))
 $tokens = $null
 $parseErrors = $null
@@ -11,18 +11,18 @@ if ($parseErrors.Count) { throw "Portable helper PowerShell syntax error: $($par
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$testRoot = Join-Path $env:RUNNER_TEMP ("bitchord-inplace-" + [guid]::NewGuid().ToString('N'))
-$portable = Join-Path $testRoot 'PortableBitChord'
+$testRoot = Join-Path $env:RUNNER_TEMP ("beatwave-inplace-" + [guid]::NewGuid().ToString('N'))
+$portable = Join-Path $testRoot 'PortableBeatWave'
 $operation = Join-Path $testRoot 'operations'
 $source = Join-Path $testRoot 'bundle'
-$packageDirectory = Join-Path $source 'BitChord'
+$packageDirectory = Join-Path $source 'BeatWave'
 $zipPath = Join-Path $operation 'verified-portable.zip'
 New-Item -ItemType Directory -Force -Path $portable, $operation, $packageDirectory | Out-Null
 function Populate-Root([string]$root, [string]$version) {
     New-Item -ItemType Directory -Force -Path (Join-Path $root 'app') | Out-Null
-    Set-Content -LiteralPath (Join-Path $root 'BitChord.exe') -Value $version
-    Set-Content -LiteralPath (Join-Path $root '.bitchord-portable') -Value 'portable'
-    Set-Content -LiteralPath (Join-Path $root 'app/BitChord.cfg') -Value "version=$version"
+    Set-Content -LiteralPath (Join-Path $root 'BeatWave.exe') -Value $version
+    Set-Content -LiteralPath (Join-Path $root '.beatwave-portable') -Value 'portable'
+    Set-Content -LiteralPath (Join-Path $root 'app/BeatWave.cfg') -Value "version=$version"
 }
 function Run-Helper([string]$archive, [string]$target, [string]$op, [switch]$SimulateFailure,
     [Diagnostics.Process]$Launcher = $null) {
@@ -50,21 +50,21 @@ try {
     $code = Run-Helper $zipPath $portable $operation
     if ($code -ne 0) { throw "Portable in-place helper failed with exit $code" }
     if (Test-Path -LiteralPath $zipPath) { throw 'Verified ZIP remained in completed updater operation' }
-    if ((Get-Content -LiteralPath (Join-Path $portable 'BitChord.exe') -Raw).Trim() -ne 'new') {
+    if ((Get-Content -LiteralPath (Join-Path $portable 'BeatWave.exe') -Raw).Trim() -ne 'new') {
         throw 'New portable executable was not installed at original folder path'
     }
     $backupFile = Join-Path $operation 'backup.path'
     if (-not (Test-Path -LiteralPath $backupFile)) { throw 'Backup path was not recorded' }
     $backup = (Get-Content -LiteralPath $backupFile -Raw).Trim()
     if (-not (Test-Path -LiteralPath $backup) -or
-        (Get-Content -LiteralPath (Join-Path $backup 'BitChord.exe') -Raw).Trim() -ne 'old' -or
+        (Get-Content -LiteralPath (Join-Path $backup 'BeatWave.exe') -Raw).Trim() -ne 'old' -or
         (Get-Content -LiteralPath (Join-Path $backup 'personal-notes.txt') -Raw).Trim() -ne 'keep-user-files') {
         throw 'Old application directory and user-added files were not preserved in backup'
     }
     Write-Output "PASS: same portable path replaced, rollback folder retained: $backup"
 
-    # A real jpackage app has a small BitChord.exe launcher parent around the
-    # JVM process. The launcher can keep BitChord.exe mapped after the JVM PID
+    # A real jpackage app has a small BeatWave.exe launcher parent around the
+    # JVM process. The launcher can keep BeatWave.exe mapped after the JVM PID
     # exits. This lock deliberately outlives the helper's old rename retry
     # window, proving that the explicit launcher identity is awaited.
     $launcherRoot = Join-Path $testRoot 'LauncherCase'
@@ -84,7 +84,7 @@ try {
 } finally { $hold.Dispose() }
 '@ | Set-Content -LiteralPath $launcherScript -Encoding utf8
     $launcher = Start-Process -FilePath (Join-Path $PSHOME 'pwsh.exe') -ArgumentList @(
-        '-NoProfile', '-File', $launcherScript, '-OldFile', (Join-Path $launcherRoot 'BitChord.exe'),
+        '-NoProfile', '-File', $launcherScript, '-OldFile', (Join-Path $launcherRoot 'BeatWave.exe'),
         '-Marker', $launcherReady) -PassThru
     try {
         $started = [DateTime]::UtcNow
@@ -95,7 +95,7 @@ try {
         }
         $code = Run-Helper $launcherZip $launcherRoot $launcherOp -Launcher $launcher
         if ($code -ne 0 -or
-            (Get-Content -LiteralPath (Join-Path $launcherRoot 'BitChord.exe') -Raw).Trim() -ne 'new') {
+            (Get-Content -LiteralPath (Join-Path $launcherRoot 'BeatWave.exe') -Raw).Trim() -ne 'new') {
             throw 'Portable helper did not wait for the jpackage launcher identity'
         }
         Write-Output 'PASS: jpackage launcher parent exited before portable folder replacement'
@@ -122,7 +122,7 @@ try {
             Set-Content -LiteralPath $marker -Value 'locked'
             Start-Sleep -Seconds 7
         } finally { $hold.Dispose() }
-    } -ArgumentList (Join-Path $lockedRoot 'BitChord.exe'), $lockReady
+    } -ArgumentList (Join-Path $lockedRoot 'BeatWave.exe'), $lockReady
     try {
         $started = [DateTime]::UtcNow
         while (-not (Test-Path -LiteralPath $lockReady)) {
@@ -132,7 +132,7 @@ try {
         }
         $code = Run-Helper $lockedZip $lockedRoot $lockedOp
         if ($code -ne 0 -or
-            (Get-Content -LiteralPath (Join-Path $lockedRoot 'BitChord.exe') -Raw).Trim() -ne 'new') {
+            (Get-Content -LiteralPath (Join-Path $lockedRoot 'BeatWave.exe') -Raw).Trim() -ne 'new') {
             throw 'Portable in-place update failed to retry a transient file lock'
         }
         if (Test-Path -LiteralPath $lockedZip) { throw 'Locked case retained staged ZIP' }
@@ -143,9 +143,9 @@ try {
     }
 
     # Historical release workflow archives the whole Gradle path rather than
-    # a single BitChord/ directory. The helper must discover the launcher.
+    # a single BeatWave/ directory. The helper must discover the launcher.
     $nestedSource = Join-Path $testRoot 'nested-bundle'
-    $nestedApp = Join-Path $nestedSource 'desktopApp/build/compose/binaries/main/app/BitChord'
+    $nestedApp = Join-Path $nestedSource 'desktopApp/build/compose/binaries/main/app/BeatWave'
     Populate-Root $nestedApp 'nested-new'
     $nestedRoot = Join-Path $testRoot 'NestedCase'
     $nestedOp = Join-Path $testRoot 'nested-operation'
@@ -155,10 +155,10 @@ try {
     [IO.Compression.ZipFile]::CreateFromDirectory($nestedSource, $nestedZip)
     $code = Run-Helper $nestedZip $nestedRoot $nestedOp
     if ($code -ne 0 -or
-        (Get-Content -LiteralPath (Join-Path $nestedRoot 'BitChord.exe') -Raw).Trim() -ne 'nested-new') {
+        (Get-Content -LiteralPath (Join-Path $nestedRoot 'BeatWave.exe') -Raw).Trim() -ne 'nested-new') {
         throw 'Nested Gradle path portable ZIP was not installed in original directory'
     }
-    Write-Output 'PASS: nested Gradle-path archive root detected from BitChord.exe'
+    Write-Output 'PASS: nested Gradle-path archive root detected from BeatWave.exe'
 
     # Ambiguous executables must never select a random directory.
     $ambiguousSource = Join-Path $testRoot 'ambiguous-bundle'
@@ -172,7 +172,7 @@ try {
     [IO.Compression.ZipFile]::CreateFromDirectory($ambiguousSource, $ambiguousZip)
     $code = Run-Helper $ambiguousZip $ambiguousRoot $ambiguousOp
     if ($code -eq 0 -or
-        (Get-Content -LiteralPath (Join-Path $ambiguousRoot 'BitChord.exe') -Raw).Trim() -ne 'unchanged') {
+        (Get-Content -LiteralPath (Join-Path $ambiguousRoot 'BeatWave.exe') -Raw).Trim() -ne 'unchanged') {
         throw 'Ambiguous archive was installed instead of rejected'
     }
     Write-Output 'PASS: ambiguous executable roots rejected'
@@ -185,7 +185,7 @@ try {
     [IO.Compression.ZipFile]::CreateFromDirectory($source, $failureZip)
     $code = Run-Helper $failureZip $failureRoot $failureOp -SimulateFailure
     if ($code -ne 1 -or
-        (Get-Content -LiteralPath (Join-Path $failureRoot 'BitChord.exe') -Raw).Trim() -ne 'original') {
+        (Get-Content -LiteralPath (Join-Path $failureRoot 'BeatWave.exe') -Raw).Trim() -ne 'original') {
         throw 'Simulated failure did not roll back to the original portable folder'
     }
     if (Test-Path -LiteralPath $failureZip) { throw 'Verified ZIP remained after failed swap' }
@@ -198,11 +198,11 @@ try {
     $unsafeZip = Join-Path $unsafeOp 'verified-portable.zip'
     $archive = [IO.Compression.ZipFile]::Open($unsafeZip, [IO.Compression.ZipArchiveMode]::Create)
     try {
-        [void]$archive.CreateEntry('BitChord/../escape.txt')
+        [void]$archive.CreateEntry('BeatWave/../escape.txt')
     } finally { $archive.Dispose() }
     $code = Run-Helper $unsafeZip $unsafeRoot $unsafeOp
     if ($code -ne 1 -or
-        (Get-Content -LiteralPath (Join-Path $unsafeRoot 'BitChord.exe') -Raw).Trim() -ne 'safe-old' -or
+        (Get-Content -LiteralPath (Join-Path $unsafeRoot 'BeatWave.exe') -Raw).Trim() -ne 'safe-old' -or
         (Test-Path -LiteralPath (Join-Path $testRoot 'escape.txt'))) {
         throw 'Unsafe ZIP path affected existing portable folder'
     }
@@ -225,7 +225,7 @@ try {
             $diagnostic = Get-Content -LiteralPath (Join-Path $realOp 'status') -Raw -ErrorAction SilentlyContinue
             throw "Real packaged portable ZIP failed in-place swap (exit $code, status=$diagnostic)"
         }
-        foreach ($required in @('BitChord.exe', '.bitchord-portable', 'app/BitChord.cfg')) {
+        foreach ($required in @('BeatWave.exe', '.beatwave-portable', 'app/BeatWave.cfg')) {
             if (-not (Test-Path -LiteralPath (Join-Path $realRoot $required) -PathType Leaf)) {
                 throw "Real packaged portable update omitted $required"
             }

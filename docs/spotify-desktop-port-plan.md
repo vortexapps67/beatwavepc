@@ -1,6 +1,6 @@
 # Spotify desktop integration port
 
-Source of truth: BitChord Mobile release `v1.8.1`.
+Source of truth: BeatWave Mobile release `v1.8.1`.
 
 ## Porting rules
 

@@ -13,12 +13,12 @@ TOOL=${3:-appimagetool}
 # Can be supplied as the 4th argument or via APPIMAGETOOL_RUNTIME_FILE environment variable.
 RUNTIME_FILE=${4:-${APPIMAGETOOL_RUNTIME_FILE:-}}
 
-[ -x "$APP_DIR_SRC/bin/BitChord" ] || { echo "no launcher in $APP_DIR_SRC" >&2; exit 1; }
+[ -x "$APP_DIR_SRC/bin/BeatWave" ] || { echo "no launcher in $APP_DIR_SRC" >&2; exit 1; }
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
-APPDIR="$STAGE/BitChord.AppDir"
+APPDIR="$STAGE/BeatWave.AppDir"
 
 mkdir -p "$APPDIR/usr"
 cp -a "$APP_DIR_SRC/." "$APPDIR/usr/"
@@ -26,8 +26,8 @@ cp -a "$APP_DIR_SRC/." "$APPDIR/usr/"
 # The mount point differs every run, so nothing may be hard-coded.
 cat > "$APPDIR/AppRun" <<'APPRUN'
 #!/bin/sh
-case "${BITCHORD_PERF_DIAGNOSTICS:-}" in
-    1|[Tt][Rr][Uu][Ee]) export BITCHORD_APPRUN_EPOCH_MS="$(date +%s%3N)" ;;
+case "${BEATWAVE_PERF_DIAGNOSTICS:-}" in
+    1|[Tt][Rr][Uu][Ee]) export BEATWAVE_APPRUN_EPOCH_MS="$(date +%s%3N)" ;;
 esac
 HERE="$(dirname "$(readlink -f "$0")")"
 
@@ -42,25 +42,25 @@ esac
 # Cap glibc malloc arenas to limit per-thread native heap fragmentation across JVM/FFmpeg/Skiko/WebKit threads.
 export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 
-exec "$HERE/usr/bin/BitChord" "$@"
+exec "$HERE/usr/bin/BeatWave" "$@"
 APPRUN
 chmod +x "$APPDIR/AppRun"
 
-cat > "$APPDIR/bitchord.desktop" <<'DESKTOP'
+cat > "$APPDIR/beatwave.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=BitChord
+Name=BeatWave
 GenericName=Music Player
 Comment=Aesthetic YouTube Music client
-Exec=BitChord
-Icon=bitchord
+Exec=BeatWave
+Icon=beatwave
 Categories=AudioVideo;Audio;Player;
 Terminal=false
-StartupWMClass=com-music-bitchord-desktop-MainKt
+StartupWMClass=com-music-beatwave-desktop-MainKt
 DESKTOP
 
 # appimagetool reads the icon by the desktop entry; the desktop reads .DirIcon.
-cp "$ROOT/desktopApp/packaging/icons/AppIcon.png" "$APPDIR/bitchord.png"
+cp "$ROOT/desktopApp/packaging/icons/AppIcon.png" "$APPDIR/beatwave.png"
 cp "$ROOT/desktopApp/packaging/icons/AppIcon.png" "$APPDIR/.DirIcon"
 
 mkdir -p "$(dirname "$OUT")"

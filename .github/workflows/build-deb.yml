@@ -63,20 +63,20 @@ jobs:
 
       - name: Run desktop tests
         if: ${{ inputs.run_tests }}
-        run: ./gradlew :shared:jvmTest :desktopApp:test "-Pbitchord.version=${{ inputs.version }}"
+        run: ./gradlew :shared:jvmTest :desktopApp:test "-Pbeatwave.version=${{ inputs.version }}"
 
       - name: Build Linux distributable and DEB
         run: |
           ./gradlew :desktopApp:createDistributable :desktopApp:packageDeb \
-            "-Pbitchord.version=${{ inputs.version }}"
+            "-Pbeatwave.version=${{ inputs.version }}"
 
       - name: Build AppImage
         shell: bash
         run: |
           mkdir -p dist
           desktopApp/packaging/appimage.sh \
-            desktopApp/build/compose/binaries/main/app/BitChord \
-            "dist/BitChord-${{ inputs.version }}-linux-x86_64.AppImage" \
+            desktopApp/build/compose/binaries/main/app/BeatWave \
+            "dist/BeatWave-${{ inputs.version }}-linux-x86_64.AppImage" \
             "$PWD/appimagetool.AppImage"
 
       - name: Collect DEB
@@ -87,14 +87,14 @@ jobs:
             echo "No .deb package found"
             exit 1
           fi
-          cp "$deb" "dist/BitChord-${{ inputs.version }}-linux-amd64.deb"
-          chmod +x "dist/BitChord-${{ inputs.version }}-linux-x86_64.AppImage"
+          cp "$deb" "dist/BeatWave-${{ inputs.version }}-linux-amd64.deb"
+          chmod +x "dist/BeatWave-${{ inputs.version }}-linux-x86_64.AppImage"
           ls -lh dist
 
       - name: Upload DEB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BitChord-DEB-${{ inputs.version }}
+          name: BeatWave-DEB-${{ inputs.version }}
           path: dist/*.deb
           if-no-files-found: error
           retention-days: 14
@@ -102,7 +102,7 @@ jobs:
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BitChord-AppImage-${{ inputs.version }}
+          name: BeatWave-AppImage-${{ inputs.version }}
           path: dist/*.AppImage
           if-no-files-found: error
           retention-days: 14

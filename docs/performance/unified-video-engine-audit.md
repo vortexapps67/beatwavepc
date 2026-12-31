@@ -1,6 +1,6 @@
 # Desktop video engine audit
 
-Baseline: `87ada9ada74e385a8bc168ffeca7d4b32aa43e23` on `1.9.3-phase-1`, the merge of [PR #156](https://github.com/Bntagaaa/BitChord-Desktop-Revived/pull/156). The workspace snapshot matched the fetched commit. The separate experimental branch ended at `d2468fe7`; it was inspected without merging.
+Baseline: `87ada9ada74e385a8bc168ffeca7d4b32aa43e23` on `1.9.3-phase-1`, the merge of [PR #156](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/pull/156). The workspace snapshot matched the fetched commit. The separate experimental branch ended at `d2468fe7`; it was inspected without merging.
 
 The investigation of 1080p retention after the unification used the later PR #157 baseline `f0a0c27e`. The [Music Video memory investigation](music-video-memory-investigation.md) traces frame ownership through FFmpeg, Skia, Compose, the system allocator and the graphics driver, and records before/after close measurements.
 
@@ -36,6 +36,6 @@ Provider and cache boundaries:
 ## Previous fixes and evidence
 
 - `21aea906` and `760f634b` introduced recycled motion buffers and retained backdrop snapshots. `ee9cb1d0` removed a process-lifetime URL/path map. `9a2e9c38` and `10962783` suspend the older motion views when hidden. `d6fc6416` and `45ee7165` preserve Home artwork and content across player overlays. Existing unit coverage includes music-video attachment and clock tests, motion buffer rotation, Home retention, window placement and memory policy.
-- The [MediaMP branch checks](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/44744721371) passed Linux and Windows desktop unit/package checks. Their steps do not test a real Wayland or Windows GPU presenting a video frame.
-- An earlier [experimental Linux compile](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/44100963151) hit Maven Central HTTP 429 during dependency resolution. A later [experimental Windows run](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/44744527873) failed four AutoMix and loop-renderer tests. Those failures are separate from the startup black-screen issue.
+- The [MediaMP branch checks](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/44744721371) passed Linux and Windows desktop unit/package checks. Their steps do not test a real Wayland or Windows GPU presenting a video frame.
+- An earlier [experimental Linux compile](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/44100963151) hit Maven Central HTTP 429 during dependency resolution. A later [experimental Windows run](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/44744527873) failed four AutoMix and loop-renderer tests. Those failures are separate from the startup black-screen issue.
 - The experimental branch integrates MediaMP/libmpv only for the generic artist hero and music video. `cf1556cb` and `ba5d709f` add fit/crop and readiness handling, `48c33559` schedules redraw while warming, and `2b66687e` fixes a paused startup deadlock. The readiness helper queries estimated frame number or picture type. Both can advance while the visible surface is black. `hwdec=auto-safe` requests hardware decode without verifying it. The branch-wide fallback switch and separate player ownership leave per-session recovery and unified lifetimes unresolved.

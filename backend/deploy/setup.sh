@@ -2,14 +2,14 @@
 # One-shot installer for the Listen Together server on an Oracle Cloud
 # (or any Ubuntu 22.04/24.04) VM. Safe to re-run: it rebuilds and restarts.
 #
-#   sudo DOMAIN=jam.bitchord.kushagrasingh.in bash deploy/setup.sh
+#   sudo DOMAIN=jam.beatwave.kushagrasingh.in bash deploy/setup.sh
 #
 # Run it from the backend/ directory of a checkout on the VM. The DNS A record
 # for $DOMAIN must already point at this VM, or Caddy cannot get a certificate.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
-DOMAIN="${DOMAIN:?set DOMAIN, e.g. DOMAIN=jam.bitchord.kushagrasingh.in}"
+DOMAIN="${DOMAIN:?set DOMAIN, e.g. DOMAIN=jam.beatwave.kushagrasingh.in}"
 GO_VERSION="${GO_VERSION:-1.27.0}"
 BACKEND_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -32,19 +32,19 @@ if ! /usr/local/go/bin/go version 2>/dev/null | grep -q "go$GO_VERSION"; then
 fi
 
 echo "== build"
-id bitchord >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin bitchord
-install -d -o bitchord -g bitchord /opt/bitchord-jam
-(cd "$BACKEND_DIR" && /usr/local/go/bin/go build -o /opt/bitchord-jam/server .)
-chown bitchord:bitchord /opt/bitchord-jam/server
+id beatwave >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin beatwave
+install -d -o beatwave -g beatwave /opt/beatwave-jam
+(cd "$BACKEND_DIR" && /usr/local/go/bin/go build -o /opt/beatwave-jam/server .)
+chown beatwave:beatwave /opt/beatwave-jam/server
 
 echo "== service"
-install -m 644 "$BACKEND_DIR/deploy/bitchord-jam.service" /etc/systemd/system/bitchord-jam.service
+install -m 644 "$BACKEND_DIR/deploy/beatwave-jam.service" /etc/systemd/system/beatwave-jam.service
 systemctl daemon-reload
-systemctl enable bitchord-jam
-systemctl restart bitchord-jam
-install -m 644 "$BACKEND_DIR/deploy/bitchord-keepalive.service" /etc/systemd/system/bitchord-keepalive.service
+systemctl enable beatwave-jam
+systemctl restart beatwave-jam
+install -m 644 "$BACKEND_DIR/deploy/beatwave-keepalive.service" /etc/systemd/system/beatwave-keepalive.service
 systemctl daemon-reload
-systemctl enable --now bitchord-keepalive
+systemctl enable --now beatwave-keepalive
 
 echo "== caddy (HTTPS + WebSocket proxy)"
 if ! command -v caddy >/dev/null; then
@@ -59,8 +59,8 @@ if ! cmp -s /tmp/Caddyfile /etc/caddy/Caddyfile; then
 fi
 
 echo "== deploy hook"
-echo "$DOMAIN" > /etc/bitchord-domain
-install -m 755 "$BACKEND_DIR/deploy/bitchord-deploy.sh" /usr/local/sbin/bitchord-deploy
+echo "$DOMAIN" > /etc/beatwave-domain
+install -m 755 "$BACKEND_DIR/deploy/beatwave-deploy.sh" /usr/local/sbin/beatwave-deploy
 
 echo "== firewall"
 # Oracle's Ubuntu images ship an iptables REJECT rule that blocks everything

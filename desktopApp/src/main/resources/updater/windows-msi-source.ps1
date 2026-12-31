@@ -6,12 +6,12 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # A legacy jpackage setup registers %TEMP%\<random>.tmp\main.msi as its
-# source. This location can become stale. Only repair an installed BitChord
+# source. This location can become stale. Only repair an installed BeatWave
 # ProductCode with an identical, still-present main.msi; never guess a folder.
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class BitChordMsiSourceNative {
+public static class BeatWaveMsiSourceNative {
     [DllImport("msi.dll", CharSet=CharSet.Unicode, EntryPoint="MsiQueryProductStateW")]
     public static extern int InstalledState(string product);
     [DllImport("msi.dll", CharSet=CharSet.Unicode, EntryPoint="MsiSourceListAddSourceExW")]
@@ -33,7 +33,7 @@ function Read-Property($database, [string]$name) {
     } finally { $null = $view.Close() }
 }
 
-function Read-BitChordMsi([string]$path, $installer) {
+function Read-BeatWaveMsi([string]$path, $installer) {
     try {
         $item = Get-Item -LiteralPath $path -ErrorAction Stop
         if ($item.PSIsContainer -or $item.Length -lt 100000 -or
@@ -49,7 +49,7 @@ function Read-BitChordMsi([string]$path, $installer) {
         }
         if ($product -notmatch '^\{[a-fA-F0-9-]{36}\}$' -or
             $upgrade.Trim('{}') -ine '8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913' -or
-            [BitChordMsiSourceNative]::InstalledState($product) -ne 5) { return $null }
+            [BeatWaveMsiSourceNative]::InstalledState($product) -ne 5) { return $null }
         # An installed MSI instance must agree with the candidate's native version.
         $installedVersion = try { [string]$installer.ProductInfo($product, 'VersionString') } catch { '' }
         if ($installedVersion -and $installedVersion -ne $version) { return $null }
@@ -60,9 +60,9 @@ function Read-BitChordMsi([string]$path, $installer) {
 function Repair-LegacyTempSource {
     if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) { throw 'LOCALAPPDATA is unavailable' }
     if (-not $CacheRoot) {
-        $CacheRoot = Join-Path $env:LOCALAPPDATA 'BitChordUpdater\PackageCache'
+        $CacheRoot = Join-Path $env:LOCALAPPDATA 'BeatWaveUpdater\PackageCache'
     }
-    $installation = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'BitChord')).TrimEnd('\') + '\'
+    $installation = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'BeatWave')).TrimEnd('\') + '\'
     if (-not $SearchRoots -or $SearchRoots.Count -eq 0) {
         $SearchRoots = @($env:TEMP, (Join-Path $env:LOCALAPPDATA 'Temp'), $CacheRoot)
     }
@@ -87,7 +87,7 @@ function Repair-LegacyTempSource {
     if ($paths.Count -eq 0) { Write-Output 'msi-source-repair-skipped no-main-msi-found'; return }
 
     $installer = New-Object -ComObject WindowsInstaller.Installer
-    $matches = @($paths | ForEach-Object { Read-BitChordMsi $_ $installer } | Where-Object { $null -ne $_ })
+    $matches = @($paths | ForEach-Object { Read-BeatWaveMsi $_ $installer } | Where-Object { $null -ne $_ })
     if ($matches.Count -eq 0) { Write-Output 'msi-source-repair-skipped no-installed-product-match'; return }
     $codes = @($matches | ForEach-Object { $_.Product.ToUpperInvariant() } | Select-Object -Unique)
     if ($codes.Count -ne 1) { Write-Output 'msi-source-repair-skipped ambiguous-installed-products'; return }
@@ -98,7 +98,7 @@ function Repair-LegacyTempSource {
     $destination = Join-Path $destinationDir 'main.msi'
     $cacheFull = [IO.Path]::GetFullPath($destination)
     if ($cacheFull.StartsWith($installation, [StringComparison]::OrdinalIgnoreCase)) {
-        throw 'MSI cache must be outside the BitChord installation directory'
+        throw 'MSI cache must be outside the BeatWave installation directory'
     }
     New-Item -ItemType Directory -Force -Path $destinationDir | Out-Null
     if (Test-Path -LiteralPath $destination) {
@@ -124,14 +124,14 @@ function Repair-LegacyTempSource {
     }
     $registered = $false
     foreach ($context in @(2, 1, 4)) { # current user unmanaged, managed, machine
-        $code = [BitChordMsiSourceNative]::AddSource($selected.Product, $null, [uint32]$context,
+        $code = [BeatWaveMsiSourceNative]::AddSource($selected.Product, $null, [uint32]$context,
             1, ($destinationDir.TrimEnd('\') + '\'), 1) # MSISOURCETYPE_NETWORK | MSICODE_PRODUCT
         if ($code -ne 0) { continue }
-        $name = [BitChordMsiSourceNative]::SetInfo($selected.Product, $null, [uint32]$context,
+        $name = [BeatWaveMsiSourceNative]::SetInfo($selected.Product, $null, [uint32]$context,
             0, 'PackageName', 'main.msi')
         if ($name -ne 0) { throw "MSI source name registration failed with code $name" }
         # An earlier jpackage Temp path may still be LastUsedSource.
-        $reset = [BitChordMsiSourceNative]::ForceResolution($selected.Product, $null, [uint32]$context, 0)
+        $reset = [BeatWaveMsiSourceNative]::ForceResolution($selected.Product, $null, [uint32]$context, 0)
         if ($reset -ne 0) { throw "MSI stale source reset failed with code $reset" }
         $registered = $true
         break

@@ -36,7 +36,7 @@ function Get-MsiProperty([string]$file, [string]$name) {
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class BitChordInstallStateTest {
+public static class BeatWaveInstallStateTest {
     [DllImport("msi.dll", CharSet=CharSet.Unicode, EntryPoint="MsiQueryProductStateW")]
     public static extern int Get(string product);
 }
@@ -46,14 +46,14 @@ $native = Get-MsiProperty $CurrentMsi 'ProductVersion'
 $newCode = Get-MsiProperty $CurrentMsi 'ProductCode'
 if ($native -ne $ExpectedNativeVersion) { throw "Expected native version $ExpectedNativeVersion; found $native" }
 
-$operation = Join-Path $env:LOCALAPPDATA 'BitChordUpdater\operations\operation-ci-exe-upgrade'
+$operation = Join-Path $env:LOCALAPPDATA 'BeatWaveUpdater\operations\operation-ci-exe-upgrade'
 New-Item -ItemType Directory -Force -Path $operation | Out-Null
-$cfgPath = Join-Path $env:LOCALAPPDATA 'BitChord\app\BitChord.cfg'
+$cfgPath = Join-Path $env:LOCALAPPDATA 'BeatWave\app\BeatWave.cfg'
 $held = $null
 $oldCode = $null
 try {
-    # Install the actual previous published BitChord setup EXE (1.10.1).
-    Write-Output "Installing previous BitChord $PreviousVersion from $PreviousExe ..."
+    # Install the actual previous published BeatWave setup EXE (1.10.1).
+    Write-Output "Installing previous BeatWave $PreviousVersion from $PreviousExe ..."
     $old = Start-Process -FilePath $PreviousExe -ArgumentList '--quiet' -PassThru
     if (-not $old.WaitForExit(300000)) {
         try { $old.Kill() } catch {}
@@ -65,22 +65,22 @@ try {
         throw "Previous setup EXE did not create $cfgPath"
     }
     $oldCfg = Get-Content -LiteralPath $cfgPath -Raw
-    if (-not $oldCfg.Contains("-Dbitchord.version=$PreviousVersion")) {
-        throw "Previous install config did not contain -Dbitchord.version=$PreviousVersion"
+    if (-not $oldCfg.Contains("-Dbeatwave.version=$PreviousVersion")) {
+        throw "Previous install config did not contain -Dbeatwave.version=$PreviousVersion"
     }
 
     # Locate the installed 1.10.1 ProductCode from its cached MSI.
-    $legacyCache = Join-Path $env:LOCALAPPDATA 'BitChordUpdater\PackageCache'
+    $legacyCache = Join-Path $env:LOCALAPPDATA 'BeatWaveUpdater\PackageCache'
     $oldCachedMsi = Get-ChildItem -LiteralPath $legacyCache -Filter 'main.msi' -Recurse -File -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $oldCachedMsi) { throw "Previous setup did not populate $legacyCache" }
     $oldCode = Get-MsiProperty $oldCachedMsi.FullName 'ProductCode'
-    if ([BitChordInstallStateTest]::Get($oldCode) -ne 5) {
+    if ([BeatWaveInstallStateTest]::Get($oldCode) -ne 5) {
         throw "Previous MSI ProductCode $oldCode is not installed."
     }
     Write-Output "Verified previous installation: version=$PreviousVersion product=$oldCode"
 
-    # Keep the updater log open exactly as the external BitChord updater does.
+    # Keep the updater log open exactly as the external BeatWave updater does.
     $held = [IO.File]::Open((Join-Path $operation 'install.log'),
         [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::Write, [IO.FileShare]::Read)
     $held.WriteByte(65)
@@ -91,7 +91,7 @@ try {
     & $repairScript | ForEach-Object { Write-Output "preflight: $_" }
 
     # Upgrade directly to the new WiX Burn setup EXE.
-    $burnLog = Join-Path $env:RUNNER_TEMP 'bitChord-burn-upgrade-msi.log'
+    $burnLog = Join-Path $env:RUNNER_TEMP 'beatWave-burn-upgrade-msi.log'
     Write-Output "Upgrading to $ExpectedAppVersion ($ExpectedNativeVersion) via WiX Burn setup $CurrentExe ..."
     $next = Start-Process -FilePath $CurrentExe -ArgumentList "/quiet /norestart /log `"$burnLog`"" -PassThru
     if (-not $next.WaitForExit(300000)) {
@@ -100,23 +100,23 @@ try {
     }
     if ($next.ExitCode -notin @(0, 3010)) { throw "New WiX Burn setup.exe failed with $($next.ExitCode)" }
 
-    if ([BitChordInstallStateTest]::Get($newCode) -ne 5) { throw "New MSI ProductCode $newCode is not installed." }
-    if ([BitChordInstallStateTest]::Get($oldCode) -eq 5) { throw "Old MSI ProductCode $oldCode remains installed after upgrade." }
+    if ([BeatWaveInstallStateTest]::Get($newCode) -ne 5) { throw "New MSI ProductCode $newCode is not installed." }
+    if ([BeatWaveInstallStateTest]::Get($oldCode) -eq 5) { throw "Old MSI ProductCode $oldCode remains installed after upgrade." }
 
     # Verify the exact version marker checked by 1.10.1 windows-updater-host.ps1 before relaunch.
     if (-not (Test-Path -LiteralPath $cfgPath -PathType Leaf)) { throw "Missing $cfgPath after upgrade" }
     $newCfg = Get-Content -LiteralPath $cfgPath -Raw
-    if (-not $newCfg.Contains("-Dbitchord.version=$ExpectedAppVersion")) {
-        throw "Upgraded install config did not contain -Dbitchord.version=$ExpectedAppVersion"
+    if (-not $newCfg.Contains("-Dbeatwave.version=$ExpectedAppVersion")) {
+        throw "Upgraded install config did not contain -Dbeatwave.version=$ExpectedAppVersion"
     }
 
     # Verify WiX Burn cached the byte-identical release MSI under per-user Package Cache
-    # (outside %LOCALAPPDATA%\BitChord) so future upgrades never lose source.
+    # (outside %LOCALAPPDATA%\BeatWave) so future upgrades never lose source.
     $hash = (Get-FileHash -LiteralPath $CurrentMsi -Algorithm SHA256).Hash.ToLowerInvariant()
     $burnCacheRoot = Join-Path $env:LOCALAPPDATA 'Package Cache'
     $cached = $null
     if (Test-Path -LiteralPath $burnCacheRoot -PathType Container) {
-        $cached = Get-ChildItem -LiteralPath $burnCacheRoot -Filter 'BitChord.msi' -Recurse -File -ErrorAction SilentlyContinue |
+        $cached = Get-ChildItem -LiteralPath $burnCacheRoot -Filter 'BeatWave.msi' -Recurse -File -ErrorAction SilentlyContinue |
             Where-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash -ieq $hash } |
             Select-Object -First 1
     }
@@ -126,16 +126,16 @@ try {
     Write-Output "Real upgrade $PreviousVersion -> $ExpectedAppVersion (WiX Burn) passed; native=$native cached=$($cached.FullName)"
 } finally {
     if ($held) { $held.Dispose() }
-    if ([BitChordInstallStateTest]::Get($newCode) -eq 5) {
+    if ([BeatWaveInstallStateTest]::Get($newCode) -eq 5) {
         $removed = Start-Process -FilePath $CurrentExe -ArgumentList '/uninstall /quiet /norestart' -Wait -PassThru
-        Write-Output "New BitChord Burn cleanup exit code: $($removed.ExitCode)"
+        Write-Output "New BeatWave Burn cleanup exit code: $($removed.ExitCode)"
     }
-    if ([BitChordInstallStateTest]::Get($newCode) -eq 5) {
+    if ([BeatWaveInstallStateTest]::Get($newCode) -eq 5) {
         $removed = Start-Process msiexec.exe -ArgumentList "/x $newCode /qn /norestart" -Wait -PassThru
-        Write-Output "New BitChord MSI fallback cleanup exit code: $($removed.ExitCode)"
+        Write-Output "New BeatWave MSI fallback cleanup exit code: $($removed.ExitCode)"
     }
-    if ($oldCode -and [BitChordInstallStateTest]::Get($oldCode) -eq 5) {
+    if ($oldCode -and [BeatWaveInstallStateTest]::Get($oldCode) -eq 5) {
         $removed = Start-Process msiexec.exe -ArgumentList "/x $oldCode /qn /norestart" -Wait -PassThru
-        Write-Output "Old BitChord cleanup exit code: $($removed.ExitCode)"
+        Write-Output "Old BeatWave cleanup exit code: $($removed.ExitCode)"
     }
 }

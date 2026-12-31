@@ -6,7 +6,7 @@ on:
     paths:
       - "desktopApp/src/main/resources/updater/windows-portable-update.ps1"
       - "desktopApp/packaging/tests/windows-portable-inplace-checks.ps1"
-      - "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopUpdate*.kt"
+      - "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopUpdate*.kt"
       - ".github/workflows/windows-portable-inplace.yml"
   workflow_dispatch:
 

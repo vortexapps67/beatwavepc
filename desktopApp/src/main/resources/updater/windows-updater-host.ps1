@@ -65,7 +65,7 @@ function Read-Fields([string]$file) {
     return $values
 }
 # Only the backup recorded by the successful Portable worker may be deleted,
-# after the new BitChord window is confirmed. Never traverse junctions/links.
+# after the new BeatWave window is confirmed. Never traverse junctions/links.
 function Cleanup-ConfirmedPortableBackup {
     $record = Join-Path $operation 'worker-backup.path'
     if (-not (Test-Path -LiteralPath $record -PathType Leaf)) {
@@ -91,9 +91,9 @@ function Cleanup-ConfirmedPortableBackup {
         }
         Assert-NoReparseAncestors $backup
         Assert-Regular $backup -Directory
-        Assert-Regular (Join-Path $backup 'BitChord.exe')
-        Assert-Regular (Join-Path $backup '.bitchord-portable')
-        Assert-Regular (Join-Path $backup 'app/BitChord.cfg')
+        Assert-Regular (Join-Path $backup 'BeatWave.exe')
+        Assert-Regular (Join-Path $backup '.beatwave-portable')
+        Assert-Regular (Join-Path $backup 'app/BeatWave.cfg')
 
         # Enumerate a directory at a time: PowerShell recursive traversal may
         # enter junctions on some Windows versions. Refuse all reparse entries.
@@ -135,14 +135,14 @@ function Show-Updater {
     Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class BitChordUpdaterWindow {
+public static class BeatWaveUpdaterWindow {
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr handle, int command);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr handle);
 }
 '@
     [Windows.Forms.Application]::EnableVisualStyles()
     $script:form = New-Object Windows.Forms.Form
-    $form.Text = 'BitChord Updater'
+    $form.Text = 'BeatWave Updater'
     $form.ClientSize = New-Object Drawing.Size(520, 180)
     $form.StartPosition = 'CenterScreen'; $form.FormBorderStyle = 'FixedDialog'; $form.MaximizeBox = $false
     $form.ShowInTaskbar = $true
@@ -164,10 +164,10 @@ public static class BitChordUpdaterWindow {
     $form.Show()
     # A hidden-console STARTUPINFO can override the FIRST ShowWindow call.
     # Explicitly show only our form after it exists, never the console.
-    [void][BitChordUpdaterWindow]::ShowWindow($form.Handle, 5)
+    [void][BeatWaveUpdaterWindow]::ShowWindow($form.Handle, 5)
     $form.Activate()
     [Windows.Forms.Application]::DoEvents()
-    if (-not [BitChordUpdaterWindow]::IsWindowVisible($form.Handle)) { throw 'Native updater window could not be shown' }
+    if (-not [BeatWaveUpdaterWindow]::IsWindowVisible($form.Handle)) { throw 'Native updater window could not be shown' }
     Log "updater-window-visible hwnd=$($form.Handle)"
 }
 
@@ -181,11 +181,11 @@ try {
         $requestData.version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$') { throw 'Invalid update request' }
     $application = [IO.Path]::GetFullPath([string]$requestData.application)
     if (-not [IO.Path]::IsPathRooted([string]$requestData.application) -or
-        [IO.Path]::GetFileName($application) -ine 'BitChord.exe') { throw 'Invalid application launcher' }
+        [IO.Path]::GetFileName($application) -ine 'BeatWave.exe') { throw 'Invalid application launcher' }
     $appRoot = [IO.Path]::GetDirectoryName($application)
     Assert-NoReparseAncestors $appRoot
     Assert-Regular $application
-    Assert-Regular (Join-Path $appRoot 'app/BitChord.cfg')
+    Assert-Regular (Join-Path $appRoot 'app/BeatWave.cfg')
     if ($operation.Equals($appRoot, [StringComparison]::OrdinalIgnoreCase) -or
         $operation.StartsWith($appRoot.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Updater must run outside the installation' }
     if (Test-Path -LiteralPath (Join-Path $operation 'completed')) { throw 'Operation already completed; duplicate update refused' }
@@ -196,7 +196,7 @@ try {
     $packageName = if ($requestData.mode -eq 'portable') { 'verified-portable.zip' } else { 'verified-setup.exe' }
     $packageFile = Join-Path $payloadDir $packageName
     Assert-Regular $scriptFile; Assert-Regular $packageFile
-    if ($requestData.mode -eq 'portable') { Assert-Regular (Join-Path $appRoot '.bitchord-portable') }
+    if ($requestData.mode -eq 'portable') { Assert-Regular (Join-Path $appRoot '.beatwave-portable') }
     $tokens = $null; $parseErrors = $null
     [Management.Automation.Language.Parser]::ParseFile($scriptFile, [ref]$tokens, [ref]$parseErrors) > $null
     if ($parseErrors.Count) { throw "Bundled worker has a syntax error: $($parseErrors[0].Message)" }
@@ -206,7 +206,7 @@ try {
     $sha = [Security.Cryptography.SHA256]::Create()
     try { $key = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($application.ToLowerInvariant()))).Replace('-', '') }
     finally { $sha.Dispose() }
-    $mutex = [Threading.Mutex]::new($false, ('Local\BitChordUpdater-' + $key))
+    $mutex = [Threading.Mutex]::new($false, ('Local\BeatWaveUpdater-' + $key))
     try { $ownsMutex = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $ownsMutex = $true }
     if (-not $ownsMutex) { throw 'Another updater is already handling this installation' }
     $hostStart = ([DateTimeOffset](Get-Process -Id $PID).StartTime.ToUniversalTime()).ToUnixTimeMilliseconds()
@@ -218,12 +218,12 @@ try {
     [void](Alive ([long]$requestData.parentPid) ([long]$requestData.parentStartMillis))
     [void](Alive ([long]$requestData.launcherPid) ([long]$requestData.launcherStartMillis))
     [IO.File]::WriteAllText((Join-Path $operation 'armed'), 'armed', [Text.Encoding]::ASCII)
-    State 'waiting-for-app-exit' 'Waiting for BitChord to save and close...'
+    State 'waiting-for-app-exit' 'Waiting for BeatWave to save and close...'
     $deadline = [DateTime]::UtcNow.AddSeconds($WaitSeconds)
     while ((Alive ([long]$requestData.parentPid) ([long]$requestData.parentStartMillis)) -or
         (Alive ([long]$requestData.launcherPid) ([long]$requestData.launcherStartMillis))) {
         if (Test-Path -LiteralPath (Join-Path $operation 'abort')) { throw 'Update aborted before shutdown' }
-        if ([DateTime]::UtcNow -ge $deadline) { throw 'BitChord did not exit; installation left unchanged' }
+        if ([DateTime]::UtcNow -ge $deadline) { throw 'BeatWave did not exit; installation left unchanged' }
         Pause-UI
     }
     if (Test-Path -LiteralPath (Join-Path $operation 'abort')) { throw 'Update aborted before worker launch' }
@@ -262,16 +262,16 @@ try {
     if ($workerCode -ne 0) { throw "Installation failed or was cancelled: $workerStatus" }
     if ($workerStatus -like '*reboot-required*') {
         $result = 'reboot-required; no automatic app launch'; $resultCode = 2
-        State $result 'Windows needs a reboot to finish the update. BitChord was not relaunched.'
+        State $result 'Windows needs a reboot to finish the update. BeatWave was not relaunched.'
     } else {
         $expectedStatus = if ($requestData.mode -eq 'portable') { 'success-portable-replaced;*' } else { 'installer-reported-success;*' }
         if ($workerStatus -notlike $expectedStatus) { throw "Worker did not confirm replacement: $workerStatus" }
         State 'verifying-installed-version' 'Checking the installed version before restarting...'
         Assert-NoReparseAncestors $application; Assert-Regular $application
-        $cfg = Join-Path $appRoot 'app/BitChord.cfg'
+        $cfg = Join-Path $appRoot 'app/BeatWave.cfg'
         Assert-Regular $cfg
         if ((Get-Item -LiteralPath $cfg).Length -gt 1048576) { throw 'Invalid launcher config size' }
-        $versions = @([IO.File]::ReadAllLines($cfg) | Where-Object { $_ -match '^java-options=-Dbitchord\.version=' } | ForEach-Object { $_.Substring('java-options=-Dbitchord.version='.Length).Trim() })
+        $versions = @([IO.File]::ReadAllLines($cfg) | Where-Object { $_ -match '^java-options=-Dbeatwave\.version=' } | ForEach-Object { $_.Substring('java-options=-Dbeatwave.version='.Length).Trim() })
         if ($versions.Count -ne 1 -or $versions[0] -cne [string]$requestData.version) { throw 'Target version is not installed at the original path; refusing to relaunch an old or unrelated app' }
         $launchGuard = [IO.File]::Open((Join-Path $operation 'launch.requested'), [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::Read)
         $launchGuard.Dispose()
@@ -279,13 +279,13 @@ try {
         $start.FileName = $application; $start.WorkingDirectory = $appRoot; $start.UseShellExecute = $false
         if ($originalModulePath) { $start.EnvironmentVariables['PSModulePath'] = $originalModulePath }
         else { $start.EnvironmentVariables.Remove('PSModulePath') }
-        $start.EnvironmentVariables['BITCHORD_UPDATE_READY_FILE'] = Join-Path $operation 'window-ready'
-        $start.EnvironmentVariables['BITCHORD_UPDATE_TOKEN'] = [string]$requestData.token
-        $start.EnvironmentVariables['BITCHORD_UPDATE_EXPECTED_VERSION'] = [string]$requestData.version
-        $start.EnvironmentVariables['BITCHORD_UPDATE_EXPECTED_LAUNCHER'] = $application
+        $start.EnvironmentVariables['BEATWAVE_UPDATE_READY_FILE'] = Join-Path $operation 'window-ready'
+        $start.EnvironmentVariables['BEATWAVE_UPDATE_TOKEN'] = [string]$requestData.token
+        $start.EnvironmentVariables['BEATWAVE_UPDATE_EXPECTED_VERSION'] = [string]$requestData.version
+        $start.EnvironmentVariables['BEATWAVE_UPDATE_EXPECTED_LAUNCHER'] = $application
         $launchedAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
         $candidate = [Diagnostics.Process]::Start($start)
-        State 'waiting-for-updated-window' 'Opening the updated BitChord...'
+        State 'waiting-for-updated-window' 'Opening the updated BeatWave...'
         $ready = Join-Path $operation 'window-ready'
         $deadline = [DateTime]::UtcNow.AddSeconds($ReadySeconds)
         $confirmed = $false
@@ -305,7 +305,7 @@ try {
             }
             # Older target versions lack the handshake: observe only a NEW
             # visible window from the exact version-checked launcher instead.
-            foreach ($visible in @(Get-Process -Name 'BitChord' -ErrorAction SilentlyContinue)) {
+            foreach ($visible in @(Get-Process -Name 'BeatWave' -ErrorAction SilentlyContinue)) {
                 try {
                     if ($visible.Path -ieq $application -and $visible.MainWindowHandle -ne [IntPtr]::Zero -and
                         ([DateTimeOffset]$visible.StartTime.ToUniversalTime()).ToUnixTimeMilliseconds() -ge ($launchedAt - 1000)) {
@@ -318,11 +318,11 @@ try {
         }
         if ($confirmed) {
             if ($requestData.mode -eq 'portable') {
-                State 'cleaning-up-previous-version' 'BitChord is running; removing the previous Portable backup...'
+                State 'cleaning-up-previous-version' 'BeatWave is running; removing the previous Portable backup...'
                 Cleanup-ConfirmedPortableBackup
             }
             $resultCode = 0
-            State $result 'BitChord is updated and running.'
+            State $result 'BeatWave is updated and running.'
         }
         else {
             $resultCode = 2; $result = 'relaunch-requested-unconfirmed; no second launch or rollback'

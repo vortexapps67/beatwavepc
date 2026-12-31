@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real Linux process/helper tests; optional native UI tests, not a full BitChord build."""
+"""Real Linux process/helper tests; optional native UI tests, not a full BeatWave build."""
 import argparse
 import hashlib
 import json
@@ -34,12 +34,12 @@ def process_cases(helper, ui):
     cases = ['success', 'no-ack', 'wrong-token', 'wrong-version', 'crash',
              'bad-hash', 'aborted', 'symlink-backup', 'changed-backup', 'unsafe-backup']
     for mode in cases:
-        with tempfile.TemporaryDirectory(prefix='BitChord Linux update ') as temp:
+        with tempfile.TemporaryDirectory(prefix='BeatWave Linux update ') as temp:
             root = Path(temp)
             op = root / 'operation-test'; op.mkdir(mode=0o700)
             token = 'a' * 32
-            current = root / 'BitChord test.AppImage'
-            staged = root / '.bitchord-update-fixture.AppImage'
+            current = root / 'BeatWave test.AppImage'
+            staged = root / '.beatwave-update-fixture.AppImage'
             backup = root / (current.name + '.previous-' + token)
             unrelated = root / 'other.previous-unrelated'
             unrelated.write_text('do not delete')
@@ -64,9 +64,9 @@ if mode == 'changed-backup':
 if mode != 'no-ack':
     pid = os.getpid()
     start = Path('/proc/self/stat').read_text().rsplit(') ', 1)[1].split()[19]
-    token = 'bad' if mode == 'wrong-token' else os.environ['BITCHORD_UPDATE_TOKEN']
-    version = '0.0.0' if mode == 'wrong-version' else os.environ['BITCHORD_UPDATE_EXPECTED_VERSION']
-    ready = Path(os.environ['BITCHORD_UPDATE_READY_FILE'])
+    token = 'bad' if mode == 'wrong-token' else os.environ['BEATWAVE_UPDATE_TOKEN']
+    version = '0.0.0' if mode == 'wrong-version' else os.environ['BEATWAVE_UPDATE_EXPECTED_VERSION']
+    ready = Path(os.environ['BEATWAVE_UPDATE_READY_FILE'])
     temporary = ready.with_suffix('.tmp')
     temporary.write_text(f'token={token}\\npid={pid}\\nstart_ticks={start}\\nversion={version}\\nstate=gui-ready\\n')
     temporary.replace(ready)
@@ -148,7 +148,7 @@ time.sleep(30)
 def ui_cases(ui):
     assert os.environ.get('DISPLAY'), 'Use xvfb-run for native UI checks'
     for desktop in ('GNOME', 'KDE'):
-        with tempfile.TemporaryDirectory(prefix='BitChord Linux UI ') as temp:
+        with tempfile.TemporaryDirectory(prefix='BeatWave Linux UI ') as temp:
             op = Path(temp)
             parent = subprocess.Popen(['sleep', '30'])
             (op / 'status').write_text('waiting-for-app-exit\n')
@@ -159,7 +159,7 @@ def ui_cases(ui):
                 def visible():
                     listing = subprocess.run(['xwininfo', '-root', '-tree'], capture_output=True,
                                              text=True, check=True).stdout
-                    for window in re.findall(r'(0x[0-9a-fA-F]+) \"[^\"]*BitChord Updater[^\"]*\"', listing):
+                    for window in re.findall(r'(0x[0-9a-fA-F]+) \"[^\"]*BeatWave Updater[^\"]*\"', listing):
                         details = subprocess.run(['xwininfo', '-id', window], capture_output=True,
                                                  text=True, check=False).stdout
                         if 'Map State: IsViewable' in details:

@@ -1,4 +1,4 @@
-# BitChord Desktop startup optimization
+# BeatWave Desktop startup optimization
 
 ## Reference baseline
 
@@ -31,7 +31,7 @@ Ten launches per build used the same Ubuntu 22.04 runner with four AMD EPYC 7763
 
 The candidate recorded first shell draw at 2.61 s median, window showing at 2.69 s, and the post-draw AWT queue turn at 2.69 s. It restored the playback queue and history at 2.82 s and drew fresh Home content at 4.41 s. The baseline lacked equivalent draw milestones, so those events have no valid before-and-after percentage. The candidate's readiness P95 improved 46.1%. The fixed 20-second RSS reading increased about 7.5 MiB and does not establish stabilized idle behavior.
 
-[Hosted raw logs and samples](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/45342349798) · [Machine-readable online results](docs/performance/verification/startup/hosted-linux-online/)
+[Hosted raw logs and samples](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/45342349798) · [Machine-readable online results](docs/performance/verification/startup/hosted-linux-online/)
 
 ## Observed startup path
 
@@ -77,10 +77,10 @@ Startup diagnostics can read an external launch timestamp on Linux and Windows. 
 ## Validation
 
 - The reference Linux release image and AppImage were constructed locally before the switch to hosted-only builds. The candidate reference GUI smoke reached the shell, account and playback milestones while compilation was active. It does not establish performance on the reference system.
-- [Hosted comparison and raw artifacts](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/workflows/desktop-startup-benchmark.yml) build both versions on the same Linux runner and exercise ten real Compose windows per build under Xvfb. These results characterize the hosted runner and its renderer.
-- The first candidate passed the standard Linux, Windows, Android, and backend suites and both updater jobs. GitHub Actions produced the [Windows setup EXE, MSI and portable ZIP](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/45342341790) and a [tested Linux AppImage](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/45346225142).
-- The separate [AutoMix cross-platform workflow](https://github.com/Bntagaaa/BitChord-Desktop-Revived/actions/runs/45342514160) failed its pinned upstream hash check for `AnalysisStore.kt` on both operating systems. The checked file and verification script are byte-for-byte unchanged from `1.10`. Its Windows and Linux packaging jobs passed.
-- [PR test and packaging results](https://github.com/Bntagaaa/BitChord-Desktop-Revived/pull/180/checks) cover the repository suites and updater reliability. The added startup tests cover shell dependency order, shared lazy initialization, cancellation, failure isolation, deferred playback actions, legacy queue restoration, and account/profile cache isolation and corruption.
+- [Hosted comparison and raw artifacts](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/workflows/desktop-startup-benchmark.yml) build both versions on the same Linux runner and exercise ten real Compose windows per build under Xvfb. These results characterize the hosted runner and its renderer.
+- The first candidate passed the standard Linux, Windows, Android, and backend suites and both updater jobs. GitHub Actions produced the [Windows setup EXE, MSI and portable ZIP](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/45342341790) and a [tested Linux AppImage](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/45346225142).
+- The separate [AutoMix cross-platform workflow](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/actions/runs/45342514160) failed its pinned upstream hash check for `AnalysisStore.kt` on both operating systems. The checked file and verification script are byte-for-byte unchanged from `1.10`. Its Windows and Linux packaging jobs passed.
+- [PR test and packaging results](https://github.com/Bntagaaa/BeatWave-Desktop-Revived/pull/180/checks) cover the repository suites and updater reliability. The added startup tests cover shell dependency order, shared lazy initialization, cancellation, failure isolation, deferred playback actions, legacy queue restoration, and account/profile cache isolation and corruption.
 - Cold filesystem cache, authenticated and expired-account workloads, acoustic time to first audio, Windows GUI latency, and extended playback, video and tray RSS remain unverified unless listed in the results below.
 
 ## Reproduce
@@ -88,15 +88,15 @@ Startup diagnostics can read an external launch timestamp on Linux and Windows. 
 In a disposable GUI test environment, build each commit with the same supported JDK and version label.
 
 ```sh
-BITCHORD_DESKTOP_ONLY=true ./gradlew :desktopApp:createReleaseDistributable -Pbitchord.version=1.10-startup-ci
+BEATWAVE_DESKTOP_ONLY=true ./gradlew :desktopApp:createReleaseDistributable -Pbeatwave.version=1.10-startup-ci
 python3 scripts/benchmark-desktop-startup.py \
-  --launcher desktopApp/build/compose/binaries/main-release/app/BitChord/bin/BitChord \
-  --version 1.10-startup-ci --output /tmp/bitchord-candidate \
+  --launcher desktopApp/build/compose/binaries/main-release/app/BeatWave/bin/BeatWave \
+  --version 1.10-startup-ci --output /tmp/beatwave-candidate \
   --scenario fresh-profile/warm-filesystem --runs 10 --duration 23
 ```
 
-The benchmark requires Python with `psutil`. Use a new output directory for each build. It saves machine-readable results, time series, and launcher output. It creates separate profiles for every launch. On Windows, use a disposable Windows user because Java Preferences are stored in the registry, select the packaged `BitChord.exe`, and pass `--disposable-windows-user`. A sanitized profile can be supplied with `--fixture`. On Linux, `--synthetic-library` creates 80 playlists, a 200-entry saved queue, local history and ratings, an enabled Automix setting, and a guest Home cache. The hosted workflow launches this fixture inside a disconnected network namespace. A controlled cache-conditioning command can be supplied with `--before-run`. A new process or user profile alone does not imply cold filesystem cache.
+The benchmark requires Python with `psutil`. Use a new output directory for each build. It saves machine-readable results, time series, and launcher output. It creates separate profiles for every launch. On Windows, use a disposable Windows user because Java Preferences are stored in the registry, select the packaged `BeatWave.exe`, and pass `--disposable-windows-user`. A sanitized profile can be supplied with `--fixture`. On Linux, `--synthetic-library` creates 80 playlists, a 200-entry saved queue, local history and ratings, an enabled Automix setting, and a guest Home cache. The hosted workflow launches this fixture inside a disconnected network namespace. A controlled cache-conditioning command can be supplied with `--before-run`. A new process or user profile alone does not imply cold filesystem cache.
 
-Set `BITCHORD_PERF_DIAGNOSTICS=1` to enable startup milestones in a release launcher. `-Dbitchord.perf.diagnostics=true` enables JVM-side diagnostics. Timestamp capture occurs at each event. RSS or Windows working set and process CPU time are sampled by the asynchronous reporter. For an isolated class/JIT profile, add `--java-option=-Xlog:class+load=info,jit+compilation=debug,gc=info:file=startup-jvm.log:uptimemillis,tags,tid` and keep that launch outside the benchmark sample set.
+Set `BEATWAVE_PERF_DIAGNOSTICS=1` to enable startup milestones in a release launcher. `-Dbeatwave.perf.diagnostics=true` enables JVM-side diagnostics. Timestamp capture occurs at each event. RSS or Windows working set and process CPU time are sampled by the asynchronous reporter. For an isolated class/JIT profile, add `--java-option=-Xlog:class+load=info,jit+compilation=debug,gc=info:file=startup-jvm.log:uptimemillis,tags,tid` and keep that launch outside the benchmark sample set.
 
-For audio, the existing `-Dbitchord.playback.diagnostics=true` reports first PCM submission. Measure an audio loopback or acoustic signal separately when comparing audible latency.
+For audio, the existing `-Dbeatwave.playback.diagnostics=true` reports first PCM submission. Measure an audio loopback or acoustic signal separately when comparing audible latency.

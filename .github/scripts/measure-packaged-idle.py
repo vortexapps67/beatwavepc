@@ -88,7 +88,7 @@ def summarize(samples):
 def measure(label, launcher, output, seconds, round_number):
     run_dir = output / f"{round_number}-{label}"
     run_dir.mkdir(parents=True)
-    with tempfile.TemporaryDirectory(prefix="bitchord-profile-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="beatwave-profile-") as scratch:
         home = Path(scratch)
         env = {key: os.environ[key] for key in
                ("PATH", "DISPLAY", "XAUTHORITY", "LANG", "LC_ALL") if key in os.environ}
@@ -96,7 +96,7 @@ def measure(label, launcher, output, seconds, round_number):
             "HOME": str(home), "XDG_CONFIG_HOME": str(home / "config"),
             "XDG_CACHE_HOME": str(home / "cache"), "XDG_DATA_HOME": str(home / "data"),
             "XDG_STATE_HOME": str(home / "state"),
-            "BITCHORD_SHOW_WELCOME": "1", "BITCHORD_PERF_DIAGNOSTICS": "1",
+            "BEATWAVE_SHOW_WELCOME": "1", "BEATWAVE_PERF_DIAGNOSTICS": "1",
             # Identical instrumentation on both unmodified packaged launchers.
             "JAVA_TOOL_OPTIONS": "-XX:NativeMemoryTracking=summary "
                                  f"-Duser.home={home} -Djava.util.prefs.userRoot={home / 'prefs'}",

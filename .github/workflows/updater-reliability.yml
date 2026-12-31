@@ -5,8 +5,8 @@ on:
     paths:
       - 'desktopApp/src/**/DesktopUpdate*'
       - 'desktopApp/src/**/DesktopPrepared*'
-      - 'desktopApp/src/main/kotlin/com/music/bitchord/desktop/Main.kt'
-      - 'desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopApp.kt'
+      - 'desktopApp/src/main/kotlin/com/music/beatwave/desktop/Main.kt'
+      - 'desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopApp.kt'
       - 'desktopApp/src/main/resources/updater/**'
       - 'desktopApp/packaging/**'
       - 'desktopApp/build.gradle.kts'

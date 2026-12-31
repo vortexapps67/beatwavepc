@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: ["1.9.1", "1.10.2-connect"]
     paths:
-      - "desktopApp/packaging/windows/BitChordBundle.wxs"
+      - "desktopApp/packaging/windows/BeatWaveBundle.wxs"
       - "desktopApp/packaging/windows/create-setup.ps1"
       - "desktopApp/src/main/resources/updater/windows-msi-source.ps1"
       - "desktopApp/src/main/resources/updater/windows-update.ps1"
@@ -43,31 +43,31 @@ jobs:
             [Management.Automation.Language.Parser]::ParseFile($helper, [ref]$tokens, [ref]$parseErrors) > $null
             if ($parseErrors.Count -gt 0) { throw "PowerShell parse error in $helper : $($parseErrors | Out-String)" }
           }
-          $empty = Join-Path $env:RUNNER_TEMP 'bitchord-empty-source'
+          $empty = Join-Path $env:RUNNER_TEMP 'beatwave-empty-source'
           New-Item -ItemType Directory -Force -Path $empty | Out-Null
-          $out = @(& './desktopApp/src/main/resources/updater/windows-msi-source.ps1' -SearchRoots @($empty) -CacheRoot (Join-Path $env:RUNNER_TEMP 'bitchord-source-smoke-cache'))
+          $out = @(& './desktopApp/src/main/resources/updater/windows-msi-source.ps1' -SearchRoots @($empty) -CacheRoot (Join-Path $env:RUNNER_TEMP 'beatwave-source-smoke-cache'))
           if ($out -notcontains 'msi-source-repair-skipped no-main-msi-found') { throw "Empty source directory unexpectedly changed MSI registration: $($out -join '; ')" }
 
       - name: Build fixture MSI, wrap with WiX Burn, and verify exact payload
         shell: pwsh
         run: |
-          $work = Join-Path $env:RUNNER_TEMP 'bitchord-burn-smoke'
+          $work = Join-Path $env:RUNNER_TEMP 'beatwave-burn-smoke'
           New-Item -ItemType Directory -Force -Path $work | Out-Null
           $dummy = Join-Path $work 'dummy.txt'
-          Set-Content -LiteralPath $dummy -Value 'BitChord WiX Burn smoke fixture' -Encoding ascii
+          Set-Content -LiteralPath $dummy -Value 'BeatWave WiX Burn smoke fixture' -Encoding ascii
           $fixtureWxs = Join-Path $work 'fixture.wxs'
           @'
           <?xml version="1.0" encoding="UTF-8"?>
           <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-            <Product Id="*" Name="BitChord Smoke" Language="1033" Version="1.10.1042"
-                     Manufacturer="BitChord contributors" UpgradeCode="8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913">
+            <Product Id="*" Name="BeatWave Smoke" Language="1033" Version="1.10.1042"
+                     Manufacturer="BeatWave contributors" UpgradeCode="8f3c1d24-6a2b-4f5e-9c17-2b8d54e0a913">
               <Package InstallerVersion="200" Compressed="yes" InstallScope="perUser" />
               <MediaTemplate EmbedCab="yes" />
               <Directory Id="TARGETDIR" Name="SourceDir">
                 <Directory Id="LocalAppDataFolder">
-                  <Directory Id="INSTALLFOLDER" Name="BitChordSmoke">
+                  <Directory Id="INSTALLFOLDER" Name="BeatWaveSmoke">
                     <Component Id="DummyFile" Guid="2d7f5c1a-4b8e-4e92-9f0a-1a2b3c4d5e6f">
-                      <RegistryValue Root="HKCU" Key="Software\BitChordSmoke" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+                      <RegistryValue Root="HKCU" Key="Software\BeatWaveSmoke" Name="installed" Type="integer" Value="1" KeyPath="yes" />
                       <File Id="DummyTxt" Source="$(var.DummyFile)" />
                     </Component>
                   </Directory>
@@ -80,14 +80,14 @@ jobs:
           </Wix>
           '@ | Set-Content -LiteralPath $fixtureWxs -Encoding utf8
           $wixobj = Join-Path $work 'fixture.wixobj'
-          $fixtureMsi = Join-Path $work 'BitChord-fixture.msi'
+          $fixtureMsi = Join-Path $work 'BeatWave-fixture.msi'
           & candle.exe -nologo "-dDummyFile=$dummy" -out $wixobj $fixtureWxs
           if ($LASTEXITCODE -ne 0) { throw "Fixture MSI candle.exe failed: $LASTEXITCODE" }
           & light.exe -nologo -spdb -sval -out $fixtureMsi $wixobj
           if ($LASTEXITCODE -ne 0) { throw "Fixture MSI light.exe failed: $LASTEXITCODE" }
 
           $outDir = Join-Path $work 'out'
-          $exe = Join-Path $outDir 'BitChord-fixture-setup.exe'
+          $exe = Join-Path $outDir 'BeatWave-fixture-setup.exe'
           ./desktopApp/packaging/windows/create-setup.ps1 -Msi $fixtureMsi -Output $exe
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Burn setup EXE not created: $exe" }
           if (Get-ChildItem -LiteralPath $outDir -Filter '*.wixpdb') { throw 'Unexpected .wixpdb file left in output directory' }
@@ -95,8 +95,8 @@ jobs:
           $extract = Join-Path $work 'extracted'
           & dark.exe -nologo -x $extract $exe | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "dark.exe extraction failed: $LASTEXITCODE" }
-          $embeddedMsi = Join-Path $extract 'AttachedContainer\BitChord.msi'
-          if (-not (Test-Path -LiteralPath $embeddedMsi -PathType Leaf)) { throw "Missing extracted AttachedContainer\\BitChord.msi" }
+          $embeddedMsi = Join-Path $extract 'AttachedContainer\BeatWave.msi'
+          if (-not (Test-Path -LiteralPath $embeddedMsi -PathType Leaf)) { throw "Missing extracted AttachedContainer\\BeatWave.msi" }
           $expectedHash = (Get-FileHash -LiteralPath $fixtureMsi -Algorithm SHA256).Hash.ToLowerInvariant()
           $actualHash = (Get-FileHash -LiteralPath $embeddedMsi -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actualHash -ne $expectedHash) { throw "Embedded MSI hash mismatch: expected=$expectedHash actual=$actualHash" }

@@ -169,10 +169,10 @@
     "physical_audio_device": false
   },
   "windows_build": {
-    "task": ":desktopApp:windowsPortable -Pbitchord.target=windows",
+    "task": ":desktopApp:windowsPortable -Pbeatwave.target=windows",
     "result": "passed",
     "runtime_tested": false,
-    "limitation": "Linux cross-build; optional bitchord_analysis.dll absent, so archive does not certify live Automix/SMTC/WASAPI or installer operation."
+    "limitation": "Linux cross-build; optional beatwave_analysis.dll absent, so archive does not certify live Automix/SMTC/WASAPI or installer operation."
   },
   "unverified": [
     "Acoustic TTFAA",
@@ -184,17 +184,17 @@
     "App restart with changed signed URLs"
   ],
   "source_sha256": {
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopAudioCache.kt": "1badcae15d28f37bb190e568cf9d1d40852e8080d52866dde6558f80940919eb",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopPlaybackWrites.kt": "892d0088f4069f978b69db265ec5ffe15f718f17faed29b49aad030654f5c00a",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopDecodeAhead.kt": "66ba1222210459391e57fe432d41ddf32b698bf5aa377eff403a80835800fe9a",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopPersistence.kt": "aec6bcb7b0b2e8a0bea453001687dc03b17d8e1d29e42b7a20c58eba6f2c005a",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopApp.kt": "92e58a1096d04abd58e23d28bc83cfb009d0e4d31dc9898b5c28547adca9d101",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopAudioSink.kt": "417f69ebd2de7b43f161098d1ddb968275f84fa1e6b3fc72ef71eb916637a73d",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopRangeStream.kt": "348a1855c841c71746653de0d165fdd0adddf77c368b574e26294b15c3e673fc",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopAudioEngine.kt": "31d983bf06d6c58edbaf17c75811b8da69f1a6ddcef0d4cc01959fefffe84b4c",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopPlaybackDiagnostics.kt": "04a118775510fdaf0785271e2f227d8973df883198bee122481c90294ba879e4",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopAudioDecoder.kt": "4a6a1c85a83fe5345e5d2134c18726b28c1957740fa40dece824d6cb0765cffa",
-    "desktopApp/src/main/kotlin/com/music/bitchord/desktop/DesktopPreferenceChunks.kt": "c5783d8f237aa9eca35350b47d78444f8ebdc837193614087384147f660a95da"
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopAudioCache.kt": "1badcae15d28f37bb190e568cf9d1d40852e8080d52866dde6558f80940919eb",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopPlaybackWrites.kt": "892d0088f4069f978b69db265ec5ffe15f718f17faed29b49aad030654f5c00a",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopDecodeAhead.kt": "66ba1222210459391e57fe432d41ddf32b698bf5aa377eff403a80835800fe9a",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopPersistence.kt": "aec6bcb7b0b2e8a0bea453001687dc03b17d8e1d29e42b7a20c58eba6f2c005a",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopApp.kt": "92e58a1096d04abd58e23d28bc83cfb009d0e4d31dc9898b5c28547adca9d101",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopAudioSink.kt": "417f69ebd2de7b43f161098d1ddb968275f84fa1e6b3fc72ef71eb916637a73d",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopRangeStream.kt": "348a1855c841c71746653de0d165fdd0adddf77c368b574e26294b15c3e673fc",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopAudioEngine.kt": "31d983bf06d6c58edbaf17c75811b8da69f1a6ddcef0d4cc01959fefffe84b4c",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopPlaybackDiagnostics.kt": "04a118775510fdaf0785271e2f227d8973df883198bee122481c90294ba879e4",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopAudioDecoder.kt": "4a6a1c85a83fe5345e5d2134c18726b28c1957740fa40dece824d6cb0765cffa",
+    "desktopApp/src/main/kotlin/com/music/beatwave/desktop/DesktopPreferenceChunks.kt": "c5783d8f237aa9eca35350b47d78444f8ebdc837193614087384147f660a95da"
   },
   "codec_matrix": [
     "CODEC_MATRIX PASS tone.wav codec=pcm_s16le rate=48000",

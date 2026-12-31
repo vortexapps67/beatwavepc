@@ -1,5 +1,5 @@
 #!/bin/sh
-# Bundled with BitChord: replace a verified AppImage only after the old JVM exits.
+# Bundled with BeatWave: replace a verified AppImage only after the old JVM exits.
 set -eu
 PATH=/usr/bin:/bin
 export PATH
@@ -10,7 +10,7 @@ backup=${4:?missing backup path}
 expected=${5:?missing expected SHA-256}
 ready=${6:?missing window-ready marker}
 
-log() { printf 'BitChord updater: %s\n' "$1"; }
+log() { printf 'BeatWave updater: %s\n' "$1"; }
 installed=0
 
 # If the update fails after the old application exits, restore/reopen the old one.
@@ -26,7 +26,7 @@ recover() {
     fi
     if [ -f "$current" ] && [ -x "$current" ]; then
         # Never pass the update-specific readiness token to the fallback process.
-        unset BITCHORD_UPDATE_READY_FILE
+        unset BEATWAVE_UPDATE_READY_FILE
         log 'Relaunching the previous AppImage.'
         nohup "$current" </dev/null &
     else
@@ -62,7 +62,7 @@ log "Installed verified AppImage: $current"
 
 # The new JVM confirms that its first Compose window has reached the frame clock.
 # Launch in the background: the updater must not wait for the user to close the GUI.
-BITCHORD_UPDATE_READY_FILE="$ready" nohup "$current" </dev/null &
+BEATWAVE_UPDATE_READY_FILE="$ready" nohup "$current" </dev/null &
 launched=$!
 log "Started candidate process $launched; waiting for visible-window confirmation."
 count=0

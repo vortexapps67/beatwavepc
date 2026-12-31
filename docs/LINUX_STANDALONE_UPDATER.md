@@ -3,13 +3,13 @@
 ## Supported installation paths
 
 The self-managed **AppImage** uses a detached, bundled shell helper. It outlives
-BitChord's JVM, waits for the original PID/start-ticks identity to exit,
+BeatWave's JVM, waits for the original PID/start-ticks identity to exit,
 checks SHA-256 again, backs up the current image, atomically replaces it at
 its existing path, and starts the new image in its own session. Desktop and
 session environment is retained, but stale AppImage mount/loader variables
 are removed. No downloaded helper or root installation service is introduced.
 
-A small independent **BitChord Updater** progress observer uses Zenity on
+A small independent **BeatWave Updater** progress observer uses Zenity on
 GNOME or KDialog/qdbus on KDE when available. Without these optional programs
 or a desktop display the update still works and writes its logs. Closing the
 observer never kills the update or declares it successful. The helper's state
@@ -28,7 +28,7 @@ During the update the old AppImage remains at:
 
     <current-AppImage-path>.previous-<operation-token>
 
-Only after the new visible BitChord window acknowledges the operation token,
+Only after the new visible BeatWave window acknowledges the operation token,
 expected version, PID/start ticks and launch session can the old image be
 removed. The helper verifies its exact path, owner, device/inode and original
 checksum, verifies the installed image, then rechecks readiness immediately
@@ -44,14 +44,14 @@ failures and cleanup errors preserve recovery material. Cleanup failure does
 not invalidate an already confirmed new window. A completed operation cannot
 be replayed to relaunch the app again.
 
-Only an unchanged updater-generated .bitchord-update-*.AppImage staging file
+Only an unchanged updater-generated .beatwave-update-*.AppImage staging file
 owned by this operation is removed on abort/failure. The normal download
 cache retains its existing policy; package-manager caches are untouched.
 
 ## Diagnostics and verification
 
-Logs and status are under $XDG_STATE_HOME/bitchord/updater/operation-* (or
-~/.local/state/bitchord/updater/operation-*): install.log, ui.log, status,
+Logs and status are under $XDG_STATE_HOME/beatwave/updater/operation-* (or
+~/.local/state/beatwave/updater/operation-*): install.log, ui.log, status,
 completed, helper.identity, backup.path, backup.cleanup and window-ready.
 The updater's GUI readiness is reported after two mapped Compose frames,
 not merely when a process is started.
@@ -62,7 +62,7 @@ acknowledgment, wrong token/version, crash rollback, checksum mismatch,
 pre-shutdown abort, symlink/modified backup protection and duplicate request
 rejection. Its --ui mode verifies actual Zenity and KDE windows under
 Xvfb/D-Bus. The existing appimage-relaunch.py separately tests the complete
-packaged BitChord GUI; success/hangup cases now assert backup deletion,
+packaged BeatWave GUI; success/hangup cases now assert backup deletion,
 while legacy-helper and unconfirmed/crash cases retain recovery material.
 
 An installed older binary needs one build containing these bundled helpers;

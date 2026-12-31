@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
 
     int result = 1;
     SDL_Window *window = SDL_CreateWindow(
-        "BitChord libmpv render probe", 760, 540, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
+        "BeatWave libmpv render probe", 760, 540, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
     );
     SDL_GLContext gl = window != NULL ? SDL_GL_CreateContext(window) : NULL;
     mpv_handle *player = NULL;

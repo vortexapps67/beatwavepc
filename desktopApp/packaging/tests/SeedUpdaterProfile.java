@@ -12,7 +12,7 @@ class SeedUpdaterProfile {
         if (!Path.of(System.getProperty("user.home")).equals(base.resolve("home")) ||
             !Path.of(System.getProperty("java.util.prefs.userRoot")).equals(base.resolve("prefs")))
             throw new IllegalArgumentException("An isolated fixture profile is required");
-        var preferences = Preferences.userRoot().node("com.music.bitchord.desktop");
+        var preferences = Preferences.userRoot().node("com.music.beatwave.desktop");
         if (args[1].equals("verify")) {
             if (!preferences.get("updater_fixture_preserve", "").equals("queue-and-settings"))
                 throw new AssertionError("Fixture preferences were lost");

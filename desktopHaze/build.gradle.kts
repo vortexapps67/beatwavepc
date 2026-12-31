@@ -34,7 +34,7 @@ val prepareHaze by tasks.registering(Sync::class) {
     }
     val patchFile = layout.projectDirectory.file("blur.patch")
     doLast {
-        // Git is already required to work on BitChord. --unsafe-paths is unnecessary:
+        // Git is already required to work on BeatWave. --unsafe-paths is unnecessary:
         // the patch only applies to generated files in this build directory.
         val process = ProcessBuilder("git", "apply", "--ignore-space-change", patchFile.asFile.absolutePath)
             .directory(destinationDir)

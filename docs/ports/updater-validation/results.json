@@ -116,13 +116,13 @@
   "packaging": {
     "appimage": "real package built and relaunched in six helper/GUI cases, including the exact legacy installed helper",
     "deb": {
-      "package": "bitchord",
+      "package": "beatwave",
       "version": "1.8.29",
       "arch": "amd64",
       "install_test": false
     },
     "rpm": {
-      "package": "bitchord",
+      "package": "beatwave",
       "version": "1.8.29-1",
       "arch": "x86_64",
       "install_test": false
@@ -138,10 +138,10 @@
     "workflow_static": "actionlint 1.7.7: four changed/calling workflows passed"
   },
   "commands": {
-    "linux_suites": "DISPLAY=:99 XDG_CACHE_HOME=/workspace/.cache python3 /workspace/.cloud-setup/gradle1109.py -I /workspace/.cloud-setup/test-runtime.gradle :shared:jvmTest :sharedUi:jvmTest :desktopApp:test :desktopApp:createDistributable -Pbitchord.version=1.8.5-updater-audit",
-    "native_packages": "RPM_CONFIGDIR=/workspace/.cloud-setup/root/usr/lib/rpm DISPLAY=:99 XDG_CACHE_HOME=/workspace/.cache python3 /workspace/.cloud-setup/updater-audit/gradle.py :desktopApp:packageDeb :desktopApp:packageRpm -Pbitchord.version=1.8.5-updater-audit",
+    "linux_suites": "DISPLAY=:99 XDG_CACHE_HOME=/workspace/.cache python3 /workspace/.cloud-setup/gradle1109.py -I /workspace/.cloud-setup/test-runtime.gradle :shared:jvmTest :sharedUi:jvmTest :desktopApp:test :desktopApp:createDistributable -Pbeatwave.version=1.8.5-updater-audit",
+    "native_packages": "RPM_CONFIGDIR=/workspace/.cloud-setup/root/usr/lib/rpm DISPLAY=:99 XDG_CACHE_HOME=/workspace/.cache python3 /workspace/.cloud-setup/updater-audit/gradle.py :desktopApp:packageDeb :desktopApp:packageRpm -Pbeatwave.version=1.8.5-updater-audit",
     "appimage_gui": "DISPLAY=:99 python3 desktopApp/packaging/tests/appimage-relaunch.py /workspace/.cloud-setup/updater-audit/compatible.AppImage --old /workspace/.cloud-setup/updater-audit/fixed-old.AppImage --output /workspace/.cloud-setup/updater-audit/compatible-tests --java /workspace/.cloud-setup/jdk-21.0.9+10/bin/java",
-    "windows_cross_build": "python3 /workspace/.cloud-setup/gradle1109.py :desktopApp:windowsPortable -Pbitchord.target=windows -Pbitchord.version=1.8.5-updater-audit"
+    "windows_cross_build": "python3 /workspace/.cloud-setup/gradle1109.py :desktopApp:windowsPortable -Pbeatwave.target=windows -Pbeatwave.version=1.8.5-updater-audit"
   },
   "hosted_ci_status": "not observed: GitHub API requests are Forbidden",
   "unit_suites": {

@@ -21,7 +21,7 @@
 
 namespace {
 
-using namespace bitchord::audio;
+using namespace beatwave::audio;
 
 struct ActiveSession {
     OutputMode mode = OutputMode::Shared;
@@ -76,7 +76,7 @@ void ensure_bridge_cached(JNIEnv* env) {
         env->GetJavaVM(&st.jvm);
     }
     if (env == nullptr || st.bridge_class != nullptr) return;
-    jclass local_cls = env->FindClass("com/music/bitchord/desktop/DesktopWindowsNativeAudio");
+    jclass local_cls = env->FindClass("com/music/beatwave/desktop/DesktopWindowsNativeAudio");
     if (local_cls != nullptr) {
         st.bridge_class = static_cast<jclass>(env->NewGlobalRef(local_cls));
         env->DeleteLocalRef(local_cls);
@@ -258,35 +258,35 @@ JNIEXPORT void JNICALL JNI_OnUnload(JavaVM*, void*) {
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeSetHwnd(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeSetHwnd(
     JNIEnv* env, jclass, jlong hwnd_ptr) {
     ensure_bridge_cached(env);
     state().hwnd.store(static_cast<uintptr_t>(hwnd_ptr), std::memory_order_release);
 }
 
 JNIEXPORT jobjectArray JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeListWasapiDevices(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeListWasapiDevices(
     JNIEnv* env, jclass) {
     ensure_bridge_cached(env);
     return device_list_to_jarray(env, list_wasapi_devices());
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeDefaultWasapiDeviceId(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeDefaultWasapiDeviceId(
     JNIEnv* env, jclass) {
     ensure_bridge_cached(env);
     return utf8_to_jstring(env, default_wasapi_device_id());
 }
 
 JNIEXPORT jobjectArray JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeListAsioDrivers(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeListAsioDrivers(
     JNIEnv* env, jclass) {
     ensure_bridge_cached(env);
     return device_list_to_jarray(env, list_asio_drivers());
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeOpenAsioPanel(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeOpenAsioPanel(
     JNIEnv* env, jclass, jstring device_id) {
     ensure_bridge_cached(env);
     std::string err;
@@ -297,7 +297,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeOpenAsioPanel(
 }
 
 JNIEXPORT jintArray JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativePrepare(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativePrepare(
     JNIEnv* env,
     jclass,
     jint mode,
@@ -404,7 +404,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativePrepare(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeStart(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeStart(JNIEnv*, jclass) {
     auto session = current_session();
     if (session == nullptr) return JNI_FALSE;
     if (session->wasapi != nullptr) return session->wasapi->start() ? JNI_TRUE : JNI_FALSE;
@@ -413,7 +413,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeStart(JNIEnv*, j
 }
 
 JNIEXPORT jint JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeWriteDirect(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeWriteDirect(
     JNIEnv* env, jclass, jobject buffer, jint sample_count, jfloat gain) {
     auto session = current_session();
     if (session == nullptr || buffer == nullptr || sample_count <= 0) return 0;
@@ -439,7 +439,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeWriteDirect(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeWrite(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeWrite(
     JNIEnv* env, jclass, jfloatArray samples, jint sample_count, jfloat gain) {
     auto session = current_session();
     if (session == nullptr || samples == nullptr || sample_count <= 0) return 0;
@@ -467,7 +467,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeWrite(
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeSetGain(
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeSetGain(
     JNIEnv*, jclass, jfloat gain) {
     auto session = current_session();
     if (session == nullptr) return;
@@ -476,7 +476,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeSetGain(
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeFramesPlayed(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeFramesPlayed(JNIEnv*, jclass) {
     auto session = current_session();
     if (session == nullptr) return 0;
     if (session->wasapi != nullptr) return static_cast<jlong>(session->wasapi->frames_played());
@@ -485,7 +485,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeFramesPlayed(JNI
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativePause(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativePause(JNIEnv*, jclass) {
     auto session = current_session();
     if (session == nullptr) return;
     if (session->wasapi != nullptr) session->wasapi->pause();
@@ -493,7 +493,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativePause(JNIEnv*, j
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeResume(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeResume(JNIEnv*, jclass) {
     auto session = current_session();
     if (session == nullptr) return;
     if (session->wasapi != nullptr) session->wasapi->resume();
@@ -501,7 +501,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeResume(JNIEnv*, 
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeFlush(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeFlush(JNIEnv*, jclass) {
     auto session = current_session();
     if (session == nullptr) return;
     if (session->wasapi != nullptr) session->wasapi->flush();
@@ -509,7 +509,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeFlush(JNIEnv*, j
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeDrain(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeDrain(JNIEnv*, jclass) {
     auto session = current_session();
     if (session == nullptr) return;
     if (session->wasapi != nullptr) session->wasapi->drain();
@@ -517,7 +517,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeDrain(JNIEnv*, j
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeClose(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeClose(JNIEnv*, jclass) {
     auto& st = state();
     std::shared_ptr<ActiveSession> prev;
     {
@@ -536,7 +536,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeClose(JNIEnv*, j
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeIsOpen(JNIEnv*, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeIsOpen(JNIEnv*, jclass) {
     auto session = current_session();
     if (session == nullptr) return JNI_FALSE;
     if (session->wasapi != nullptr) return session->wasapi->is_open() ? JNI_TRUE : JNI_FALSE;
@@ -545,28 +545,28 @@ Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeIsOpen(JNIEnv*, 
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeDeviceId(JNIEnv* env, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeDeviceId(JNIEnv* env, jclass) {
     auto& st = state();
     std::lock_guard<std::mutex> lock(st.meta_mutex);
     return utf8_to_jstring(env, st.device_id);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeDeviceName(JNIEnv* env, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeDeviceName(JNIEnv* env, jclass) {
     auto& st = state();
     std::lock_guard<std::mutex> lock(st.meta_mutex);
     return utf8_to_jstring(env, st.device_name);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeFormatLabel(JNIEnv* env, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeFormatLabel(JNIEnv* env, jclass) {
     auto& st = state();
     std::lock_guard<std::mutex> lock(st.meta_mutex);
     return utf8_to_jstring(env, st.format_label);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsNativeAudio_nativeLastError(JNIEnv* env, jclass) {
+Java_com_music_beatwave_desktop_DesktopWindowsNativeAudio_nativeLastError(JNIEnv* env, jclass) {
     auto& st = state();
     std::lock_guard<std::mutex> lock(st.meta_mutex);
     return utf8_to_jstring(env, st.last_error);

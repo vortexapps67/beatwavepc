@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace bitchord::audio {
+namespace beatwave::audio {
 
 enum class OutputMode : int {
     Shared = 0,
@@ -99,4 +99,4 @@ inline std::string wide_to_utf8(const wchar_t* wstr) {
     return {};
 }
 
-}  // namespace bitchord::audio
+}  // namespace beatwave::audio

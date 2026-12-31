@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BitChord"
+rootProject.name = "BeatWave"
 include(":shared")
 include(":desktopHaze")
 include(":desktopUi")
@@ -38,7 +38,7 @@ val androidSdk: String? = file("local.properties")
 
 // CI Linux runners often have Android SDK variables even when building *only* desktop.
 // Loading :app then tries to auto-install its NDK and can fail on a corrupted SDK download.
-val desktopOnly = System.getenv("BITCHORD_DESKTOP_ONLY") == "true"
+val desktopOnly = System.getenv("BEATWAVE_DESKTOP_ONLY") == "true"
 if (!desktopOnly && androidSdk != null && file(androidSdk).isDirectory) {
     include(":sharedUi")
     include(":app")
