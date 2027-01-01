@@ -313,7 +313,8 @@ class DesktopPersistence internal constructor(internal val preferences: Preferen
         val id = decode(fields[0]).ifBlank { return null }
         val title = decode(fields[1]).ifBlank { return null }
         val songs = fields[2].split(SONG_DELIMITER).filter(String::isNotBlank).mapNotNull(::decodeSong)
-        return DesktopPlaylist(id, title, songs)
+        val coverUrl = fields.getOrNull(3)?.let(::decode)?.ifBlank { null }
+        return DesktopPlaylist(id, title, songs, coverUrl)
     }
 
     private fun encode(value: String): String =
@@ -351,6 +352,7 @@ data class DesktopPlaylist(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
     val songs: List<Song> = emptyList(),
+    val coverUrl: String? = null,
 )
 
 private fun DesktopPlaylist.toPreferenceLine(): String = listOf(
@@ -380,6 +382,7 @@ private fun DesktopPlaylist.toPreferenceLine(): String = listOf(
             Base64.getUrlEncoder().withoutPadding().encodeToString(field.toByteArray(StandardCharsets.UTF_8))
         })
     },
+    Base64.getUrlEncoder().withoutPadding().encodeToString(coverUrl.orEmpty().toByteArray(StandardCharsets.UTF_8)),
 ).joinToString("#")
 
 /** Preserve playlist ordering and metadata, but play the actual verified local files. */

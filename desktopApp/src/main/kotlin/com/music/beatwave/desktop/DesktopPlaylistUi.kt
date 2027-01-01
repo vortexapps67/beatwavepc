@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -188,7 +190,7 @@ internal fun DesktopPlaylistDialog(
                                     BeatWaveIcons.Queue,
                                     playlist.title,
                                     subtitle = "${playlist.songs.size} songs",
-                                    thumbnailUrl = playlist.songs.firstOrNull()?.thumbnailUrl,
+                                    thumbnailUrl = playlist.coverUrl ?: playlist.songs.firstOrNull()?.thumbnailUrl,
                                     enabled = !busy,
                                 ) { onPickLocal(playlist) }
                             }
@@ -366,7 +368,7 @@ private fun NewPlaylistForm(
     )
 }
 
-/** A name for something that already exists — renaming a playlist. */
+/** Full playlist customization: rename, set custom cover (URL or file), or pick a song as cover. */
 @Composable
 internal fun DesktopRenamePlaylistDialog(
     current: String,
@@ -374,19 +376,115 @@ internal fun DesktopRenamePlaylistDialog(
     error: String?,
     onRename: (String) -> Unit,
     onDismiss: () -> Unit,
+    currentCoverUrl: String? = null,
+    songs: List<Song> = emptyList(),
+    onCustomize: ((title: String, coverUrl: String?) -> Unit)? = null,
 ) {
     var name by remember(current) { mutableStateOf(current) }
+    var coverDraft by remember(currentCoverUrl) { mutableStateOf(currentCoverUrl.orEmpty()) }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    val submit = { if (name.isNotBlank() && name.trim() != current && !busy) onRename(name.trim()) }
+
+    val cleanName = name.trim()
+    val cleanCover = coverDraft.trim().ifBlank { null }
+    val hasChanges = cleanName.isNotBlank() && (
+        cleanName != current || (onCustomize != null && cleanCover != currentCoverUrl)
+    )
+    val submit = {
+        if (hasChanges && !busy) {
+            if (onCustomize != null) onCustomize(cleanName, cleanCover)
+            else onRename(cleanName)
+        }
+    }
 
     DesktopDialogFrame(onDismiss = onDismiss) {
-        DesktopDialogHeading("Rename playlist", current)
+        DesktopDialogHeading(
+            if (onCustomize != null) "Customize playlist" else "Rename playlist",
+            current,
+        )
         error?.let { DesktopDialogError(it) }
+
+        if (onCustomize != null) {
+            val previewUrl = cleanCover ?: songs.firstOrNull()?.thumbnailUrl
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(DesktopForeground.copy(alpha = 0.08f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (!previewUrl.isNullOrBlank()) {
+                        DesktopArtwork(
+                            url = previewUrl,
+                            px = 160,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Icon(BeatWaveIcons.Queue, null, tint = DesktopSecondary, modifier = Modifier.size(24.dp))
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        "Playlist cover",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = DesktopSecondary,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Choose image…",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = DesktopForeground,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(DesktopForeground.copy(alpha = 0.12f))
+                                .clickable(enabled = !busy) {
+                                    val dialog = java.awt.FileDialog(null as java.awt.Frame?, "Choose playlist cover", java.awt.FileDialog.LOAD)
+                                    dialog.setFilenameFilter { _, fileName ->
+                                        val lower = fileName.lowercase(Locale.ROOT)
+                                        lower.endsWith(".png") || lower.endsWith(".jpg") ||
+                                            lower.endsWith(".jpeg") || lower.endsWith(".webp")
+                                    }
+                                    dialog.isVisible = true
+                                    val file = dialog.file
+                                    val dir = dialog.directory
+                                    if (file != null && dir != null) {
+                                        coverDraft = java.io.File(dir, file).toURI().toString()
+                                    }
+                                }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                        )
+                        if (coverDraft.isNotBlank()) {
+                            Text(
+                                text = "Reset",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = DesktopSecondary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(DesktopForeground.copy(alpha = 0.06f))
+                                    .clickable(enabled = !busy) { coverDraft = "" }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 14.dp)
+                .padding(horizontal = 22.dp, vertical = 8.dp)
                 .clip(RoundedCornerShape(11.dp))
                 .background(DesktopForeground.copy(alpha = 0.08f))
                 .padding(horizontal = 12.dp, vertical = 12.dp),
@@ -402,10 +500,78 @@ internal fun DesktopRenamePlaylistDialog(
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )
         }
+
+        if (onCustomize != null) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(DesktopForeground.copy(alpha = 0.06f))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                if (coverDraft.isEmpty()) {
+                    Text(
+                        "Cover image URL (optional)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = DesktopSecondary,
+                    )
+                }
+                BasicTextField(
+                    value = coverDraft,
+                    onValueChange = { coverDraft = it },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodySmall.copy(color = DesktopForeground),
+                    cursorBrush = SolidColor(DesktopAccent),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            val songCovers = remember(songs) {
+                songs.filter { !it.thumbnailUrl.isNullOrBlank() }.distinctBy { it.thumbnailUrl }
+            }
+            if (songCovers.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Pick a song as cover",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = DesktopSecondary,
+                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 4.dp),
+                )
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 22.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(songCovers, key = { it.videoId }) { song ->
+                        val selected = song.thumbnailUrl == cleanCover
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .border(
+                                    width = if (selected) 2.dp else 0.5.dp,
+                                    color = if (selected) DesktopAccent else DesktopForeground.copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(9.dp),
+                                )
+                                .clickable(enabled = !busy) { coverDraft = song.thumbnailUrl.orEmpty() },
+                        ) {
+                            DesktopArtwork(
+                                url = song.thumbnailUrl,
+                                px = 120,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         DesktopDialogButtons(
             busy = busy,
-            confirmLabel = DesktopStrings["rename", "Rename"],
-            confirmEnabled = name.isNotBlank() && name.trim() != current,
+            confirmLabel = if (onCustomize != null) "Save" else DesktopStrings["rename", "Rename"],
+            confirmEnabled = hasChanges,
             onConfirm = submit,
             onDismiss = onDismiss,
         )

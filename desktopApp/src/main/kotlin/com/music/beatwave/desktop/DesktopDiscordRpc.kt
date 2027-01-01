@@ -249,7 +249,10 @@ internal object DesktopDiscordRpc {
      */
     private fun ipcActivity(song: Song, title: String, startMs: Long, endMs: Long): JsonObject = buildJsonObject {
         put("type", DesktopDiscordSettings.activityNumber(DesktopDiscordSettings.activityType.value))
-        DesktopDiscordSettings.activityName.value.takeIf(String::isNotBlank)?.let { put("name", it) }
+        put(
+            "name",
+            DesktopDiscordSettings.activityName.value.ifBlank { DesktopDiscordSettings.APP_NAME },
+        )
         put("details", title)
         put("state", song.artist)
         // Which line Discord bolds, and repeats beside the name in a member

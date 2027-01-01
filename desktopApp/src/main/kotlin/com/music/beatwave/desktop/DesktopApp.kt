@@ -1763,16 +1763,15 @@ internal fun BeatWaveDesktopApp(
      * only: an artist's is a channel link, not a release.
      */
     fun shareCollection(collection: DesktopCollection) {
-        val id = collection.browseId
-        val url = if (id.startsWith("spotify:playlist:")) {
-            "https://open.spotify.com/playlist/${id.removePrefix("spotify:playlist:")}"
-        } else when (collection.type) {
-            BrowseType.PLAYLIST -> "https://music.youtube.com/playlist?list=${id.removePrefix("VL")}"
-            BrowseType.ALBUM -> "https://music.youtube.com/browse/$id"
+        val id = collection.browseId.removePrefix("VL")
+        val url = when (collection.type) {
+            BrowseType.PLAYLIST -> "https://beatwave.de5.net/playlist/${java.net.URLEncoder.encode(id, Charsets.UTF_8)}"
+            BrowseType.ALBUM -> "https://beatwave.de5.net/album/${java.net.URLEncoder.encode(id, Charsets.UTF_8)}"
             else -> return
         }
         DesktopExternalLinks.copy(url)
-        DesktopTrackLog.log("copied a link to '${collection.title}'")
+        DesktopPlayerHost.showMessage("Copied share link: $url")
+        DesktopTrackLog.log("copied a BeatWave link to '${collection.title}': $url")
     }
 
     fun downloadSong(song: Song) {
@@ -2302,9 +2301,10 @@ internal fun BeatWaveDesktopApp(
                 browseId = playlist.id,
                 title = playlist.title,
                 subtitle = "Playlist • ${playlist.songs.size} songs",
-                thumbnailUrl = playlist.songs.firstOrNull()?.thumbnailUrl,
+                thumbnailUrl = playlist.coverUrl ?: playlist.songs.firstOrNull()?.thumbnailUrl,
                 type = BrowseType.PLAYLIST,
                 songs = playlist.songs,
+                owned = true,
             ),
         )
     }
@@ -4103,6 +4103,19 @@ internal fun BeatWaveDesktopApp(
 
     fun renameOpenPlaylist(title: String) {
         val collection = openedCollection ?: return
+        val localMatch = playlists.firstOrNull { it.id == collection.browseId }
+        if (localMatch != null) {
+            playlists = playlists.map {
+                if (it.id == collection.browseId) it.copy(title = title) else it
+            }
+            persistence.savePlaylists(playlists)
+            openedCollection = openedCollection
+                ?.takeIf { it.browseId == collection.browseId }
+                ?.copy(title = title)
+                ?: openedCollection
+            closePlaylistDialogs()
+            return
+        }
         playlistBusy = true
         playlistError = null
         scope.launch {
@@ -4127,8 +4140,36 @@ internal fun BeatWaveDesktopApp(
         }
     }
 
+    fun customizeOpenPlaylist(title: String, coverUrl: String?) {
+        val collection = openedCollection ?: return
+        val localMatch = playlists.firstOrNull { it.id == collection.browseId }
+        if (localMatch != null) {
+            playlists = playlists.map {
+                if (it.id == collection.browseId) it.copy(title = title, coverUrl = coverUrl) else it
+            }
+            persistence.savePlaylists(playlists)
+            openedCollection = openedCollection
+                ?.takeIf { it.browseId == collection.browseId }
+                ?.copy(
+                    title = title,
+                    thumbnailUrl = coverUrl ?: localMatch.songs.firstOrNull()?.thumbnailUrl,
+                )
+                ?: openedCollection
+            closePlaylistDialogs()
+            return
+        }
+        renameOpenPlaylist(title)
+    }
+
     fun deleteOpenPlaylist() {
         val collection = openedCollection ?: return
+        if (playlists.any { it.id == collection.browseId }) {
+            playlists = playlists.filterNot { it.id == collection.browseId }
+            persistence.savePlaylists(playlists)
+            closePlaylistDialogs()
+            if (openedCollection?.browseId == collection.browseId) openedCollection = null
+            return
+        }
         playlistBusy = true
         playlistError = null
         scope.launch {
@@ -4150,6 +4191,22 @@ internal fun BeatWaveDesktopApp(
     /** Takes one row back out of the playlist it is being read in. */
     fun removeFromOpenPlaylist(song: Song) {
         val collection = openedCollection ?: return
+        val localMatch = playlists.firstOrNull { it.id == collection.browseId }
+        if (localMatch != null) {
+            val updatedSongs = localMatch.songs.filterNot { it.videoId == song.videoId }
+            playlists = playlists.map {
+                if (it.id == collection.browseId) it.copy(songs = updatedSongs) else it
+            }
+            persistence.savePlaylists(playlists)
+            openedCollection = openedCollection
+                ?.takeIf { it.browseId == collection.browseId }
+                ?.copy(
+                    songs = updatedSongs,
+                    subtitle = "Playlist • ${updatedSongs.size} songs",
+                    thumbnailUrl = localMatch.coverUrl ?: updatedSongs.firstOrNull()?.thumbnailUrl,
+                )
+            return
+        }
         val setVideoId = song.setVideoId ?: return
         scope.launch {
             DesktopSearchClient.removeFromPlaylist(
@@ -6168,12 +6225,16 @@ internal fun BeatWaveDesktopApp(
                         )
                     }
                     if (overlays.rename) {
+                        val localOpen = openedCollection?.let { open -> playlists.firstOrNull { it.id == open.browseId } }
                         DesktopRenamePlaylistDialog(
                             current = openedCollection?.title.orEmpty(),
                             busy = playlistBusy,
                             error = playlistError,
                             onRename = ::renameOpenPlaylist,
                             onDismiss = ::closePlaylistDialogs,
+                            currentCoverUrl = localOpen?.coverUrl,
+                            songs = localOpen?.songs.orEmpty(),
+                            onCustomize = if (localOpen != null) ::customizeOpenPlaylist else null,
                         )
                     }
                     if (overlays.delete) {

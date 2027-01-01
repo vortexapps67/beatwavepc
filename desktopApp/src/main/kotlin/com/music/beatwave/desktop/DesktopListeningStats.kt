@@ -4,7 +4,10 @@ import com.music.beatwave.data.model.Song
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
 import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -393,7 +396,10 @@ object DesktopListeningStats {
                 acc
             }
         if (buckets.isNotEmpty()) return buckets.values.toList()
-        return migrateLegacy()
+        val migrated = migrateLegacy()
+        if (migrated.isNotEmpty()) return migrated
+        // Restore automatically from the persistent disk mirror if registry prefs were ever reset.
+        return readBackupFile()
     }
 
     /**
@@ -429,7 +435,55 @@ object DesktopListeningStats {
             }
         }
         DesktopPreferenceChunks.write(preferences, KEY_BUCKETS, text)
+        writeBackupFile(text)
     }
+
+    /** Persistent OS user-data mirror surviving app upgrades, reinstalls, and registry resets (used for 2027 Wrapped). */
+    private fun backupFile(): File {
+        val baseDir = if (DesktopPlatform.isWindows) {
+            System.getenv("APPDATA")?.takeIf(String::isNotBlank)
+                ?: (System.getProperty("user.home") + File.separator + "AppData" + File.separator + "Roaming")
+        } else {
+            System.getenv("XDG_DATA_HOME")?.takeIf(String::isNotBlank)
+                ?: (System.getProperty("user.home") + File.separator + ".local" + File.separator + "share")
+        }
+        return File(File(baseDir, "BeatWave"), "listening_history_wrapped.dat")
+    }
+
+    private fun writeBackupFile(payload: String) {
+        runCatching {
+            val target = backupFile()
+            target.parentFile?.mkdirs()
+            val tmp = File(target.parentFile, "${target.name}.tmp")
+            tmp.writeText(payload, StandardCharsets.UTF_8)
+            Files.move(
+                tmp.toPath(),
+                target.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE,
+            )
+        }
+    }
+
+    private fun readBackupFile(): List<Bucket> = runCatching {
+        val file = backupFile()
+        if (!file.isFile || file.length() == 0L) return@runCatching emptyList()
+        val text = file.readText(StandardCharsets.UTF_8)
+        text.lineSequence()
+            .filter(String::isNotBlank)
+            .mapNotNull(::decodeBucketLine)
+            .fold(LinkedHashMap<String, Bucket>()) { acc, (month, line) ->
+                acc.getOrPut(month) { Bucket(month) }.also { applyLine(it, line) }
+                acc
+            }
+            .values
+            .toList()
+            .also { restored ->
+                if (restored.isNotEmpty()) {
+                    DesktopPreferenceChunks.write(preferences, KEY_BUCKETS, text)
+                }
+            }
+    }.getOrDefault(emptyList())
 
     private fun decodeBucketLine(value: String): Pair<String, List<String>>? {
         val fields = value.split('|').map(::decodeField)

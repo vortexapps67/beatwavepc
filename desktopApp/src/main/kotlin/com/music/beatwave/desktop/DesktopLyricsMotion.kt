@@ -162,28 +162,31 @@ internal fun BeatWaveAnimatedLyricsList(
     positionMs: Long,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    isPlaying: Boolean = true,
+    offsetMs: Long = DesktopPlayerSettings.lyricsOffsetMs.value.toLong(),
 ) {
     val style by BeatWaveLyricsStyleSetting.current.collectAsState()
     val reduceMotion by DesktopAppearanceSettings.reduceAnimation.collectAsState()
+    val liveOffsetMs by DesktopPlayerSettings.lyricsOffsetMs.collectAsState()
+    val effectiveOffsetMs = if (offsetMs != 0L) offsetMs else liveOffsetMs.toLong()
+    val syncedInputMs = (positionMs + effectiveOffsetMs).coerceAtLeast(0L)
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    var smoothPosMs by remember { mutableLongStateOf(positionMs) }
+    var smoothPosMs by remember { mutableLongStateOf(syncedInputMs) }
     var lastSyncNanos by remember { mutableLongStateOf(System.nanoTime()) }
-    var lastReportedMs by remember { mutableLongStateOf(positionMs) }
-    LaunchedEffect(positionMs) {
-        if (abs(positionMs - lastReportedMs) > 0L) {
-            smoothPosMs = positionMs
-            lastReportedMs = positionMs
-            lastSyncNanos = System.nanoTime()
-        }
+    var lastReportedMs by remember { mutableLongStateOf(syncedInputMs) }
+    LaunchedEffect(syncedInputMs, isPlaying) {
+        smoothPosMs = syncedInputMs
+        lastReportedMs = syncedInputMs
+        lastSyncNanos = System.nanoTime()
     }
-    LaunchedEffect(reduceMotion, lines) {
-        if (reduceMotion) return@LaunchedEffect
+    LaunchedEffect(reduceMotion, lines, isPlaying) {
+        if (reduceMotion || !isPlaying) return@LaunchedEffect
         while (true) {
             withFrameNanos {
                 val deltaMs = (System.nanoTime() - lastSyncNanos) / 1_000_000L
-                if (deltaMs in 0L..1200L) {
+                if (deltaMs in 0L..650L) {
                     smoothPosMs = lastReportedMs + deltaMs
                 }
             }

@@ -402,7 +402,8 @@ private fun LyricsPreviewCard(
     val allowLineBlur = dark && panelBlurEnabled && lyricsBlur
     val motionMs = if (reduceAnimation) 0 else LYRICS_PREVIEW_MOTION_MS
     val exitMs = if (reduceAnimation) 0 else LYRICS_PREVIEW_EXIT_MS
-    val lines = detailsLyricWindow(lyrics, position.positionMs)
+    val lyricsOffsetMs by DesktopPlayerSettings.lyricsOffsetMs.collectAsState()
+    val lines = detailsLyricWindow(lyrics, (position.positionMs + lyricsOffsetMs).coerceAtLeast(0L))
     val cardShape = RoundedCornerShape(9.dp)
     Column(
         Modifier.fillMaxWidth().clip(cardShape)

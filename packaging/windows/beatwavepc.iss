@@ -1,9 +1,9 @@
-; BeatWave PC 3.0.1 Inno Setup Installer
+; BeatWave PC 3.0.2 Inno Setup Installer
 ; Installs to {localappdata}\BeatWave PC (per-user, no administrator required).
 ; Detects an existing installation and offers Update or Repair.
 
 #define MyAppName "BeatWave PC"
-#define MyAppVersion "3.0.1"
+#define MyAppVersion "3.0.2"
 #define MyAppPublisher "VortexApps"
 #define MyAppURL "https://beatwave.de5.net"
 #define MyAppExeName "BeatWave.exe"
@@ -18,8 +18,8 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} V{#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
-AppSupportURL=https://github.com/vortexapps67/beatwavepc/issues
-AppUpdatesURL=https://github.com/vortexapps67/beatwavepc/releases
+AppSupportURL=https://github.com/arshhpersonal18/beatwave-pc/issues
+AppUpdatesURL=https://github.com/arshhpersonal18/beatwave-pc/releases
 DefaultDirName={localappdata}\BeatWave PC
 DisableDirPage=no
 DefaultGroupName={#MyAppName}
@@ -27,7 +27,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir={#OutputDir}
-OutputBaseFilename=beatwavepc-setup
+OutputBaseFilename=beatwave-setup
 SetupIconFile=..\..\desktopApp\packaging\icons\AppIcon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/normal

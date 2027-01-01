@@ -5,7 +5,7 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /** What the launcher and settings footer display when no build version is supplied. */
-val defaultAppVersion = "3.0.1"
+val defaultAppVersion = "3.0.2"
 
 /** The app may use a descriptive test label; native installers still need a numeric version. */
 val appVersion: String = providers.gradleProperty("beatwave.version").orNull
