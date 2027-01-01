@@ -327,7 +327,7 @@ internal object DesktopDiscordRpc {
     private const val KEY_USERNAME = "discord_username"
     private const val KEY_ENABLED = "discord_rpc_enabled"
 
-    private const val APPLICATION_ID = "1581202898426273835"
+    private const val APPLICATION_ID = "1588598694150676534"
     private const val PROJECT_URL = "https://beatwave.de5.net"
     private const val LOCAL_RETRY_MS = 5_000L
     private const val ART_PX = 480
