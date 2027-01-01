@@ -254,6 +254,7 @@ internal object DesktopDiscordRpc {
             DesktopDiscordSettings.activityName.value.ifBlank { DesktopDiscordSettings.APP_NAME },
         )
         put("details", title)
+        put("details_url", watchUrl(song))
         put("state", song.artist)
         // Which line Discord bolds, and repeats beside the name in a member
         // list — the whole point of "Lead with the song".
@@ -267,10 +268,18 @@ internal object DesktopDiscordRpc {
             song.albumName?.let { put("large_text", it) }
         }
         val labels = buttonLabels(song)
+            .map { (label, url) -> label.trim().take(32) to url }
+            .filter { (label, url) -> label.isNotEmpty() && (url.startsWith("https://") || url.startsWith("http://")) }
+            .take(2)
         if (labels.isNotEmpty()) {
             putJsonArray("buttons") {
                 labels.forEach { (label, url) ->
                     add(buildJsonObject { put("label", label); put("url", url) })
+                }
+            }
+            putJsonObject("metadata") {
+                putJsonArray("button_urls") {
+                    labels.forEach { (_, url) -> add(url) }
                 }
             }
         }
